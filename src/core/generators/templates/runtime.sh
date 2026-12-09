@@ -58,38 +58,83 @@ else
   C_RESET='' C_BOLD='' C_DIM='' C_RED='' C_GREEN='' C_YELLOW='' C_BLUE='' C_ACCENT=''
 fi
 
-# Grey for step $1 of $2: from white to dim grey.
-gradient() {
-  [ "$FANCY" = 1 ] || return 0
-  local n=$(($2 > 1 ? $2 - 1 : 1))
-  printf '\033[38;5;%dm' $((255 - 9 * $1 / n))
-}
+# 26 shades of grey (GREY[0] dark … GREY[25] white) for the animations:
+# truecolor where the terminal says so, else the 256-colour grey ramp.
+GREY=()
+if [ "$FANCY" = 1 ]; then
+  for ((k = 0; k < 26; k++)); do
+    if [ "${COLORTERM:-}" = 'truecolor' ] || [ "${COLORTERM:-}" = '24bit' ]; then
+      GREY[k]=$(printf '\033[38;2;%d;%d;%dm' $((k * 10 + 5)) $((k * 10 + 5)) $((k * 10 + 5)))
+    else
+      GREY[k]=$(printf '\033[38;5;%dm' $((232 + k * 23 / 25)))
+    fi
+  done
+fi
 
+# Logo: 5 rows of 59 glyphs, one per element (independent of the locale).
+LOGO_W=59
+LOGO_H=5
+LOGO=('█' '█' ' ' ' ' ' ' ' ' ' ' ' ' ' ' '█' '█' '█' '█' '█' '█' ' ' ' ' ' ' '█' '█' '█' '█' '█' ' ' ' ' '█' '█' '█' '█' '█' '█' ' ' ' ' ' ' '█' '█' '█' '█' '█' '█' ' ' ' ' '█' '█' ' ' ' ' ' ' ' ' '█' '█' ' ' '█' '█' '█' '█' '█' '█' '█' '█' '█' '█' ' ' ' ' ' ' ' ' ' ' ' ' '█' '█' ' ' ' ' ' ' ' ' '█' '█' ' ' '█' '█' ' ' ' ' ' ' '█' '█' ' ' '█' '█' ' ' ' ' ' ' '█' '█' ' ' '█' '█' ' ' ' ' ' ' ' ' '█' '█' ' ' '█' '█' ' ' ' ' ' ' ' ' '█' '█' ' ' ' ' ' ' ' ' '█' '█' ' ' ' ' ' ' '█' '█' ' ' ' ' ' ' ' ' ' ' ' ' '█' '█' ' ' ' ' ' ' ' ' '█' '█' ' ' '█' '█' '█' '█' '█' '█' '█' ' ' '█' '█' ' ' ' ' ' ' '█' '█' ' ' '█' '█' ' ' ' ' ' ' ' ' '█' '█' ' ' '█' '█' ' ' ' ' ' ' ' ' '█' '█' ' ' ' ' ' ' ' ' '█' '█' ' ' ' ' ' ' '█' '█' ' ' ' ' ' ' ' ' ' ' ' ' '█' '█' ' ' ' ' ' ' ' ' '█' '█' ' ' '█' '█' ' ' ' ' ' ' '█' '█' ' ' '█' '█' ' ' ' ' ' ' '█' '█' ' ' '█' '█' ' ' ' ' ' ' ' ' '█' '█' ' ' '█' '█' ' ' ' ' ' ' ' ' '█' '█' ' ' ' ' ' ' ' ' '█' '█' ' ' ' ' ' ' '█' '█' '█' '█' '█' '█' '█' ' ' ' ' '█' '█' '█' '█' '█' '█' ' ' ' ' '█' '█' ' ' ' ' ' ' '█' '█' ' ' '█' '█' '█' '█' '█' '█' ' ' ' ' ' ' '█' '█' '█' '█' '█' '█' ' ' ' ' ' ' '█' '█' '█' '█' '█' '█' ' ' ' ' ' ' ' ' ' ' '█' '█' ' ' ' ' ' ')
+
+# Draws the logo with a band of light running across it, then fades it to white.
 banner() {
-  local lines=(
-    '┬  ┌─┐┌─┐┌┬┐┌─┐┬ ┬┌┬┐'
-    '│  │ │├─┤ │││ ││ │ │ '
-    '┴─┘└─┘┴ ┴─┴┘└─┘└─┘ ┴ '
-  )
-  local cols i
+  local cols f x d k out row band=10 w=$LOGO_W
   cols="$(tput cols 2>/dev/null || echo 80)"
   printf '\n'
-  if [ "$FANCY" = 1 ] && [ "$cols" -ge 30 ]; then
-    for i in "${!lines[@]}"; do
-      printf '  %s%s%s\n' "$(gradient "$i" "${#lines[@]}")" "${lines[$i]}" "$C_RESET"
-      sleep 0.04
-    done
-  else
+  if [ "$FANCY" != 1 ] || [ "$cols" -lt $((LOGO_W + 4)) ]; then
     printf '  %s\n' "${C_BOLD}Loadout${C_RESET}"
+    return 0
   fi
+  for ((f = 0; f <= w + band; f += 2)); do
+    out=''
+    for ((row = 0; row < LOGO_H; row++)); do
+      out+='  '
+      for ((x = 0; x < w; x++)); do
+        if [ "$x" -gt "$f" ]; then
+          out+=' '
+          continue
+        fi
+        d=$((f - x))
+        if [ "$d" -ge "$band" ]; then k=12; else k=$((25 - d * 13 / band)); fi
+        out+="${GREY[k]}${LOGO[row * w + x]}"
+      done
+      out+="${C_RESET}"$'\033[K\n'
+    done
+    printf '%s\033[%dA' "$out" "$LOGO_H"
+    sleep 0.008
+  done
+  for k in 15 18 21 23 25; do
+    [ "$k" = 15 ] || printf '\033[%dA' "$LOGO_H"
+    out=''
+    for ((row = 0; row < LOGO_H; row++)); do
+      out+="  ${C_BOLD}${GREY[k]}$(printf '%s' "${LOGO[@]:row*w:w}")${C_RESET}"$'\n'
+    done
+    printf '%s' "$out"
+    sleep 0.03
+  done
 }
 
-# Progress bar: $1 done, $2 total.
+# Progress bar: $1 done of $2. With $3 (animation frame) the part of the
+# running package shimmers.
 progress_bar() {
-  local width=20 filled i bar=''
-  filled=$(($1 * width / ($2 > 0 ? $2 : 1)))
+  local width=20 filled cur i k bar='' total=$(($2 > 0 ? $2 : 1))
+  if [ "$FANCY" != 1 ]; then
+    return 0
+  fi
+  filled=$(($1 * width / total))
+  cur=$((($1 + 1) * width / total))
+  [ "$cur" -le "$filled" ] && cur=$((filled + 1))
   for ((i = 0; i < width; i++)); do
-    if [ "$i" -lt "$filled" ]; then bar+="$(gradient "$i" "$width")━"; else bar+="${C_DIM}━${C_RESET}"; fi
+    if [ -n "${3:-}" ] && [ "$i" -lt "$cur" ]; then
+      k=$(((i - ($3 % (width + 10)) + 5)))
+      k=$((k < 0 ? -k : k))
+      if [ "$k" -le 3 ]; then k=$((25 - k * 2)); elif [ "$i" -lt "$filled" ]; then k=19; else k=10; fi
+      bar+="${GREY[k]}━"
+    elif [ "$i" -lt "$filled" ]; then
+      bar+="${GREY[22]}━"
+    else
+      bar+="${GREY[5]}━"
+    fi
   done
   printf '%s%s' "$bar" "$C_RESET"
 }
@@ -101,10 +146,12 @@ spinner_start() {
   local label="$1" pkg="${2:-}"
   [ "$FANCY" = 1 ] || { [ "$LIVE" = 1 ] && [ -n "$pkg" ]; } || return 0
   (
-    local frames=('⠋' '⠙' '⠹' '⠸' '⠼' '⠴' '⠦' '⠧' '⠇' '⠏') i=0 start=$SECONDS beat=$SECONDS
+    local frames=('⠋' '⠙' '⠹' '⠸' '⠼' '⠴' '⠦' '⠧' '⠇' '⠏') i=0 start=$SECONDS beat=$SECONDS bar=''
     while :; do
       if [ "$FANCY" = 1 ]; then
-        printf '\r  %s%s%s %s %s(%ss)%s\033[K' "$C_ACCENT" "${frames[i++ % 10]}" "$C_RESET" "$label" "$C_DIM" $((SECONDS - start)) "$C_RESET"
+        [ -n "$pkg" ] && bar="$(progress_bar "$pkg" "$TOTAL" "$i") "
+        printf '\r  %s%s%s %s%s %s(%ss)%s\033[K' "$C_ACCENT" "${frames[i % 10]}" "$C_RESET" "$bar" "$label" "$C_DIM" $((SECONDS - start)) "$C_RESET"
+        i=$((i + 1))
       fi
       if [ -n "$pkg" ] && [ $((SECONDS - beat)) -ge 15 ]; then
         beat=$SECONDS
@@ -626,7 +673,7 @@ process_package() {
 
   local ok=0
   live_item "$i" run
-  [ "$DRY_RUN" = 1 ] || spinner_start "$(progress_bar "$i" "$TOTAL") $step ${C_BOLD}$name${C_RESET} ${C_DIM}$source${C_RESET}" "$i"
+  [ "$DRY_RUN" = 1 ] || spinner_start "$step ${C_BOLD}$name${C_RESET} ${C_DIM}$source${C_RESET}" "$i"
   case "$ACTION" in
     install) pkg_install "$source" "$id" && ok=1 ;;
     update) pkg_update "$source" "$id" && ok=1 ;;
@@ -647,6 +694,20 @@ process_package() {
   fi
 }
 
+# Prints $1 (prefix) and types $2 with a bright cursor of light.
+glow_text() {
+  local prefix="$1" text="$2" utf8=0 i n
+  case "${LC_ALL:-${LC_CTYPE:-${LANG:-}}}" in *UTF-8* | *utf8* | *UTF8* | *utf-8*) utf8=1 ;; esac
+  if [ "$FANCY" = 1 ] && [ "$utf8" = 1 ]; then
+    n=${#text}
+    for ((i = 1; i <= n; i++)); do
+      printf '\r%s%s%s%s%s%s' "$prefix" "$C_BOLD" "${text:0:i-1}" "${GREY[25]}" "${text:i-1:1}" "$C_RESET"
+      sleep 0.012
+    done
+  fi
+  printf '\r%s%s%s%s\033[K\n' "$prefix" "$C_BOLD" "$text" "$C_RESET"
+}
+
 print_summary() {
   local elapsed=$((SECONDS - START_TIME)) title color
   if [ "$COUNT_FAILED" -gt 0 ]; then
@@ -654,9 +715,15 @@ print_summary() {
   else
     color="$C_GREEN" title="✔ $M_SUMMARY"
   fi
+  local pause=0
+  [ "$FANCY" = 1 ] && pause=0.06
   printf '\n  %s\n' "$(progress_bar "$TOTAL" "$TOTAL") ${C_DIM}${elapsed}s${C_RESET}"
-  printf '\n  %s\n' "${color}╭─${C_RESET} ${C_BOLD}$title${C_RESET}"
+  sleep "$pause"
+  printf '\n'
+  glow_text "  ${color}╭─${C_RESET} " "$title"
+  sleep "$pause"
   printf '  %s\n' "${color}│${C_RESET}  ${C_GREEN}✔ $COUNT_OK${C_RESET} $M_COUNT_OK   ${C_DIM}○ $COUNT_SKIPPED $M_COUNT_SKIPPED${C_RESET}   ${C_RED}✗ $COUNT_FAILED${C_RESET} $M_COUNT_FAILED"
+  sleep "$pause"
   printf '  %s\n' "${color}╰─${C_RESET} ${C_DIM}${elapsed}s · $M_LOG_FILE: $LOG_FILE${C_RESET}"
   if [ "$REBOOT_NEEDED" = 1 ]; then
     printf '\n  %s\n' "${C_YELLOW}↻ $M_REBOOT${C_RESET}"

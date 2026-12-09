@@ -46,39 +46,122 @@ $script:Unicode = ($PSVersionTable.PSVersion.Major -ge 7) -or [bool]$env:WT_SESS
 $script:SpinFrames = if ($script:Unicode) { @('⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏') } else { @('|', '/', '-', '\') }
 $script:SpinLabel = $null
 $script:SpinIndex = 0
+$script:SpinStep = 0
+$script:SpinTotal = 0
 
+# ANSI colours (Windows Terminal, recent consoles) for the light effects.
+$script:Ansi = $script:Fancy -and $script:Unicode -and ([bool]$env:WT_SESSION -or [bool]$Host.UI.SupportsVirtualTerminal)
+$script:Esc = [char]27
+function Get-Grey {
+    param([int]$Level)  # 0 (dark) … 25 (white)
+    $v = [Math]::Max(0, [Math]::Min(255, $Level * 10 + 5))
+    return ('{0}[38;2;{1};{1};{1}m' -f $script:Esc, $v)
+}
+
+$script:Logo = @(
+    '██       ██████   █████  ██████   ██████  ██    ██ ████████'
+    '██      ██    ██ ██   ██ ██   ██ ██    ██ ██    ██    ██   '
+    '██      ██    ██ ███████ ██   ██ ██    ██ ██    ██    ██   '
+    '██      ██    ██ ██   ██ ██   ██ ██    ██ ██    ██    ██   '
+    '███████  ██████  ██   ██ ██████   ██████   ██████     ██   '
+)
+
+# Draws the logo with a band of light running across it, then fades it to white.
 function Write-Banner {
-    $lines = @(
-        '┬  ┌─┐┌─┐┌┬┐┌─┐┬ ┬┌┬┐'
-        '│  │ │├─┤ │││ ││ │ │ '
-        '┴─┘└─┘┴ ┴─┴┘└─┘└─┘ ┴ '
-    )
-    $colors = @('White', 'Gray', 'DarkGray')
     Write-Host ''
     $width = 80
     try { $width = $Host.UI.RawUI.WindowSize.Width } catch { $width = 80 }
     if ($width -lt 20) { $width = 80 }
-    if ($script:Fancy -and $script:Unicode -and $width -ge 30) {
-        for ($i = 0; $i -lt $lines.Count; $i++) {
-            Write-Host ('  ' + $lines[$i]) -ForegroundColor $colors[$i]
-            Start-Sleep -Milliseconds 30
-        }
-    } else {
+    $w = $script:Logo[0].Length
+    $h = $script:Logo.Count
+    if (-not $script:Ansi -or $width -lt ($w + 4)) {
         Write-Host '  Loadout' -ForegroundColor White
+        return
     }
+    $e = $script:Esc
+    $band = 10
+    [Console]::Write("$e[?25l")
+    for ($f = 0; $f -le $w + $band; $f += 2) {
+        $sb = New-Object System.Text.StringBuilder
+        foreach ($row in $script:Logo) {
+            [void]$sb.Append('  ')
+            for ($x = 0; $x -lt $w; $x++) {
+                if ($x -gt $f) { [void]$sb.Append(' '); continue }
+                $d = $f - $x
+                $k = if ($d -ge $band) { 12 } else { 25 - [int]($d * 13 / $band) }
+                [void]$sb.Append((Get-Grey $k)).Append($row[$x])
+            }
+            [void]$sb.Append("$e[0m$e[K`n")
+        }
+        [void]$sb.Append("$e[$($h)A")
+        [Console]::Write($sb.ToString())
+        Start-Sleep -Milliseconds 10
+    }
+    foreach ($k in 15, 18, 21, 23, 25) {
+        $sb = New-Object System.Text.StringBuilder
+        foreach ($row in $script:Logo) { [void]$sb.Append('  ').Append("$e[1m").Append((Get-Grey $k)).Append($row).Append("$e[0m`n") }
+        if ($k -ne 25) { [void]$sb.Append("$e[$($h)A") }
+        [Console]::Write($sb.ToString())
+        Start-Sleep -Milliseconds 30
+    }
+    [Console]::Write("$e[?25h")
+}
+
+# Bar of the overall progress; the running package's part shimmers.
+function Get-ProgressBar {
+    param([int]$Done, [int]$Total, [int]$Frame = -1)
+    $width = 20
+    $all = [Math]::Max($Total, 1)
+    $filled = [int][Math]::Floor($Done * $width / $all)
+    $cur = [Math]::Max($filled + 1, [int][Math]::Floor(($Done + 1) * $width / $all))
+    $sb = New-Object System.Text.StringBuilder
+    for ($i = 0; $i -lt $width; $i++) {
+        if ($Frame -ge 0 -and $i -lt $cur) {
+            $dist = [Math]::Abs($i - ($Frame % ($width + 10)) + 5)
+            $k = if ($dist -le 3) { 25 - $dist * 2 } elseif ($i -lt $filled) { 19 } else { 10 }
+        } elseif ($i -lt $filled) { $k = 22 } else { $k = 5 }
+        [void]$sb.Append((Get-Grey $k)).Append([char]0x2501)
+    }
+    return $sb.Append("$($script:Esc)[0m").ToString()
+}
+
+# Prints $Prefix and types $Text with a bright cursor of light.
+function Write-Glow {
+    param([string]$Prefix, [string]$Text, [string]$PrefixColor = 'Gray')
+    if (-not $script:Ansi) {
+        Write-Host $Prefix -ForegroundColor $PrefixColor -NoNewline
+        Write-Host $Text
+        return
+    }
+    $e = $script:Esc
+    $code = @{ Green = '32'; Red = '31'; Gray = '37'; DarkGray = '90'; White = '97' }[$PrefixColor]
+    $head = "$e[$($code)m$Prefix$e[0m"
+    for ($i = 1; $i -le $Text.Length; $i++) {
+        [Console]::Write("`r$head$e[1m$($Text.Substring(0, $i - 1))$(Get-Grey 25)$($Text[$i - 1])$e[0m")
+        Start-Sleep -Milliseconds 12
+    }
+    [Console]::Write("`r$head$e[1m$Text$e[0m$e[K`n")
 }
 
 function Write-Spinner {
     if (-not $script:Fancy -or -not $script:SpinLabel) { return }
     $frame = $script:SpinFrames[$script:SpinIndex % $script:SpinFrames.Count]
-    $script:SpinIndex++
     $elapsed = [int]((Get-Date) - $script:SpinStart).TotalSeconds
-    $text = '  {0} {1} ({2}s)' -f $frame, $script:SpinLabel, $elapsed
     $width = 80
     try { $width = $Host.UI.RawUI.WindowSize.Width } catch { $width = 80 }
     if ($width -lt 20) { $width = 80 }
-    if ($text.Length -ge $width) { $text = $text.Substring(0, $width - 1) }
-    Write-Host ("`r" + $text.PadRight($width - 1)) -NoNewline -ForegroundColor DarkGray
+    if ($script:Ansi -and $script:SpinTotal -gt 0) {
+        $e = $script:Esc
+        $text = '{0} {1}' -f $script:SpinLabel, ('({0}s)' -f $elapsed)
+        if ($text.Length -gt $width - 28) { $text = $text.Substring(0, [Math]::Max(0, $width - 28)) }
+        $bar = Get-ProgressBar ($script:SpinStep - 1) $script:SpinTotal $script:SpinIndex
+        [Console]::Write("`r  $e[97m$frame$e[0m $bar $text$e[K")
+    } else {
+        $text = '  {0} {1} ({2}s)' -f $frame, $script:SpinLabel, $elapsed
+        if ($text.Length -ge $width) { $text = $text.Substring(0, $width - 1) }
+        Write-Host ("`r" + $text.PadRight($width - 1)) -NoNewline -ForegroundColor DarkGray
+    }
+    $script:SpinIndex++
 }
 
 function Clear-Spinner {
@@ -468,6 +551,8 @@ function Invoke-Package {
     if (-not $DryRun) {
         $script:SpinLabel = '{0}/{1}  {2}  {3}' -f $Index, $Total, $Package.Name, $Package.Source
         $script:SpinStart = $started
+        $script:SpinStep = $Index
+        $script:SpinTotal = $Total
         Write-Status @{ t = 'run'; label = $script:SpinLabel; i = $Index; total = $Total }
         Write-Spinner
     }
@@ -555,6 +640,8 @@ function Start-Elevated {
                             'run' {
                                 $script:SpinLabel = $status.label
                                 $script:SpinStart = Get-Date
+                                $script:SpinStep = [int]$status.i
+                                $script:SpinTotal = [int]$status.total
                                 if ($script:Fancy) {
                                     Write-Progress -Activity 'Loadout' -Status $status.label -PercentComplete ([int](100 * ($status.i - 1) / [Math]::Max($status.total, 1)))
                                 }
@@ -595,13 +682,21 @@ function Write-Summary {
     $bot = if ($u) { '╰─' } else { '+-' }
     $mark = if ($failed -gt 0) { if ($u) { '✗' } else { 'x' } } else { if ($u) { '✔' } else { '+' } }
     $elapsed = [int]((Get-Date) - $script:StartTime).TotalSeconds
+    $pause = if ($script:Ansi) { 60 } else { 0 }
     Write-Host ''
-    Write-Host ('  ' + $top + ' ') -ForegroundColor $color -NoNewline
-    Write-Host ('{0} {1}' -f $mark, $M.SUMMARY)
+    if ($script:Ansi) {
+        Write-Host ('  {0} ' -f (Get-ProgressBar $total $total)) -NoNewline
+        Write-Host ('{0}s' -f $elapsed) -ForegroundColor DarkGray
+        Write-Host ''
+        Start-Sleep -Milliseconds $pause
+    }
+    Write-Glow ('  ' + $top + ' ') ('{0} {1}' -f $mark, $M.SUMMARY) $color
+    Start-Sleep -Milliseconds $pause
     Write-Host ('  ' + $mid + ' ') -ForegroundColor $color -NoNewline
     Write-Host ('{0} {1}   ' -f $ok, $M.COUNT_OK) -ForegroundColor Green -NoNewline
     Write-Host ('{0} {1}   ' -f $skipped, $M.COUNT_SKIPPED) -ForegroundColor DarkGray -NoNewline
     Write-Host ('{0} {1}' -f $failed, $M.COUNT_FAILED) -ForegroundColor $(if ($failed -gt 0) { 'Red' } else { 'DarkGray' })
+    Start-Sleep -Milliseconds $pause
     Write-Host ('  ' + $bot + ' ') -ForegroundColor $color -NoNewline
     Write-Host ('{0}s · {1}: {2}' -f $elapsed, $M.LOG_FILE, $LogPath) -ForegroundColor DarkGray
     if (@($Results | Where-Object { $_.Reboot }).Count -gt 0) {
