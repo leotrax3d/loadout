@@ -14,7 +14,9 @@ export function AppRow({
   badges,
   checked,
   onToggle,
+  index = 0,
 }: {
+  index?: number;
   name: string;
   appId?: string;
   description?: string;
@@ -27,16 +29,17 @@ export function AppRow({
       variant="outline"
       size="sm"
       render={<label />}
+      style={{ animationDelay: `${Math.min(index, 20) * 12}ms` }}
       className={cn(
-        "bg-card/60 hover:bg-card cursor-pointer has-[:focus-visible]:ring-ring/50 has-[:focus-visible]:ring-3",
-        checked && "border-primary/50 bg-primary/8",
+        "animate-in fade-in-0 slide-in-from-bottom-1 fill-mode-both duration-300 hover:bg-muted/50 cursor-pointer transition-colors has-[:focus-visible]:ring-ring/50 has-[:focus-visible]:ring-3",
+        checked && "border-foreground/30 bg-muted/60 hover:bg-muted/80",
       )}
     >
       <ItemMedia>
         <AppIcon appId={appId} name={name} className="size-8" />
       </ItemMedia>
       <ItemContent className="min-w-0">
-        <ItemTitle className="w-full truncate">{name}</ItemTitle>
+        <ItemTitle className="w-full truncate font-semibold">{name}</ItemTitle>
         {description && <ItemDescription className="line-clamp-1">{description}</ItemDescription>}
       </ItemContent>
       {badges && badges.length > 0 && (
@@ -55,4 +58,4 @@ export function AppRow({
   );
 }
 
-export const ROW_GRID = "grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3";
+export const ROW_GRID = "grid grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-3";

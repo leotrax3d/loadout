@@ -27,10 +27,11 @@ export function CatalogBrowser({ category }: { category: string }) {
   }, [system, category]);
 
   return (
-    <div className={ROW_GRID}>
-      {apps.map((app) => (
+    <div key={`${system}-${category}`} className={ROW_GRID}>
+      {apps.map((app, i) => (
         <AppRow
           key={app.id}
+          index={i}
           name={app.name}
           appId={app.id}
           description={category === "all" ? undefined : app.description[locale]}

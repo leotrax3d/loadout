@@ -9,8 +9,8 @@ export async function SiteHeader() {
   const t = await getTranslations("header");
   return (
     <header>
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="text-lg font-extrabold tracking-tight">
+      <div className="mx-auto flex h-16 max-w-[88rem] items-center justify-between px-4 sm:px-6">
+        <Link href="/" className="text-lg font-bold tracking-tight">
           Loadout
         </Link>
         <nav className="flex items-center gap-1">

@@ -29,7 +29,7 @@ function SelectionList() {
         const source = system ? resolveSource(item, system) : null;
         const sources = system ? availableSources(item, system) : [];
         return (
-          <li key={item.key} className="hover:bg-accent/60 flex items-center gap-2.5 rounded-lg px-2 py-1.5">
+          <li key={item.key} className="animate-in fade-in-0 slide-in-from-right-2 duration-200 hover:bg-accent/60 flex items-center gap-2.5 rounded-lg px-2 py-1.5">
             <AppIcon appId={item.app} name={item.name} className="size-6" />
             <span className="min-w-0 flex-1 truncate text-sm font-medium">{item.name}</span>
             {!source && (
@@ -80,7 +80,7 @@ function useInstallable() {
   );
 }
 
-/** Desktop: sticky glass panel with the selection and the install button. */
+/** Desktop: sticky panel with the selection and the install button. */
 export function Board() {
   const t = useTranslations("cart");
   const items = useEditor((s) => s.items);
@@ -90,10 +90,10 @@ export function Board() {
 
   return (
     <aside className="hidden lg:block">
-      <Card className="glass sticky top-6 max-h-[calc(100svh-3rem)] gap-0 py-0">
+      <Card className="sticky top-24 max-h-[calc(100svh-7rem)] gap-0 py-0">
         <CardHeader className="border-b py-4">
-          <CardTitle className="text-base">{t("title")}</CardTitle>
-          <CardDescription aria-live="polite">{t("count", { count: items.length })}</CardDescription>
+          <CardTitle className="text-base font-semibold">{t("title")}</CardTitle>
+          <CardDescription aria-live="polite" className="tabular-nums">{t("count", { count: items.length })}</CardDescription>
           {items.length > 0 && (
             <CardAction>
               <Button variant="ghost" size="icon-sm" aria-label={t("clear")} onClick={clear}>
@@ -127,7 +127,7 @@ export function Board() {
   );
 }
 
-/** Mobile: glass bar at the bottom, selection in a sheet. */
+/** Mobile: bar at the bottom, selection in a sheet. */
 export function MobileBar() {
   const t = useTranslations("cart");
   const system = useEditor((s) => s.system);
@@ -151,7 +151,7 @@ export function MobileBar() {
           count === 0 || !system ? "pointer-events-none translate-y-24 opacity-0" : "translate-y-0 opacity-100",
         )}
       >
-        <Card className="glass flex-row items-center gap-2 p-2">
+        <Card className="flex-row items-center gap-2 p-2">
           <Button variant="ghost" className="min-w-0 flex-1 justify-start" onClick={() => setSheetOpen(true)}>
             <span className="flex -space-x-1.5">
               {items.slice(-3).map((i) => (
@@ -169,7 +169,7 @@ export function MobileBar() {
       </div>
 
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-        <SheetContent side="bottom" className="glass max-h-[85svh] gap-0 rounded-t-2xl">
+        <SheetContent side="bottom" className="max-h-[85svh] gap-0 rounded-t-2xl">
           <SheetHeader className="border-b">
             <SheetTitle>{t("count", { count })}</SheetTitle>
           </SheetHeader>

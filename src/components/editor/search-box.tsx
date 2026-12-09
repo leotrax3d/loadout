@@ -12,6 +12,7 @@ import { availableSources, itemFromCatalog, keyFor, type SelectionItem } from "@
 import type { MergedHit, SearchResponse } from "@/core/search/types";
 import { SOURCE_LABELS, SOURCE_SHORT, sourcesFor, type SourceId } from "@/core/systems";
 import { useEditor } from "@/lib/store";
+import { cn } from "@/lib/utils";
 import { AppRow, ROW_GRID } from "./app-card";
 
 function useDebounced<T>(value: T, ms: number): T {
@@ -27,10 +28,18 @@ function normalize(s: string) {
   return s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
 }
 
-export function SearchInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+export function SearchInput({
+  value,
+  onChange,
+  className,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  className?: string;
+}) {
   const t = useTranslations("search");
   return (
-    <InputGroup className="glass h-12 rounded-xl">
+    <InputGroup className={cn("h-11", className)}>
       <InputGroupAddon>
         <SearchIcon aria-hidden />
       </InputGroupAddon>

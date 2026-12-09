@@ -39,7 +39,7 @@ export function SystemPicker() {
         const next = v[v.length - 1];
         if (isSystemId(next)) setSystem(next);
       }}
-      className="w-full sm:w-fit"
+      className="w-full shrink-0 sm:w-fit"
     >
       {SYSTEM_IDS.map((id) => (
         <ToggleGroupItem

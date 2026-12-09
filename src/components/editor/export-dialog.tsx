@@ -112,7 +112,7 @@ export function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="glass max-h-[92vh] grid-cols-[minmax(0,1fr)] gap-5 overflow-y-auto p-6 sm:max-w-2xl">
+      <DialogContent className="max-h-[92vh] grid-cols-[minmax(0,1fr)] gap-5 overflow-y-auto p-6 sm:max-w-2xl">
         <div className="flex items-center gap-3 pr-8">
           <span className="bg-primary text-primary-foreground flex size-10 items-center justify-center rounded-lg">
             <SystemGlyph system={system} />
