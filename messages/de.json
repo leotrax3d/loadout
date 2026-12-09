@@ -197,5 +197,25 @@
     "reboot": "Ein Neustart wird empfohlen.",
     "stale": "Seit über einer Minute keine Meldung. Läuft das Skript noch?",
     "newLoadout": "Neues Loadout"
+  },
+  "lists": {
+    "button": "Listen",
+    "title": "Gespeicherte Listen",
+    "local": "Bleiben nur in diesem Browser.",
+    "name": "Name der Liste",
+    "namePlaceholder": "z. B. Arbeitslaptop",
+    "save": "Speichern",
+    "overwrite": "Ersetzen",
+    "saved": "„{name}“ gespeichert",
+    "loaded": "„{name}“ geladen",
+    "deleted": "„{name}“ gelöscht",
+    "delete": "{name} löschen",
+    "load": "Laden",
+    "undo": "Rückgängig",
+    "empty": "Noch keine Listen gespeichert.",
+    "nothingToSave": "Wähle zuerst Apps aus.",
+    "storageFull": "Speichern nicht möglich, der Browser-Speicher ist voll oder gesperrt.",
+    "broken": "Diese Liste lässt sich nicht mehr lesen.",
+    "cleared": "{count, plural, one {# App} other {# Apps}} entfernt"
   }
 }

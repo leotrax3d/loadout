@@ -197,5 +197,25 @@
     "reboot": "A restart is recommended.",
     "stale": "No update for over a minute. Is the script still running?",
     "newLoadout": "New loadout"
+  },
+  "lists": {
+    "button": "Lists",
+    "title": "Saved lists",
+    "local": "Kept in this browser only.",
+    "name": "List name",
+    "namePlaceholder": "e.g. Work laptop",
+    "save": "Save",
+    "overwrite": "Replace",
+    "saved": "Saved “{name}”",
+    "loaded": "Loaded “{name}”",
+    "deleted": "Deleted “{name}”",
+    "delete": "Delete {name}",
+    "load": "Load",
+    "undo": "Undo",
+    "empty": "No saved lists yet.",
+    "nothingToSave": "Pick some apps first.",
+    "storageFull": "Couldn't save: browser storage is full or blocked.",
+    "broken": "This list can't be read anymore.",
+    "cleared": "Removed {count, plural, one {# app} other {# apps}}"
   }
 }

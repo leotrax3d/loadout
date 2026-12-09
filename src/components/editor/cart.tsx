@@ -3,6 +3,7 @@
 import { PackageIcon, Trash2Icon, TriangleAlertIcon, XIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
@@ -15,6 +16,7 @@ import { useEditor } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { AppIcon } from "./app-icon";
 import { ExportDialog } from "./export-dialog";
+import { RecentLists } from "./saved-lists";
 
 const CHIP =
   "h-6 min-w-0 rounded-md px-2 text-[11px] font-medium text-muted-foreground data-[pressed]:border-foreground data-[pressed]:bg-foreground data-[pressed]:text-background";
@@ -121,6 +123,18 @@ function SourceForAll() {
   );
 }
 
+/** Empties the list; the toast brings it back. */
+function useClearWithUndo() {
+  const t = useTranslations("lists");
+  const clear = useEditor((s) => s.clear);
+  const replace = useEditor((s) => s.replace);
+  return () => {
+    const items = useEditor.getState().items;
+    clear();
+    toast(t("cleared", { count: items.length }), { action: { label: t("undo"), onClick: () => replace({ items }) } });
+  };
+}
+
 function useInstallable() {
   const locale = useLocale() as Locale;
   const system = useEditor((s) => s.system);
@@ -135,7 +149,7 @@ function useInstallable() {
 export function Board() {
   const t = useTranslations("cart");
   const items = useEditor((s) => s.items);
-  const clear = useEditor((s) => s.clear);
+  const clear = useClearWithUndo();
   const installable = useInstallable();
   const [exportOpen, setExportOpen] = useState(false);
 
@@ -163,6 +177,7 @@ export function Board() {
                 </EmptyMedia>
                 <EmptyDescription>{t("empty")}</EmptyDescription>
               </EmptyHeader>
+              <RecentLists />
             </Empty>
           ) : (
             <SelectionList />
@@ -184,7 +199,7 @@ export function MobileBar() {
   const t = useTranslations("cart");
   const system = useEditor((s) => s.system);
   const items = useEditor((s) => s.items);
-  const clear = useEditor((s) => s.clear);
+  const clear = useClearWithUndo();
   const installable = useInstallable();
   const [exportOpen, setExportOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);

@@ -12,6 +12,8 @@ Umgekehrt geht es auch: Einen Loadout-Link, einen Installationsbefehl oder eine 
 
 Wer das Skript über den Kurzlink startet, sieht den Fortschritt live im Browser unter `/live/…`: welches Paket gerade dran ist, was fertig ist und was fehlgeschlagen ist. Übertragen werden nur Paketnamen, Quelle, Status und Dauer; die Einträge verfallen nach 6 Stunden. Abschalten mit `--no-live` (Linux), `-NoLive` (Windows) oder `LOADOUT_NO_LIVE=1`.
 
+Unter **Listen** lassen sich Packlisten mit Namen speichern und später wieder laden. Sie bleiben im Browser (localStorage) und gehen nicht an den Server.
+
 Unterstützte Paketquellen: winget, Chocolatey, Scoop, apt, dnf, pacman, AUR, Flatpak, Snap, Homebrew (Linux).
 
 - Kuratierter Katalog (über 140 Apps), Vorlagen und Live-Suche in allen Paketquellen
@@ -74,6 +76,8 @@ Loadout is a website where you pick apps for a freshly installed **Windows** or 
 It also works the other way round: paste a Loadout link, an install command or a package list from a running system (`winget export`, `apt-mark showmanual`, `dnf repoquery --userinstalled`, `pacman -Qqe`, `flatpak list`, `snap list`, `choco list`, `scoop export`) into **Import**, or anywhere on the page. Loadout detects the system and apps and loads them into the editor.
 
 When you run the script through a short URL, the browser shows live progress at `/live/…`: the package being installed, what finished and what failed. Only package names, source, state and duration are sent, and they expire after 6 hours. Turn it off with `--no-live` (Linux), `-NoLive` (Windows) or `LOADOUT_NO_LIVE=1`.
+
+**Lists** saves packing lists under a name so you can load them later. They stay in the browser (localStorage) and are never sent to the server.
 
 Supported package sources: winget, Chocolatey, Scoop, apt, dnf, pacman, AUR, Flatpak, Snap, Homebrew (Linux).
 

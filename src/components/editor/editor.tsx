@@ -1,6 +1,6 @@
 "use client";
 
-import { ImportIcon, MonitorIcon } from "lucide-react";
+import { BookmarkIcon, ImportIcon, MonitorIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { useHashSync } from "@/lib/use-hash-sync";
 import { CatalogBrowser } from "./catalog-browser";
 import { CatalogNav, useCategoryCounts } from "./catalog-nav";
 import { ImportDialog } from "./import-dialog";
+import { RecentLists, SavedListsDialog } from "./saved-lists";
 import { Board, MobileBar } from "./cart";
 import { SearchInput, SearchResults } from "./search-box";
 import { SystemPicker } from "./system-picker";
@@ -48,6 +49,8 @@ export function Editor() {
     return () => document.removeEventListener("paste", onPaste);
   }, []);
 
+  const [listsOpen, setListsOpen] = useState(false);
+
   const pickCategory = (c: string) => {
     setCategory(c);
     setQuery("");
@@ -63,6 +66,15 @@ export function Editor() {
           <Button
             variant="outline"
             className="ml-auto h-11 shrink-0 max-sm:w-11"
+            aria-label={t("lists.title")}
+            onClick={() => setListsOpen(true)}
+          >
+            <BookmarkIcon aria-hidden />
+            <span className="max-sm:sr-only">{t("lists.button")}</span>
+          </Button>
+          <Button
+            variant="outline"
+            className="h-11 shrink-0 max-sm:w-11"
             aria-label={t("import.button")}
             onClick={() => openImport()}
           >
@@ -77,6 +89,7 @@ export function Editor() {
         initialText={importState.text}
         onOpenChange={(open) => setImportState((s) => ({ ...s, open }))}
       />
+      <SavedListsDialog open={listsOpen} onOpenChange={setListsOpen} />
 
       {!system ? (
         <Empty className="mt-6 border border-dashed">
@@ -91,6 +104,9 @@ export function Editor() {
               <ImportIcon aria-hidden />
               {t("import.button")}
             </Button>
+            <div className="mt-4 w-full max-w-xs">
+              <RecentLists />
+            </div>
           </EmptyContent>
         </Empty>
       ) : (
