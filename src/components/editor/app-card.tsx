@@ -1,8 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
+import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { cn } from "@/lib/utils";
 import { AppIcon } from "./app-icon";
 
@@ -28,11 +27,11 @@ export function AppRow({
     <Item
       variant="outline"
       size="sm"
-      render={<label />}
+      render={<button type="button" aria-pressed={checked} onClick={onToggle} />}
       style={{ animationDelay: `${Math.min(index, 20) * 12}ms` }}
       className={cn(
-        "animate-in fade-in-0 slide-in-from-bottom-1 fill-mode-both duration-300 hover:bg-muted/50 cursor-pointer transition-colors has-[:focus-visible]:ring-ring/50 has-[:focus-visible]:ring-3",
-        checked && "border-foreground/30 bg-muted/60 hover:bg-muted/80",
+        "animate-in fade-in-0 slide-in-from-bottom-1 fill-mode-both duration-300 w-full cursor-pointer text-left transition-[background-color,border-color,box-shadow] hover:bg-muted/50 focus-visible:ring-ring/50 focus-visible:ring-3 outline-none",
+        checked && "border-foreground bg-muted/40 ring-foreground ring-1 hover:bg-muted/60",
       )}
     >
       <ItemMedia>
@@ -51,9 +50,6 @@ export function AppRow({
           ))}
         </div>
       )}
-      <ItemActions>
-        <Checkbox checked={checked} onCheckedChange={onToggle} aria-label={name} />
-      </ItemActions>
     </Item>
   );
 }
