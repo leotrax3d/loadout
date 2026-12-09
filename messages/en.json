@@ -14,10 +14,134 @@
   "home": {
     "headline": "Your new system, in one command.",
     "lead": "Pick your operating system and your apps – Loadout generates an install script for winget, Chocolatey, Scoop, apt, dnf, pacman, AUR, Flatpak, Snap and Homebrew.",
-    "comingSoon": "The editor is under construction."
+    "stepSystem": "1. Choose your system",
+    "stepApps": "2. Pick your apps",
+    "chooseSystemFirst": "Choose a system above to see the available apps.",
+    "templates": "Quick start",
+    "templateAdded": "{count, plural, one {# app added} other {# apps added}}",
+    "categories": "Categories",
+    "notOnSystem": "Not available for {system}",
+    "showUnavailable": "Also show apps that are not available for this system"
   },
   "footer": {
     "license": "Open source under the MIT license",
     "privacy": "No tracking, no accounts."
+  },
+  "systems": {
+    "windows": {
+      "name": "Windows",
+      "detail": "10 / 11"
+    },
+    "debian": {
+      "name": "Debian / Ubuntu",
+      "detail": "also Linux Mint, Pop!_OS"
+    },
+    "fedora": {
+      "name": "Fedora",
+      "detail": "also RHEL, Nobara"
+    },
+    "arch": {
+      "name": "Arch Linux",
+      "detail": "also Manjaro, CachyOS"
+    }
+  },
+  "categories": {
+    "browsers": "Browsers",
+    "communication": "Messaging & mail",
+    "media": "Media",
+    "office": "Office & notes",
+    "graphics": "Graphics & design",
+    "development": "Development",
+    "gaming": "Gaming",
+    "utilities": "Tools",
+    "security": "Security & privacy",
+    "system": "System & runtimes"
+  },
+  "search": {
+    "label": "Search all package sources",
+    "placeholder": "Search for an app, e.g. “obsidian” or “htop”",
+    "loading": "Searching …",
+    "noResults": "No results for “{query}”.",
+    "catalog": "Curated",
+    "sourceError": "{source} is not reachable right now – showing results from the other sources.",
+    "add": "Add",
+    "added": "Added",
+    "clear": "Clear search",
+    "minChars": "Type at least 2 characters.",
+    "results": "{count, plural, one {# result} other {# results}}",
+    "liveHint": "Results from the live package sources are not reviewed by Loadout."
+  },
+  "cart": {
+    "title": "Your selection",
+    "count": "{count, plural, =0 {No apps} one {# app} other {# apps}}",
+    "empty": "Nothing selected yet. Pick apps on the left or use a quick-start template.",
+    "source": "Source for {name}",
+    "remove": "Remove {name}",
+    "clear": "Clear all",
+    "unavailable": "No source on {system}",
+    "unavailableHint": "These apps are not available for {system} and will not be installed:",
+    "export": "Get install command",
+    "open": "Show selection",
+    "warnings": "Good to know"
+  },
+  "warnings": {
+    "admin": "Administrator rights (sudo / UAC) are needed.",
+    "reboot": "A restart may be needed afterwards ({apps}).",
+    "bootstrap": "These package managers will be installed if missing: {managers}.",
+    "snapArch": "Snap is not preinstalled on Arch: snapd is built from the AUR and enabled.",
+    "aur": "AUR packages are built from source by the community – this takes longer and requires trusting the package maintainers.",
+    "scoopAdmin": "Scoop is meant to run without administrator rights. Start the command in a normal PowerShell window; Loadout asks for admin rights only for winget/Chocolatey.",
+    "pacmanUpgrade": "On Arch, Loadout runs a full system upgrade (pacman -Syu) first, because partial upgrades are not supported.",
+    "brewNonRoot": "Homebrew and AUR packages are installed as your normal user – don't start the script as root."
+  },
+  "export": {
+    "title": "Install command",
+    "description": "Everything is generated in your browser. Review scripts from the internet before running them.",
+    "action": "Mode",
+    "actions": {
+      "install": "Install",
+      "update": "Update",
+      "uninstall": "Uninstall"
+    },
+    "tabOneLiner": "One-liner",
+    "tabCommand": "Full command",
+    "tabFile": "Script file",
+    "tabShare": "Share link",
+    "oneLinerIntro": "A short command that downloads this exact loadout from {host}. Loadouts can't be changed: any change creates a new link.",
+    "createShortLink": "Create short link",
+    "creating": "Creating …",
+    "shortLinkError": "Could not create the short link. Use the full command or the script file instead.",
+    "runIn": "Run in:",
+    "runInWindows": "PowerShell (a normal window, not as administrator)",
+    "runInLinux": "a terminal",
+    "dryRunHint": "Add {flag} to see what would happen without changing anything.",
+    "commandIntro": "Paste this into {shell}. It needs no server.",
+    "fileIntro": "Download the script and run it:",
+    "download": "Download {file}",
+    "shareIntro": "Anyone opening this link gets exactly this selection in the editor. The selection is stored only in the link.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "preview": "View full script",
+    "hidePreview": "Hide script",
+    "reviewHint": "Always review scripts from the internet before you run them.",
+    "lines": "{count} lines"
+  },
+  "common": {
+    "close": "Close",
+    "loading": "Loading …",
+    "error": "Something went wrong.",
+    "retry": "Try again",
+    "edit": "Edit in Loadout"
+  },
+  "loadoutPage": {
+    "title": "Loadout {id}",
+    "for": "For {system}",
+    "packages": "Packages",
+    "source": "Source",
+    "oneLiner": "One-liner",
+    "notFound": "Loadout not found",
+    "notFoundText": "This loadout does not exist (anymore). Check the link or create a new one.",
+    "toHome": "Create a new loadout",
+    "created": "Created {date}"
   }
 }
