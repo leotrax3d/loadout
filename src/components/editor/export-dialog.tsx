@@ -98,7 +98,8 @@ export function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
   const shortDone = short?.json === json && short.status === "done" ? short : null;
   const shortError = short?.json === json && short.status === "error";
   const command = shortDone ? oneLiners(base, shortDone.id, system)[action] : null;
-  const warnings = computeWarnings(config);
+  // The script asks for elevation itself; no need to say so here.
+  const warnings = computeWarnings(config).filter((w) => w.id !== "admin");
 
   const download = () => {
     const blob = new Blob([isWindows ? `﻿${script}` : script], { type: "text/plain;charset=utf-8" });
@@ -159,7 +160,6 @@ export function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             </Button>
           )}
         </div>
-        <p className="text-muted-foreground -mt-3 text-xs">{isWindows ? t("hintWindows") : t("hintLinux")}</p>
 
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <Action icon={DownloadIcon} label={t("download")} onClick={download} />
