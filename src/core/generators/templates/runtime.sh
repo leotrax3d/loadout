@@ -5,6 +5,7 @@
 ACTION="$LOADOUT_DEFAULT_ACTION"
 DRY_RUN=0
 ASSUME_YES=0
+NO_LIVE="${LOADOUT_NO_LIVE:-}"
 
 usage() {
   printf '%s\n' "$M_USAGE"
@@ -14,6 +15,7 @@ usage() {
     '--uninstall' \
     '--dry-run, -n' \
     '--yes, -y' \
+    '--no-live' \
     '--help, -h'
 }
 
@@ -24,6 +26,7 @@ while [ "$#" -gt 0 ]; do
     --uninstall) ACTION='uninstall' ;;
     --dry-run | -n) DRY_RUN=1 ;;
     --yes | -y) ASSUME_YES=1 ;;
+    --no-live) NO_LIVE=1 ;;
     --help | -h)
       usage
       exit 0
@@ -525,10 +528,44 @@ COUNT_FAILED=0
 set_result() {
   # $2 status (ok|skipped|failed|dryrun)
   case "$2" in
-    ok | dryrun) COUNT_OK=$((COUNT_OK + 1)) ;;
-    skipped) COUNT_SKIPPED=$((COUNT_SKIPPED + 1)) ;;
-    failed) COUNT_FAILED=$((COUNT_FAILED + 1)) ;;
+    ok | dryrun) COUNT_OK=$((COUNT_OK + 1)) && live_item "$1" ok ;;
+    skipped) COUNT_SKIPPED=$((COUNT_SKIPPED + 1)) && live_item "$1" skip ;;
+    failed) COUNT_FAILED=$((COUNT_FAILED + 1)) && live_item "$1" fail ;;
   esac
+}
+
+# Live progress: only for scripts fetched via a short link (LOADOUT_LIVE_BASE set),
+# never in dry runs, off with --no-live or LOADOUT_NO_LIVE=1. Sends package
+# names and states to the Loadout website, nothing else. Never blocks or fails the run.
+LIVE=0
+LIVE_URL=''
+PKG_T0=0
+
+live_send() {
+  [ "$LIVE" = 1 ] || return 0
+  curl -fsS -m 4 -X POST -H 'Content-Type: application/json' --data "$1" "$LIVE_URL" >/dev/null 2>&1 &
+  return 0
+}
+
+live_item() {
+  [ "$LIVE" = 1 ] || return 0
+  live_send "{\"t\":\"item\",\"n\":\"${PKG_NAME[$1]}\",\"src\":\"${PKG_SOURCE[$1]}\",\"pkg\":\"${PKG_ID[$1]}\",\"s\":\"$2\",\"d\":$((SECONDS - PKG_T0))}"
+}
+
+live_init() {
+  [ -n "${LOADOUT_LIVE_BASE:-}" ] && [ "$DRY_RUN" = 0 ] && [ -z "$NO_LIVE" ] || return 0
+  command -v curl >/dev/null 2>&1 || return 0
+  local sid page
+  sid="$(head -c 256 /dev/urandom | LC_ALL=C tr -dc 'A-Za-z0-9' | head -c 24)" || return 0
+  [ "${#sid}" -eq 24 ] || return 0
+  LIVE=1
+  LIVE_URL="$LOADOUT_LIVE_BASE/api/live/$sid"
+  page="$LOADOUT_LIVE_BASE/live/$sid"
+  live_send "{\"t\":\"start\",\"id\":\"$LOADOUT_ID\",\"action\":\"$ACTION\",\"total\":$TOTAL}"
+  printf '  %s\n\n' "${C_DIM}$M_LIVE:${C_RESET} ${C_ACCENT}$page${C_RESET}"
+  if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v xdg-open >/dev/null 2>&1; then
+    (setsid xdg-open "$page" >/dev/null 2>&1 &) || true
+  fi
 }
 
 print_header() {
@@ -554,6 +591,7 @@ package_line() {
 process_package() {
   local i="$1"
   local name="${PKG_NAME[$i]}" source="${PKG_SOURCE[$i]}" id="${PKG_ID[$i]}" t0=$SECONDS
+  PKG_T0=$SECONDS
   local step="${C_DIM}$((i + 1))/$TOTAL${C_RESET}"
   log "[$((i + 1))/$TOTAL] $name ($source: $id)"
   if [ "$FANCY" = 0 ] || [ "$DRY_RUN" = 1 ]; then
@@ -577,6 +615,7 @@ process_package() {
   fi
 
   local ok=0
+  live_item "$i" run
   [ "$DRY_RUN" = 1 ] || spinner_start "$(progress_bar "$i" "$TOTAL") $step ${C_BOLD}$name${C_RESET} ${C_DIM}$source${C_RESET}"
   case "$ACTION" in
     install) pkg_install "$source" "$id" && ok=1 ;;
@@ -619,12 +658,19 @@ main() {
   START_TIME=$SECONDS
   check_os
   print_header
+  live_init
   ensure_sudo
   local i
   for ((i = 0; i < TOTAL; i++)); do
     process_package "$i"
   done
   print_summary
+  if [ "$LIVE" = 1 ]; then
+    wait 2>/dev/null || true
+    curl -fsS -m 4 -X POST -H 'Content-Type: application/json' \
+      --data "{\"t\":\"done\",\"ok\":$COUNT_OK,\"skip\":$COUNT_SKIPPED,\"fail\":$COUNT_FAILED,\"secs\":$((SECONDS - START_TIME)),\"reboot\":$REBOOT_NEEDED}" \
+      "$LIVE_URL" >/dev/null 2>&1 || true
+  fi
   if [ "$COUNT_FAILED" -gt 0 ]; then
     exit 1
   fi

@@ -179,5 +179,23 @@
     "chooseSystem": "Wähle zuerst dein System",
     "howto": "Liste erzeugen",
     "done": "{count, plural, one {# App übernommen} other {# Apps übernommen}}"
+  },
+  "live": {
+    "title": "Live-Fortschritt",
+    "waiting": "Warte auf das Skript …",
+    "heading_install": "{count, plural, one {# App wird installiert} other {# Apps werden installiert}}",
+    "heading_update": "{count, plural, one {# App wird aktualisiert} other {# Apps werden aktualisiert}}",
+    "heading_uninstall": "{count, plural, one {# App wird entfernt} other {# Apps werden entfernt}}",
+    "done": "Fertig",
+    "doneFailed": "Fertig, mit Fehlern",
+    "pending": "wartet",
+    "run": "läuft",
+    "ok": "fertig",
+    "skip": "übersprungen",
+    "fail": "fehlgeschlagen",
+    "summary": "{ok} fertig · {skip} übersprungen · {fail} fehlgeschlagen · {secs} s",
+    "reboot": "Ein Neustart wird empfohlen.",
+    "stale": "Seit über einer Minute keine Meldung. Läuft das Skript noch?",
+    "newLoadout": "Neues Loadout"
   }
 }

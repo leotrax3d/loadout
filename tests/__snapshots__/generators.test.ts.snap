@@ -6,7 +6,7 @@ exports[`generators > matches snapshots 1`] = `
   Generated: 2026-01-01
   Edit: https://loadout-opal.vercel.app/abc12345
 
-  Usage: .\\loadout.ps1 [-Action Install|Update|Uninstall] [-DryRun]
+  Usage: .\\loadout.ps1 [-Action Install|Update|Uninstall] [-DryRun] [-NoLive]
 
   Packages:
     - Firefox (winget: Mozilla.Firefox)
@@ -24,16 +24,20 @@ param(
     [ValidateSet('Install', 'Update', 'Uninstall')]
     [string]$Action = 'Install',
     [switch]$DryRun,
+    [switch]$NoLive,
     # Internal parameters used when restarting as administrator
     [switch]$OnlyElevated,
     [int]$Offset = 0,
     [int]$Total = 0,
     [string]$ResultFile = '',
-    [string]$LogPath = ''
+    [string]$LogPath = '',
+    [string]$LiveUrl = ''
 )
 
 $LoadoutVersion = '1.0.0'
 $LoadoutSelfUrl = ''
+$LoadoutLiveBase = ''
+$LoadoutId = ''
 
 $M = @{
     WOULD_RUN = 'would run'
@@ -54,6 +58,7 @@ $M = @{
     STATUS_FAILED = 'failed'
     NO_UPDATE = 'already up to date'
     SEE_LOG = 'see log file'
+    LIVE = 'Live progress'
     SUMMARY = 'Summary'
     COUNT_OK = 'Done'
     COUNT_SKIPPED = 'Skipped'
@@ -370,8 +375,45 @@ function Invoke-PackageAction {
 
 $Results = New-Object System.Collections.Generic.List[object]
 
+# Live progress: only for scripts fetched via a short link ($LoadoutLiveBase set),
+# never in dry runs, off with -NoLive or LOADOUT_NO_LIVE=1. Sends package names
+# and states to the Loadout website, nothing else. Errors are only logged.
+$script:LiveUrl = $LiveUrl
+$script:PackageStart = Get-Date
+
+function Send-Live {
+    param([hashtable]$Data)
+    if (-not $script:LiveUrl) { return }
+    try {
+        $body = ConvertTo-Json -InputObject $Data -Compress
+        Invoke-RestMethod -Method Post -Uri $script:LiveUrl -ContentType 'application/json' -Body $body -TimeoutSec 3 -UseBasicParsing | Out-Null
+    } catch {
+        Write-LoadoutLog ('live: {0}' -f $_)
+    }
+}
+
+function Send-LiveItem {
+    param($Package, [string]$State)
+    Send-Live @{ t = 'item'; n = $Package.Name; src = $Package.Source; pkg = $Package.Id; s = $State; d = [int]((Get-Date) - $script:PackageStart).TotalSeconds }
+}
+
+function Initialize-Live {
+    param([int]$Count)
+    if ($DryRun -or $NoLive -or $env:LOADOUT_NO_LIVE -or -not $LoadoutLiveBase) { return }
+    $sid = [guid]::NewGuid().ToString('N')
+    $script:LiveUrl = '{0}/api/live/{1}' -f $LoadoutLiveBase, $sid
+    $page = '{0}/live/{1}' -f $LoadoutLiveBase, $sid
+    Send-Live @{ t = 'start'; id = $LoadoutId; action = $Action.ToLowerInvariant(); total = $Count }
+    Write-Host ('  {0}: ' -f $M.LIVE) -ForegroundColor DarkGray -NoNewline
+    Write-Host $page -ForegroundColor Magenta
+    Write-Host ''
+    try { Start-Process $page } catch { Write-LoadoutLog ('live: {0}' -f $_) }
+}
+
 function Add-Result {
     param($Package, [string]$Status, [string]$Detail, [bool]$Reboot = $false)
+    $liveState = @{ ok = 'ok'; dryrun = 'ok'; skipped = 'skip'; failed = 'fail' }[$Status]
+    if ($liveState) { Send-LiveItem $Package $liveState }
     $Results.Add([pscustomobject]@{
         Name = $Package.Name
         Source = $Package.Source
@@ -415,6 +457,8 @@ function Invoke-Package {
     }
 
     $started = Get-Date
+    $script:PackageStart = $started
+    Send-LiveItem $Package 'run'
     if (-not $DryRun) {
         $script:SpinLabel = '{0}/{1}  {2}  {3}' -f $Index, $Total, $Package.Name, $Package.Source
         $script:SpinStart = $started
@@ -450,7 +494,7 @@ function Invoke-PackageList {
 function Start-Elevated {
     param([object[]]$List, [int]$Offset, [int]$Total)
     $resultPath = Join-Path ([System.IO.Path]::GetTempPath()) ('loadout-result-{0}.json' -f [guid]::NewGuid())
-    $argText = "-Action $Action -OnlyElevated -Offset $Offset -Total $Total -ResultFile '$($resultPath -replace "'", "''")' -LogPath '$($LogPath -replace "'", "''")'"
+    $argText = "-Action $Action -OnlyElevated -Offset $Offset -Total $Total -ResultFile '$($resultPath -replace "'", "''")' -LogPath '$($LogPath -replace "'", "''")' -LiveUrl '$($script:LiveUrl -replace "'", "''")'"
     $command = $null
     if ($PSCommandPath) {
         $command = "& '$($PSCommandPath -replace "'", "''")' $argText"
@@ -534,6 +578,7 @@ Write-Host ('{0} {1}' -f $total, $M.PACKAGES) -ForegroundColor Red
 if ($DryRun) { Write-Host ('  ' + $M.DRY_RUN_NOTE) -ForegroundColor Yellow }
 Write-Host ('  {0}: {1}' -f $M.LOG_FILE, $LogPath) -ForegroundColor DarkGray
 Write-Host ''
+Initialize-Live $total
 
 # Scoop first and without elevation (Scoop is meant to run as a normal user).
 Invoke-PackageList $scoopPackages 0 $total
@@ -551,6 +596,16 @@ if ($adminPackages.Count -gt 0) {
 }
 
 $failedCount = Write-Summary
+if ($script:LiveUrl) {
+    Send-Live @{
+        t = 'done'
+        ok = @($Results | Where-Object { $_.Status -eq 'ok' }).Count
+        skip = @($Results | Where-Object { $_.Status -eq 'skipped' }).Count
+        fail = $failedCount
+        secs = [int]((Get-Date) - $script:StartTime).TotalSeconds
+        reboot = [int](@($Results | Where-Object { $_.Reboot }).Count -gt 0)
+    }
+}
 $global:LASTEXITCODE = if ($failedCount -gt 0) { 1 } else { 0 }
 # Only end the process when running as a script file; 'exit' would close the
 # user's console when started via "irm … | iex".
@@ -565,7 +620,7 @@ exports[`generators > matches snapshots 2`] = `
 # Generated: 2026-01-01
 # Edit: https://loadout-opal.vercel.app/abc12345
 #
-# Usage: bash loadout.sh [--update | --uninstall] [--dry-run] [--yes]
+# Usage: bash loadout.sh [--update | --uninstall] [--dry-run] [--yes] [--no-live]
 #
 # Packages:
 #   - Git (pacman: git)
@@ -580,6 +635,8 @@ LOADOUT_VERSION='1.0.0'
 LOADOUT_SYSTEM='arch'
 LOADOUT_DEFAULT_ACTION='install'
 LOADOUT_SYSTEM_LABEL='Arch/Manjaro/CachyOS'
+LOADOUT_LIVE_BASE=''
+LOADOUT_ID=''
 EXPECTED_OS_IDS='arch manjaro cachyos endeavouros garuda artix'
 
 # Messages
@@ -609,6 +666,7 @@ M_STATUS_OK='erledigt'
 M_STATUS_DRYRUN='Probelauf'
 M_STATUS_FAILED='fehlgeschlagen'
 M_SEE_LOG='siehe Log-Datei'
+M_LIVE='Live-Fortschritt'
 M_SUMMARY='Zusammenfassung'
 M_COUNT_OK='Erledigt'
 M_COUNT_SKIPPED='Übersprungen'
@@ -628,6 +686,7 @@ PKG_REBOOT=(0 1 0)
 ACTION="$LOADOUT_DEFAULT_ACTION"
 DRY_RUN=0
 ASSUME_YES=0
+NO_LIVE="\${LOADOUT_NO_LIVE:-}"
 
 usage() {
   printf '%s\\n' "$M_USAGE"
@@ -637,6 +696,7 @@ usage() {
     '--uninstall' \\
     '--dry-run, -n' \\
     '--yes, -y' \\
+    '--no-live' \\
     '--help, -h'
 }
 
@@ -647,6 +707,7 @@ while [ "$#" -gt 0 ]; do
     --uninstall) ACTION='uninstall' ;;
     --dry-run | -n) DRY_RUN=1 ;;
     --yes | -y) ASSUME_YES=1 ;;
+    --no-live) NO_LIVE=1 ;;
     --help | -h)
       usage
       exit 0
@@ -1148,10 +1209,44 @@ COUNT_FAILED=0
 set_result() {
   # $2 status (ok|skipped|failed|dryrun)
   case "$2" in
-    ok | dryrun) COUNT_OK=$((COUNT_OK + 1)) ;;
-    skipped) COUNT_SKIPPED=$((COUNT_SKIPPED + 1)) ;;
-    failed) COUNT_FAILED=$((COUNT_FAILED + 1)) ;;
+    ok | dryrun) COUNT_OK=$((COUNT_OK + 1)) && live_item "$1" ok ;;
+    skipped) COUNT_SKIPPED=$((COUNT_SKIPPED + 1)) && live_item "$1" skip ;;
+    failed) COUNT_FAILED=$((COUNT_FAILED + 1)) && live_item "$1" fail ;;
   esac
+}
+
+# Live progress: only for scripts fetched via a short link (LOADOUT_LIVE_BASE set),
+# never in dry runs, off with --no-live or LOADOUT_NO_LIVE=1. Sends package
+# names and states to the Loadout website, nothing else. Never blocks or fails the run.
+LIVE=0
+LIVE_URL=''
+PKG_T0=0
+
+live_send() {
+  [ "$LIVE" = 1 ] || return 0
+  curl -fsS -m 4 -X POST -H 'Content-Type: application/json' --data "$1" "$LIVE_URL" >/dev/null 2>&1 &
+  return 0
+}
+
+live_item() {
+  [ "$LIVE" = 1 ] || return 0
+  live_send "{\\"t\\":\\"item\\",\\"n\\":\\"\${PKG_NAME[$1]}\\",\\"src\\":\\"\${PKG_SOURCE[$1]}\\",\\"pkg\\":\\"\${PKG_ID[$1]}\\",\\"s\\":\\"$2\\",\\"d\\":$((SECONDS - PKG_T0))}"
+}
+
+live_init() {
+  [ -n "\${LOADOUT_LIVE_BASE:-}" ] && [ "$DRY_RUN" = 0 ] && [ -z "$NO_LIVE" ] || return 0
+  command -v curl >/dev/null 2>&1 || return 0
+  local sid page
+  sid="$(head -c 256 /dev/urandom | LC_ALL=C tr -dc 'A-Za-z0-9' | head -c 24)" || return 0
+  [ "\${#sid}" -eq 24 ] || return 0
+  LIVE=1
+  LIVE_URL="$LOADOUT_LIVE_BASE/api/live/$sid"
+  page="$LOADOUT_LIVE_BASE/live/$sid"
+  live_send "{\\"t\\":\\"start\\",\\"id\\":\\"$LOADOUT_ID\\",\\"action\\":\\"$ACTION\\",\\"total\\":$TOTAL}"
+  printf '  %s\\n\\n' "\${C_DIM}$M_LIVE:\${C_RESET} \${C_ACCENT}$page\${C_RESET}"
+  if [ -n "\${DISPLAY:-}\${WAYLAND_DISPLAY:-}" ] && command -v xdg-open >/dev/null 2>&1; then
+    (setsid xdg-open "$page" >/dev/null 2>&1 &) || true
+  fi
 }
 
 print_header() {
@@ -1177,6 +1272,7 @@ package_line() {
 process_package() {
   local i="$1"
   local name="\${PKG_NAME[$i]}" source="\${PKG_SOURCE[$i]}" id="\${PKG_ID[$i]}" t0=$SECONDS
+  PKG_T0=$SECONDS
   local step="\${C_DIM}$((i + 1))/$TOTAL\${C_RESET}"
   log "[$((i + 1))/$TOTAL] $name ($source: $id)"
   if [ "$FANCY" = 0 ] || [ "$DRY_RUN" = 1 ]; then
@@ -1200,6 +1296,7 @@ process_package() {
   fi
 
   local ok=0
+  live_item "$i" run
   [ "$DRY_RUN" = 1 ] || spinner_start "$(progress_bar "$i" "$TOTAL") $step \${C_BOLD}$name\${C_RESET} \${C_DIM}$source\${C_RESET}"
   case "$ACTION" in
     install) pkg_install "$source" "$id" && ok=1 ;;
@@ -1242,12 +1339,19 @@ main() {
   START_TIME=$SECONDS
   check_os
   print_header
+  live_init
   ensure_sudo
   local i
   for ((i = 0; i < TOTAL; i++)); do
     process_package "$i"
   done
   print_summary
+  if [ "$LIVE" = 1 ]; then
+    wait 2>/dev/null || true
+    curl -fsS -m 4 -X POST -H 'Content-Type: application/json' \\
+      --data "{\\"t\\":\\"done\\",\\"ok\\":$COUNT_OK,\\"skip\\":$COUNT_SKIPPED,\\"fail\\":$COUNT_FAILED,\\"secs\\":$((SECONDS - START_TIME)),\\"reboot\\":$REBOOT_NEEDED}" \\
+      "$LIVE_URL" >/dev/null 2>&1 || true
+  fi
   if [ "$COUNT_FAILED" -gt 0 ]; then
     exit 1
   fi

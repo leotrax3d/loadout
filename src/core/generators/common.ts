@@ -11,6 +11,8 @@ export interface GeneratorOptions {
   editUrl?: string;
   /** URL the script can be downloaded from again (used to restart elevated on Windows). */
   selfUrl?: string;
+  /** Live progress: the script reports to {base}/api/live/<session> (short links only). */
+  live?: { base: string; id: string };
 }
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -34,6 +36,8 @@ export function assertSafeConfig(config: LoadoutConfig, options: GeneratorOption
   if (!DATE_RE.test(options.date)) throw new Error("invalid date");
   if (options.editUrl !== undefined && !isSafeUrl(options.editUrl)) throw new Error("unsafe edit url");
   if (options.selfUrl !== undefined && !isSafeUrl(options.selfUrl)) throw new Error("unsafe self url");
+  if (options.live && (!isSafeUrl(options.live.base) || /[/#?]$/.test(options.live.base) || !/^[0-9A-Za-z]{8,12}$/.test(options.live.id)))
+    throw new Error("unsafe live options");
 }
 
 /** Bash single-quoted literal. */

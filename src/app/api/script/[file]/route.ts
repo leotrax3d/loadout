@@ -33,6 +33,15 @@ function errorScript(shell: "ps1" | "sh", message: string) {
   });
 }
 
+function liveBase(request: Request, fallback: string): string {
+  try {
+    const origin = new URL(request.url).origin;
+    return /^https?:\/\/[A-Za-z0-9.-]+(:\d+)?$/.test(origin) ? origin : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export async function GET(request: Request, ctx: RouteContext<"/api/script/[file]">) {
   const { file } = await ctx.params;
   const url = new URL(request.url);
@@ -70,6 +79,8 @@ export async function GET(request: Request, ctx: RouteContext<"/api/script/[file
     editUrl: `${base}/${id}`,
     selfUrl: shell === "ps1" ? `${base}/${id}.ps1${action === "install" ? "" : `?action=${action}`}` : undefined,
     defaultAction: action,
+    // Report to the host the script was fetched from (works on preview deployments too).
+    live: { base: liveBase(request, base), id },
   });
   return text(script, {
     cache: explicit,

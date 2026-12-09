@@ -296,8 +296,45 @@ function Invoke-PackageAction {
 
 $Results = New-Object System.Collections.Generic.List[object]
 
+# Live progress: only for scripts fetched via a short link ($LoadoutLiveBase set),
+# never in dry runs, off with -NoLive or LOADOUT_NO_LIVE=1. Sends package names
+# and states to the Loadout website, nothing else. Errors are only logged.
+$script:LiveUrl = $LiveUrl
+$script:PackageStart = Get-Date
+
+function Send-Live {
+    param([hashtable]$Data)
+    if (-not $script:LiveUrl) { return }
+    try {
+        $body = ConvertTo-Json -InputObject $Data -Compress
+        Invoke-RestMethod -Method Post -Uri $script:LiveUrl -ContentType 'application/json' -Body $body -TimeoutSec 3 -UseBasicParsing | Out-Null
+    } catch {
+        Write-LoadoutLog ('live: {0}' -f $_)
+    }
+}
+
+function Send-LiveItem {
+    param($Package, [string]$State)
+    Send-Live @{ t = 'item'; n = $Package.Name; src = $Package.Source; pkg = $Package.Id; s = $State; d = [int]((Get-Date) - $script:PackageStart).TotalSeconds }
+}
+
+function Initialize-Live {
+    param([int]$Count)
+    if ($DryRun -or $NoLive -or $env:LOADOUT_NO_LIVE -or -not $LoadoutLiveBase) { return }
+    $sid = [guid]::NewGuid().ToString('N')
+    $script:LiveUrl = '{0}/api/live/{1}' -f $LoadoutLiveBase, $sid
+    $page = '{0}/live/{1}' -f $LoadoutLiveBase, $sid
+    Send-Live @{ t = 'start'; id = $LoadoutId; action = $Action.ToLowerInvariant(); total = $Count }
+    Write-Host ('  {0}: ' -f $M.LIVE) -ForegroundColor DarkGray -NoNewline
+    Write-Host $page -ForegroundColor Magenta
+    Write-Host ''
+    try { Start-Process $page } catch { Write-LoadoutLog ('live: {0}' -f $_) }
+}
+
 function Add-Result {
     param($Package, [string]$Status, [string]$Detail, [bool]$Reboot = $false)
+    $liveState = @{ ok = 'ok'; dryrun = 'ok'; skipped = 'skip'; failed = 'fail' }[$Status]
+    if ($liveState) { Send-LiveItem $Package $liveState }
     $Results.Add([pscustomobject]@{
         Name = $Package.Name
         Source = $Package.Source
@@ -341,6 +378,8 @@ function Invoke-Package {
     }
 
     $started = Get-Date
+    $script:PackageStart = $started
+    Send-LiveItem $Package 'run'
     if (-not $DryRun) {
         $script:SpinLabel = '{0}/{1}  {2}  {3}' -f $Index, $Total, $Package.Name, $Package.Source
         $script:SpinStart = $started
@@ -376,7 +415,7 @@ function Invoke-PackageList {
 function Start-Elevated {
     param([object[]]$List, [int]$Offset, [int]$Total)
     $resultPath = Join-Path ([System.IO.Path]::GetTempPath()) ('loadout-result-{0}.json' -f [guid]::NewGuid())
-    $argText = "-Action $Action -OnlyElevated -Offset $Offset -Total $Total -ResultFile '$($resultPath -replace "'", "''")' -LogPath '$($LogPath -replace "'", "''")'"
+    $argText = "-Action $Action -OnlyElevated -Offset $Offset -Total $Total -ResultFile '$($resultPath -replace "'", "''")' -LogPath '$($LogPath -replace "'", "''")' -LiveUrl '$($script:LiveUrl -replace "'", "''")'"
     $command = $null
     if ($PSCommandPath) {
         $command = "& '$($PSCommandPath -replace "'", "''")' $argText"
@@ -460,6 +499,7 @@ Write-Host ('{0} {1}' -f $total, $M.PACKAGES) -ForegroundColor Red
 if ($DryRun) { Write-Host ('  ' + $M.DRY_RUN_NOTE) -ForegroundColor Yellow }
 Write-Host ('  {0}: {1}' -f $M.LOG_FILE, $LogPath) -ForegroundColor DarkGray
 Write-Host ''
+Initialize-Live $total
 
 # Scoop first and without elevation (Scoop is meant to run as a normal user).
 Invoke-PackageList $scoopPackages 0 $total
@@ -477,6 +517,16 @@ if ($adminPackages.Count -gt 0) {
 }
 
 $failedCount = Write-Summary
+if ($script:LiveUrl) {
+    Send-Live @{
+        t = 'done'
+        ok = @($Results | Where-Object { $_.Status -eq 'ok' }).Count
+        skip = @($Results | Where-Object { $_.Status -eq 'skipped' }).Count
+        fail = $failedCount
+        secs = [int]((Get-Date) - $script:StartTime).TotalSeconds
+        reboot = [int](@($Results | Where-Object { $_.Reboot }).Count -gt 0)
+    }
+}
 $global:LASTEXITCODE = if ($failedCount -gt 0) { 1 } else { 0 }
 # Only end the process when running as a script file; 'exit' would close the
 # user's console when started via "irm … | iex".

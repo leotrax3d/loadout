@@ -179,5 +179,23 @@
     "chooseSystem": "Choose your system first",
     "howto": "Get the list",
     "done": "{count, plural, one {# app added} other {# apps added}}"
+  },
+  "live": {
+    "title": "Live progress",
+    "waiting": "Waiting for the script …",
+    "heading_install": "{count, plural, one {Installing # app} other {Installing # apps}}",
+    "heading_update": "{count, plural, one {Updating # app} other {Updating # apps}}",
+    "heading_uninstall": "{count, plural, one {Removing # app} other {Removing # apps}}",
+    "done": "Done",
+    "doneFailed": "Done, with errors",
+    "pending": "waiting",
+    "run": "running",
+    "ok": "done",
+    "skip": "skipped",
+    "fail": "failed",
+    "summary": "{ok} done · {skip} skipped · {fail} failed · {secs} s",
+    "reboot": "A restart is recommended.",
+    "stale": "No update for over a minute. Is the script still running?",
+    "newLoadout": "New loadout"
   }
 }
