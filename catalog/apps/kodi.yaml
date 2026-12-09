@@ -1,0 +1,16 @@
+id: kodi
+name: Kodi
+description:
+  de: Mediacenter für Filme, Serien und Musik.
+  en: Media center for movies, shows and music.
+categories:
+  - media
+homepage: https://kodi.tv/
+icon: kodi
+packages:
+  winget: XBMCFoundation.Kodi
+  choco: kodi
+  scoop: extras/kodi
+  apt: kodi
+  pacman: kodi
+  flatpak: tv.kodi.Kodi

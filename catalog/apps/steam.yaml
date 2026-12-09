@@ -1,0 +1,20 @@
+id: steam
+name: Steam
+description:
+  de: Die größte PC-Spieleplattform.
+  en: The largest PC gaming platform.
+categories:
+  - gaming
+homepage: https://store.steampowered.com/
+icon: steam
+popular: true
+packages:
+  winget: Valve.Steam
+  choco: steam
+  pacman: steam
+  flatpak: com.valvesoftware.Steam
+  snap: steam
+recommended:
+  debian: flatpak
+  fedora: flatpak
+notes: pacman steam needs the multilib repository enabled.

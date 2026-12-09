@@ -1,0 +1,12 @@
+id: windirstat
+name: WinDirStat
+description:
+  de: Zeigt, was die Festplatte füllt.
+  en: Shows what fills your disk.
+categories:
+  - utilities
+homepage: https://windirstat.net/
+packages:
+  winget: WinDirStat.WinDirStat
+  choco: windirstat
+  scoop: extras/windirstat

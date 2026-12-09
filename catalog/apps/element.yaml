@@ -1,0 +1,16 @@
+id: element
+name: Element
+description:
+  de: Matrix-Client für verschlüsselte Chats.
+  en: Matrix client for encrypted chats.
+categories:
+  - communication
+homepage: https://element.io/
+icon: element
+packages:
+  winget: Element.Element
+  choco: element-desktop
+  scoop: extras/element
+  pacman: element-desktop
+  flatpak: im.riot.Riot
+  snap: element-desktop

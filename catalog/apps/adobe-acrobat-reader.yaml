@@ -1,0 +1,11 @@
+id: adobe-acrobat-reader
+name: Adobe Acrobat Reader
+description:
+  de: PDF-Betrachter von Adobe.
+  en: PDF viewer by Adobe.
+categories:
+  - office
+homepage: https://www.adobe.com/acrobat/pdf-reader.html
+packages:
+  winget: Adobe.Acrobat.Reader.64-bit
+  choco: adobereader

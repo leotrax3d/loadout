@@ -1,0 +1,15 @@
+id: opera
+name: Opera
+description:
+  de: Browser mit integriertem VPN und Messenger-Leiste.
+  en: Browser with built-in VPN and messenger sidebar.
+categories:
+  - browsers
+homepage: https://www.opera.com/
+icon: opera
+packages:
+  winget: Opera.Opera
+  choco: opera
+  aur: opera
+  flatpak: com.opera.Opera
+  snap: opera

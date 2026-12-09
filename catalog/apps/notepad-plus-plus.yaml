@@ -1,0 +1,14 @@
+id: notepad-plus-plus
+name: Notepad++
+description:
+  de: Beliebter Texteditor für Windows.
+  en: Popular text editor for Windows.
+categories:
+  - development
+homepage: https://notepad-plus-plus.org/
+icon: notepadplusplus
+popular: true
+packages:
+  winget: Notepad++.Notepad++
+  choco: notepadplusplus
+  scoop: extras/notepadplusplus

@@ -1,0 +1,18 @@
+id: nodejs
+name: Node.js LTS
+description:
+  de: JavaScript-Laufzeitumgebung (LTS).
+  en: JavaScript runtime (LTS).
+categories:
+  - development
+homepage: https://nodejs.org/
+icon: nodedotjs
+popular: true
+packages:
+  winget: OpenJS.NodeJS.LTS
+  choco: nodejs-lts
+  scoop: main/nodejs-lts
+  apt: nodejs
+  dnf: nodejs
+  pacman: nodejs
+  brew: node

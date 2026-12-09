@@ -1,0 +1,16 @@
+id: dbeaver
+name: DBeaver
+description:
+  de: Universeller Datenbank-Client.
+  en: Universal database client.
+categories:
+  - development
+homepage: https://dbeaver.io/
+icon: dbeaver
+packages:
+  winget: DBeaver.DBeaver.Community
+  choco: dbeaver
+  scoop: extras/dbeaver
+  pacman: dbeaver
+  flatpak: io.dbeaver.DBeaverCommunity
+  snap: dbeaver-ce:classic

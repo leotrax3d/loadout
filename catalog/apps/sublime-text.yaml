@@ -1,0 +1,16 @@
+id: sublime-text
+name: Sublime Text
+description:
+  de: Schneller Texteditor für Code.
+  en: Fast text editor for code.
+categories:
+  - development
+homepage: https://www.sublimetext.com/
+icon: sublimetext
+packages:
+  winget: SublimeHQ.SublimeText.4
+  choco: sublimetext4
+  scoop: extras/sublime-text
+  aur: sublime-text-4
+  flatpak: com.sublimetext.three
+  snap: sublime-text:classic

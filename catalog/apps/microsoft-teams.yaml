@@ -1,0 +1,10 @@
+id: microsoft-teams
+name: Microsoft Teams
+description:
+  de: Chat und Meetings von Microsoft.
+  en: Chat and meetings by Microsoft.
+categories:
+  - communication
+homepage: https://www.microsoft.com/microsoft-teams
+packages:
+  winget: Microsoft.Teams

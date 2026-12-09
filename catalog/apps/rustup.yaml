@@ -1,0 +1,16 @@
+id: rustup
+name: Rust (rustup)
+description:
+  de: Installer und Versionsverwaltung für Rust.
+  en: Installer and toolchain manager for Rust.
+categories:
+  - development
+homepage: https://rustup.rs/
+icon: rust
+packages:
+  winget: Rustlang.Rustup
+  choco: rustup.install
+  scoop: main/rustup
+  dnf: rustup
+  pacman: rustup
+  brew: rustup

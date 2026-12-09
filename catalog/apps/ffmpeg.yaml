@@ -1,0 +1,17 @@
+id: ffmpeg
+name: FFmpeg
+description:
+  de: Kommandozeilen-Werkzeug für Audio und Video.
+  en: Command-line tool for audio and video.
+categories:
+  - media
+homepage: https://ffmpeg.org/
+icon: ffmpeg
+packages:
+  winget: Gyan.FFmpeg
+  choco: ffmpeg
+  scoop: main/ffmpeg
+  apt: ffmpeg
+  dnf: ffmpeg-free
+  pacman: ffmpeg
+  brew: ffmpeg

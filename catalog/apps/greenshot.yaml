@@ -1,0 +1,13 @@
+id: greenshot
+name: Greenshot
+description:
+  de: Schlankes Screenshot-Werkzeug.
+  en: Lightweight screenshot tool.
+categories:
+  - graphics
+  - utilities
+homepage: https://getgreenshot.org/
+packages:
+  winget: Greenshot.Greenshot
+  choco: greenshot
+  scoop: extras/greenshot

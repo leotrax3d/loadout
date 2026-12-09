@@ -1,0 +1,12 @@
+id: dotnet-desktop-runtime
+name: Microsoft .NET Desktop Runtime 8
+description:
+  de: Laufzeit für viele Windows-Programme.
+  en: Runtime needed by many Windows apps.
+categories:
+  - system
+homepage: https://dotnet.microsoft.com/
+icon: dotnet
+packages:
+  winget: Microsoft.DotNet.DesktopRuntime.8
+  choco: dotnet-8.0-desktopruntime

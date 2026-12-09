@@ -1,0 +1,10 @@
+id: bottles
+name: Bottles
+description:
+  de: Windows-Programme mit Wine ausführen.
+  en: Run Windows software with Wine.
+categories:
+  - gaming
+homepage: https://usebottles.com/
+packages:
+  flatpak: com.usebottles.bottles

@@ -1,0 +1,18 @@
+id: krita
+name: Krita
+description:
+  de: Digitales Malen und Illustrieren.
+  en: Digital painting and illustration.
+categories:
+  - graphics
+homepage: https://krita.org/
+icon: krita
+packages:
+  winget: KDE.Krita
+  choco: krita
+  scoop: extras/krita
+  apt: krita
+  dnf: krita
+  pacman: krita
+  flatpak: org.kde.krita
+  snap: krita

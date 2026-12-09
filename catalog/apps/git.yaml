@@ -1,0 +1,18 @@
+id: git
+name: Git
+description:
+  de: Versionsverwaltung für Quellcode.
+  en: Version control for source code.
+categories:
+  - development
+homepage: https://git-scm.com/
+icon: git
+popular: true
+packages:
+  winget: Git.Git
+  choco: git
+  scoop: main/git
+  apt: git
+  dnf: git
+  pacman: git
+  brew: git

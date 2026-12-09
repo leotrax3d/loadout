@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   check:
+    name: Lint, typecheck, test, build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,3 +23,99 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Generate sample scripts
+        run: npm run samples
+      - uses: actions/upload-artifact@v4
+        with:
+          name: samples
+          path: samples/
+
+  shellcheck:
+    name: ShellCheck
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: samples
+          path: samples
+      - run: shellcheck --version && shellcheck samples/*.sh
+
+  psscriptanalyzer:
+    name: PSScriptAnalyzer
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: samples
+          path: samples
+      - shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+          $issues = Invoke-ScriptAnalyzer -Path samples/*.ps1 -Severity Warning,Error
+          $issues | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
+          if ($issues) { exit 1 }
+
+  dry-run-linux:
+    name: Dry run (${{ matrix.system }})
+    needs: check
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: debian
+            image: ubuntu:24.04
+          - system: fedora
+            image: fedora:latest
+          - system: arch
+            image: archlinux:latest
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: samples
+          path: samples
+      - name: Run as root
+        run: bash samples/${{ matrix.system }}-loadout.sh --dry-run --yes | tee root.log || true
+      - name: Run as normal user (expected to succeed)
+        run: |
+          useradd -m tester
+          chmod -R a+rX samples
+          runuser -u tester -- bash samples/${{ matrix.system }}-loadout.sh --dry-run --yes
+          runuser -u tester -- bash samples/${{ matrix.system }}-loadout.sh --dry-run --yes --update
+          runuser -u tester -- bash samples/${{ matrix.system }}-loadout.sh --dry-run --yes --uninstall
+      - name: Wrong distro is refused with --yes
+        if: matrix.system != 'debian'
+        run: |
+          set +e
+          sed 's/^EXPECTED_OS_IDS=.*/EXPECTED_OS_IDS='"'"'nonexistent'"'"'/' samples/${{ matrix.system }}-loadout.sh > wrong.sh
+          bash wrong.sh --dry-run --yes
+          test $? -eq 2
+
+  dry-run-windows:
+    name: Dry run (Windows, ${{ matrix.shell }})
+    needs: check
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: samples
+          path: samples
+      - name: Dry run
+        shell: ${{ matrix.shell }}
+        run: |
+          foreach ($action in 'Install', 'Update', 'Uninstall') {
+            $out = & .\samples\windows-loadout.ps1 -Action $action -DryRun *>&1 | Out-String
+            Write-Host $out
+            if ($out -notmatch 'Summary') { throw "no summary for $action" }
+          }
+          # also as a script block (like "irm … | iex")
+          $text = Get-Content -Raw .\samples\windows-loadout.ps1
+          $out = & ([scriptblock]::Create($text)) -DryRun *>&1 | Out-String
+          if ($out -notmatch 'Summary') { throw 'scriptblock run failed' }

@@ -1,0 +1,14 @@
+id: prism-launcher
+name: Prism Launcher
+description:
+  de: Launcher für Minecraft mit Mod-Verwaltung.
+  en: Minecraft launcher with mod management.
+categories:
+  - gaming
+homepage: https://prismlauncher.org/
+packages:
+  winget: PrismLauncher.PrismLauncher
+  choco: prismlauncher
+  scoop: games/prismlauncher
+  pacman: prismlauncher
+  flatpak: org.prismlauncher.PrismLauncher

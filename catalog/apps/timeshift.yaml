@@ -1,0 +1,13 @@
+id: timeshift
+name: Timeshift
+description:
+  de: System-Schnappschüsse für Linux.
+  en: System snapshots for Linux.
+categories:
+  - utilities
+  - system
+homepage: https://github.com/linuxmint/timeshift
+packages:
+  apt: timeshift
+  dnf: timeshift
+  pacman: timeshift

@@ -1,0 +1,17 @@
+id: go
+name: Go
+description:
+  de: Programmiersprache Go.
+  en: The Go programming language.
+categories:
+  - development
+homepage: https://go.dev/
+icon: go
+packages:
+  winget: GoLang.Go
+  choco: golang
+  scoop: main/go
+  apt: golang
+  dnf: golang
+  pacman: go
+  brew: go

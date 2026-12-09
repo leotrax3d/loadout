@@ -1,0 +1,13 @@
+id: powertoys
+name: PowerToys
+description:
+  de: Nützliche Zusatzwerkzeuge für Windows.
+  en: Handy power-user tools for Windows.
+categories:
+  - utilities
+homepage: https://learn.microsoft.com/windows/powertoys/
+popular: true
+packages:
+  winget: Microsoft.PowerToys
+  choco: powertoys
+  scoop: extras/powertoys

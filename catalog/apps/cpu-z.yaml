@@ -1,0 +1,13 @@
+id: cpu-z
+name: CPU-Z
+description:
+  de: Infos zu Prozessor, Mainboard und RAM.
+  en: CPU, mainboard and memory info.
+categories:
+  - utilities
+  - system
+homepage: https://www.cpuid.com/softwares/cpu-z.html
+packages:
+  winget: CPUID.CPU-Z
+  choco: cpu-z
+  scoop: extras/cpu-z

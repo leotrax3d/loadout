@@ -1,0 +1,14 @@
+id: powershell
+name: PowerShell 7
+description:
+  de: Plattformübergreifende PowerShell.
+  en: Cross-platform PowerShell.
+categories:
+  - development
+homepage: https://github.com/PowerShell/PowerShell
+packages:
+  winget: Microsoft.PowerShell
+  choco: powershell-core
+  scoop: main/pwsh
+  aur: powershell-bin
+  snap: powershell:classic

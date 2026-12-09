@@ -1,0 +1,17 @@
+id: github-cli
+name: GitHub CLI
+description:
+  de: GitHub im Terminal.
+  en: GitHub on the command line.
+categories:
+  - development
+homepage: https://cli.github.com/
+icon: github
+packages:
+  winget: GitHub.cli
+  choco: gh
+  scoop: main/gh
+  apt: gh
+  dnf: gh
+  pacman: github-cli
+  brew: gh

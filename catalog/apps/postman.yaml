@@ -1,0 +1,16 @@
+id: postman
+name: Postman
+description:
+  de: APIs testen und dokumentieren.
+  en: Test and document APIs.
+categories:
+  - development
+homepage: https://www.postman.com/
+icon: postman
+packages:
+  winget: Postman.Postman
+  choco: postman
+  scoop: extras/postman
+  aur: postman-bin
+  flatpak: com.getpostman.Postman
+  snap: postman

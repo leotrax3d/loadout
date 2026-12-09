@@ -1,0 +1,19 @@
+id: keepassxc
+name: KeePassXC
+description:
+  de: Lokaler Passwortmanager.
+  en: Offline password manager.
+categories:
+  - security
+homepage: https://keepassxc.org/
+icon: keepassxc
+popular: true
+packages:
+  winget: KeePassXCTeam.KeePassXC
+  choco: keepassxc
+  scoop: extras/keepassxc
+  apt: keepassxc
+  dnf: keepassxc
+  pacman: keepassxc
+  flatpak: org.keepassxc.KeePassXC
+  snap: keepassxc

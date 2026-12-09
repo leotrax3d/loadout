@@ -1,0 +1,17 @@
+id: darktable
+name: darktable
+description:
+  de: RAW-Fotos entwickeln und verwalten.
+  en: Develop and manage RAW photos.
+categories:
+  - graphics
+homepage: https://www.darktable.org/
+icon: darktable
+packages:
+  winget: darktable.darktable
+  choco: darktable
+  scoop: extras/darktable
+  apt: darktable
+  dnf: darktable
+  pacman: darktable
+  flatpak: org.darktable.Darktable

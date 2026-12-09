@@ -1,0 +1,15 @@
+id: localsend
+name: LocalSend
+description:
+  de: Dateien im WLAN zwischen Geräten teilen.
+  en: Share files between devices over Wi-Fi.
+categories:
+  - utilities
+homepage: https://localsend.org/
+packages:
+  winget: LocalSend.LocalSend
+  choco: localsend
+  scoop: extras/localsend
+  aur: localsend-bin
+  flatpak: org.localsend.localsend_app
+  snap: localsend

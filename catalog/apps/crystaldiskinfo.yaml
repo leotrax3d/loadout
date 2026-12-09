@@ -1,0 +1,13 @@
+id: crystaldiskinfo
+name: CrystalDiskInfo
+description:
+  de: Zustand von Festplatten und SSDs prüfen.
+  en: Check the health of HDDs and SSDs.
+categories:
+  - utilities
+  - system
+homepage: https://crystalmark.info/
+packages:
+  winget: CrystalDewWorld.CrystalDiskInfo
+  choco: crystaldiskinfo
+  scoop: extras/crystaldiskinfo

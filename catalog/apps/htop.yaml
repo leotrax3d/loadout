@@ -1,0 +1,13 @@
+id: htop
+name: htop
+description:
+  de: Interaktive Prozessanzeige im Terminal.
+  en: Interactive process viewer for the terminal.
+categories:
+  - utilities
+homepage: https://htop.dev/
+packages:
+  apt: htop
+  dnf: htop
+  pacman: htop
+  brew: htop

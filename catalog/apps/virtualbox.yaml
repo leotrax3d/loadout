@@ -1,0 +1,14 @@
+id: virtualbox
+name: VirtualBox
+description:
+  de: Virtuelle Maschinen ausführen.
+  en: Run virtual machines.
+categories:
+  - system
+homepage: https://www.virtualbox.org/
+icon: virtualbox
+requiresReboot: true
+packages:
+  winget: Oracle.VirtualBox
+  choco: virtualbox
+  pacman: virtualbox

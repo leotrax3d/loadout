@@ -1,0 +1,9 @@
+id: gaming
+icon: gamepad-2
+name:
+  de: Gaming-PC
+  en: Gaming PC
+description:
+  de: Spiele-Launcher, Discord, Overlay und Laufzeitbibliotheken.
+  en: Game launchers, Discord, overlays and runtimes.
+apps: [steam, discord, heroic, epic-games, gog-galaxy, lutris, protonup-qt, gamemode, mangohud, msi-afterburner, vcredist, directx, obs-studio]

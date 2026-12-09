@@ -1,0 +1,20 @@
+id: firefox
+name: Firefox
+description:
+  de: Freier, datenschutzfreundlicher Webbrowser von Mozilla.
+  en: Free, privacy-focused web browser by Mozilla.
+categories:
+  - browsers
+homepage: https://www.mozilla.org/firefox/
+icon: firefoxbrowser
+popular: true
+packages:
+  winget: Mozilla.Firefox
+  choco: firefox
+  scoop: extras/firefox
+  dnf: firefox
+  pacman: firefox
+  flatpak: org.mozilla.firefox
+  snap: firefox
+recommended:
+  debian: flatpak

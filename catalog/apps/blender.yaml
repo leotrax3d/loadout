@@ -1,0 +1,19 @@
+id: blender
+name: Blender
+description:
+  de: 3D-Modellierung, Animation und Rendering.
+  en: 3D modeling, animation and rendering.
+categories:
+  - graphics
+homepage: https://www.blender.org/
+icon: blender
+popular: true
+packages:
+  winget: BlenderFoundation.Blender
+  choco: blender
+  scoop: extras/blender
+  apt: blender
+  dnf: blender
+  pacman: blender
+  flatpak: org.blender.Blender
+  snap: blender:classic

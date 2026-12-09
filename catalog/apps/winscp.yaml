@@ -1,0 +1,12 @@
+id: winscp
+name: WinSCP
+description:
+  de: SFTP-, FTP- und SCP-Client für Windows.
+  en: SFTP, FTP and SCP client for Windows.
+categories:
+  - development
+homepage: https://winscp.net/
+packages:
+  winget: WinSCP.WinSCP
+  choco: winscp
+  scoop: extras/winscp

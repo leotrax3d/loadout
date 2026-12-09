@@ -1,0 +1,14 @@
+id: balena-etcher
+name: balenaEtcher
+description:
+  de: Images sicher auf USB und SD flashen.
+  en: Flash images safely to USB and SD.
+categories:
+  - utilities
+homepage: https://etcher.balena.io/
+icon: balena
+packages:
+  winget: Balena.Etcher
+  choco: etcher
+  scoop: extras/etcher
+  aur: balena-etcher

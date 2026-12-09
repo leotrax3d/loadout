@@ -1,0 +1,15 @@
+id: okular
+name: Okular
+description:
+  de: Dokumentenbetrachter für PDF, EPUB und mehr.
+  en: Document viewer for PDF, EPUB and more.
+categories:
+  - office
+homepage: https://okular.kde.org/
+icon: kde
+packages:
+  winget: KDE.Okular
+  apt: okular
+  dnf: okular
+  pacman: okular
+  flatpak: org.kde.okular

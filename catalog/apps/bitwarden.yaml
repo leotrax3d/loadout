@@ -1,0 +1,17 @@
+id: bitwarden
+name: Bitwarden
+description:
+  de: Open-Source-Passwortmanager.
+  en: Open-source password manager.
+categories:
+  - security
+homepage: https://bitwarden.com/
+icon: bitwarden
+popular: true
+packages:
+  winget: Bitwarden.Bitwarden
+  choco: bitwarden
+  scoop: extras/bitwarden
+  pacman: bitwarden
+  flatpak: com.bitwarden.desktop
+  snap: bitwarden

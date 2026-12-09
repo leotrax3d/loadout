@@ -1,0 +1,9 @@
+id: developer
+icon: code
+name:
+  de: Entwickler
+  en: Developer
+description:
+  de: Editor, Git, Laufzeiten, Container und Terminal.
+  en: Editor, Git, runtimes, containers and terminal.
+apps: [vscode, git, github-cli, nodejs, python, go, docker-desktop, docker-engine, windows-terminal, powershell, postman, dbeaver, neovim, wsl]

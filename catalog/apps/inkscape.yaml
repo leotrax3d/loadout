@@ -1,0 +1,18 @@
+id: inkscape
+name: Inkscape
+description:
+  de: Vektorgrafik-Programm.
+  en: Vector graphics editor.
+categories:
+  - graphics
+homepage: https://inkscape.org/
+icon: inkscape
+packages:
+  winget: Inkscape.Inkscape
+  choco: inkscape
+  scoop: extras/inkscape
+  apt: inkscape
+  dnf: inkscape
+  pacman: inkscape
+  flatpak: org.inkscape.Inkscape
+  snap: inkscape

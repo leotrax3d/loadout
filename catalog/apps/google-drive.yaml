@@ -1,0 +1,13 @@
+id: google-drive
+name: Google Drive
+description:
+  de: Google-Drive-Dateien auf dem PC.
+  en: Google Drive files on your PC.
+categories:
+  - office
+  - utilities
+homepage: https://www.google.com/drive/
+icon: googledrive
+packages:
+  winget: Google.GoogleDrive
+  choco: googledrive

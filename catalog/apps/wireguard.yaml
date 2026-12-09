@@ -1,0 +1,15 @@
+id: wireguard
+name: WireGuard
+description:
+  de: Schnelles, modernes VPN-Protokoll.
+  en: Fast, modern VPN protocol.
+categories:
+  - security
+homepage: https://www.wireguard.com/
+icon: wireguard
+packages:
+  winget: WireGuard.WireGuard
+  choco: wireguard
+  apt: wireguard-tools
+  dnf: wireguard-tools
+  pacman: wireguard-tools

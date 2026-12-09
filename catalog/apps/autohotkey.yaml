@@ -1,0 +1,13 @@
+id: autohotkey
+name: AutoHotkey
+description:
+  de: Tastenkürzel und Automatisierung für Windows.
+  en: Hotkeys and automation for Windows.
+categories:
+  - utilities
+homepage: https://www.autohotkey.com/
+icon: autohotkey
+packages:
+  winget: AutoHotkey.AutoHotkey
+  choco: autohotkey
+  scoop: extras/autohotkey

@@ -1,0 +1,11 @@
+id: protonup-qt
+name: ProtonUp-Qt
+description:
+  de: Proton-GE und Wine-GE verwalten.
+  en: Manage Proton-GE and Wine-GE.
+categories:
+  - gaming
+homepage: https://davidotek.github.io/protonup-qt/
+packages:
+  aur: protonup-qt
+  flatpak: net.davidotek.pupgui2

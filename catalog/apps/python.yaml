@@ -1,0 +1,18 @@
+id: python
+name: Python 3
+description:
+  de: Programmiersprache Python.
+  en: The Python programming language.
+categories:
+  - development
+homepage: https://www.python.org/
+icon: python
+popular: true
+packages:
+  winget: Python.Python.3.13
+  choco: python
+  scoop: main/python
+  apt: python3
+  dnf: python3
+  pacman: python
+  brew: python@3.13

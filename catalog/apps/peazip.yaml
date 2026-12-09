@@ -1,0 +1,13 @@
+id: peazip
+name: PeaZip
+description:
+  de: Packprogramm für über 200 Formate.
+  en: Archiver for more than 200 formats.
+categories:
+  - utilities
+homepage: https://peazip.github.io/
+packages:
+  winget: Giorgiotani.Peazip
+  choco: peazip
+  scoop: extras/peazip
+  flatpak: io.github.peazip.PeaZip

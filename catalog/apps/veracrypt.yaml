@@ -1,0 +1,13 @@
+id: veracrypt
+name: VeraCrypt
+description:
+  de: Laufwerke und Container verschlüsseln.
+  en: Encrypt drives and containers.
+categories:
+  - security
+homepage: https://www.veracrypt.fr/
+icon: veracrypt
+packages:
+  winget: IDRIX.VeraCrypt
+  choco: veracrypt
+  pacman: veracrypt

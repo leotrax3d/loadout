@@ -1,0 +1,16 @@
+id: google-chrome
+name: Google Chrome
+description:
+  de: Der weit verbreitete Browser von Google.
+  en: Google's widely used web browser.
+categories:
+  - browsers
+homepage: https://www.google.com/chrome/
+icon: googlechrome
+popular: true
+packages:
+  winget: Google.Chrome
+  choco: googlechrome
+  scoop: extras/googlechrome
+  aur: google-chrome
+  flatpak: com.google.Chrome

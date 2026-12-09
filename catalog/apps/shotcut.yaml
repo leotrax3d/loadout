@@ -1,0 +1,18 @@
+id: shotcut
+name: Shotcut
+description:
+  de: Plattformübergreifender Videoeditor.
+  en: Cross-platform video editor.
+categories:
+  - media
+  - graphics
+homepage: https://shotcut.org/
+packages:
+  winget: Meltytech.Shotcut
+  choco: shotcut
+  scoop: extras/shotcut
+  apt: shotcut
+  dnf: shotcut
+  pacman: shotcut
+  flatpak: org.shotcut.Shotcut
+  snap: shotcut:classic

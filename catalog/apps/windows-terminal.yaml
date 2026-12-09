@@ -1,0 +1,12 @@
+id: windows-terminal
+name: Windows Terminal
+description:
+  de: Modernes Terminal mit Tabs.
+  en: Modern terminal with tabs.
+categories:
+  - development
+homepage: https://github.com/microsoft/terminal
+packages:
+  winget: Microsoft.WindowsTerminal
+  choco: microsoft-windows-terminal
+  scoop: extras/windows-terminal

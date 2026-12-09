@@ -1,0 +1,13 @@
+id: teamviewer
+name: TeamViewer
+description:
+  de: Fernwartung für privat und Firma.
+  en: Remote access and support.
+categories:
+  - utilities
+homepage: https://www.teamviewer.com/
+icon: teamviewer
+packages:
+  winget: TeamViewer.TeamViewer
+  choco: teamviewer
+  aur: teamviewer

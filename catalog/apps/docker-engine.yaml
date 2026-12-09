@@ -1,0 +1,14 @@
+id: docker-engine
+name: Docker Engine
+description:
+  de: Container-Laufzeit für Linux.
+  en: Container runtime for Linux.
+categories:
+  - development
+homepage: https://docs.docker.com/engine/
+icon: docker
+requiresReboot: true
+packages:
+  apt: docker.io
+  dnf: moby-engine
+  pacman: docker

@@ -1,0 +1,12 @@
+id: gamemode
+name: GameMode
+description:
+  de: Optimiert Linux automatisch für Spiele.
+  en: Optimizes Linux for games automatically.
+categories:
+  - gaming
+homepage: https://github.com/FeralInteractive/gamemode
+packages:
+  apt: gamemode
+  dnf: gamemode
+  pacman: gamemode

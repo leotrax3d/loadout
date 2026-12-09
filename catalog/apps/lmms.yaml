@@ -1,0 +1,16 @@
+id: lmms
+name: LMMS
+description:
+  de: Musik produzieren am PC.
+  en: Make music on your computer.
+categories:
+  - graphics
+  - media
+homepage: https://lmms.io/
+packages:
+  winget: LMMS.LMMS
+  choco: lmms
+  apt: lmms
+  dnf: lmms
+  pacman: lmms
+  flatpak: io.lmms.LMMS

@@ -1,0 +1,15 @@
+id: putty
+name: PuTTY
+description:
+  de: SSH- und Telnet-Client.
+  en: SSH and Telnet client.
+categories:
+  - development
+homepage: https://www.chiark.greenend.org.uk/~sgtatham/putty/
+packages:
+  winget: PuTTY.PuTTY
+  choco: putty
+  scoop: extras/putty
+  apt: putty
+  dnf: putty
+  pacman: putty

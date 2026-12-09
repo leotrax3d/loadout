@@ -1,0 +1,18 @@
+id: wireshark
+name: Wireshark
+description:
+  de: Netzwerkverkehr analysieren.
+  en: Analyze network traffic.
+categories:
+  - security
+  - development
+homepage: https://www.wireshark.org/
+icon: wireshark
+packages:
+  winget: WiresharkFoundation.Wireshark
+  choco: wireshark
+  scoop: extras/wireshark
+  apt: wireshark
+  dnf: wireshark
+  pacman: wireshark-qt
+  flatpak: org.wireshark.Wireshark

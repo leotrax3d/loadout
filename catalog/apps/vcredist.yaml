@@ -1,0 +1,11 @@
+id: vcredist
+name: Visual C++ Redistributable
+description:
+  de: Laufzeitbibliotheken für viele Programme und Spiele.
+  en: Runtime libraries for many apps and games.
+categories:
+  - system
+homepage: https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist
+packages:
+  winget: Microsoft.VCRedist.2015+.x64
+  choco: vcredist140

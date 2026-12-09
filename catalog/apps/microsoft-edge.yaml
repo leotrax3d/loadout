@@ -1,0 +1,12 @@
+id: microsoft-edge
+name: Microsoft Edge
+description:
+  de: Chromium-Browser von Microsoft.
+  en: Microsoft's Chromium-based browser.
+categories:
+  - browsers
+homepage: https://www.microsoft.com/edge
+packages:
+  winget: Microsoft.Edge
+  aur: microsoft-edge-stable-bin
+  flatpak: com.microsoft.Edge

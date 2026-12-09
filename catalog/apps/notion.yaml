@@ -1,0 +1,14 @@
+id: notion
+name: Notion
+description:
+  de: Notizen, Wikis und Projektplanung.
+  en: Notes, wikis and project planning.
+categories:
+  - office
+homepage: https://www.notion.com/
+icon: notion
+requiresAdmin: false
+packages:
+  winget: Notion.Notion
+  choco: notion
+  scoop: extras/notion

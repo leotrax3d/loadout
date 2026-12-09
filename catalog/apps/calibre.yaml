@@ -1,0 +1,17 @@
+id: calibre
+name: calibre
+description:
+  de: E-Book-Verwaltung und -Konvertierung.
+  en: E-book management and conversion.
+categories:
+  - office
+homepage: https://calibre-ebook.com/
+icon: calibreweb
+packages:
+  winget: calibre.calibre
+  choco: calibre
+  scoop: extras/calibre
+  apt: calibre
+  dnf: calibre
+  pacman: calibre
+  flatpak: com.calibre_ebook.calibre

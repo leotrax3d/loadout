@@ -1,0 +1,13 @@
+id: mullvad-vpn
+name: Mullvad VPN
+description:
+  de: Datenschutzfreundliches VPN ohne Konto-Daten.
+  en: Privacy-focused VPN without personal data.
+categories:
+  - security
+homepage: https://mullvad.net/
+icon: mullvad
+packages:
+  winget: MullvadVPN.MullvadVPN
+  choco: mullvad-app
+  aur: mullvad-vpn-bin

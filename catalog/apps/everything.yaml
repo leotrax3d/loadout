@@ -1,0 +1,13 @@
+id: everything
+name: Everything
+description:
+  de: Findet Dateien unter Windows sofort.
+  en: Finds files on Windows instantly.
+categories:
+  - utilities
+homepage: https://www.voidtools.com/
+popular: true
+packages:
+  winget: voidtools.Everything
+  choco: everything
+  scoop: extras/everything

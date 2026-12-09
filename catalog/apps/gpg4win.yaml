@@ -1,0 +1,12 @@
+id: gpg4win
+name: Gpg4win
+description:
+  de: E-Mails und Dateien mit GnuPG verschlüsseln.
+  en: Encrypt email and files with GnuPG.
+categories:
+  - security
+homepage: https://www.gpg4win.org/
+icon: gnuprivacyguard
+packages:
+  winget: GnuPG.Gpg4win
+  choco: gpg4win

@@ -1,0 +1,13 @@
+id: docker-desktop
+name: Docker Desktop
+description:
+  de: Container unter Windows (nutzt WSL 2).
+  en: Containers on Windows (uses WSL 2).
+categories:
+  - development
+homepage: https://www.docker.com/products/docker-desktop/
+icon: docker
+requiresReboot: true
+packages:
+  winget: Docker.DockerDesktop
+  choco: docker-desktop

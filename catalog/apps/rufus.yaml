@@ -1,0 +1,12 @@
+id: rufus
+name: Rufus
+description:
+  de: Bootfähige USB-Sticks erstellen.
+  en: Create bootable USB drives.
+categories:
+  - utilities
+homepage: https://rufus.ie/
+packages:
+  winget: Rufus.Rufus
+  choco: rufus
+  scoop: extras/rufus

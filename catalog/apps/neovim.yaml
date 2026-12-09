@@ -1,0 +1,17 @@
+id: neovim
+name: Neovim
+description:
+  de: Moderner, erweiterbarer Vim-Editor.
+  en: Modern, extensible Vim editor.
+categories:
+  - development
+homepage: https://neovim.io/
+icon: neovim
+packages:
+  winget: Neovim.Neovim
+  choco: neovim
+  scoop: main/neovim
+  apt: neovim
+  dnf: neovim
+  pacman: neovim
+  brew: neovim

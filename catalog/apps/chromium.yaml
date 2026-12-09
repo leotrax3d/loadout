@@ -1,0 +1,17 @@
+id: chromium
+name: Chromium
+description:
+  de: Open-Source-Basis von Google Chrome.
+  en: Open-source base of Google Chrome.
+categories:
+  - browsers
+homepage: https://www.chromium.org/
+icon: googlechrome
+packages:
+  winget: Hibbiki.Chromium
+  choco: chromium
+  scoop: extras/chromium
+  dnf: chromium
+  pacman: chromium
+  flatpak: org.chromium.Chromium
+  snap: chromium

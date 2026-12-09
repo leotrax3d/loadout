@@ -1,0 +1,12 @@
+id: directx
+name: DirectX Runtime
+description:
+  de: Ältere DirectX-Bibliotheken für Spiele.
+  en: Legacy DirectX libraries for games.
+categories:
+  - system
+  - gaming
+homepage: https://www.microsoft.com/download/details.aspx?id=35
+packages:
+  winget: Microsoft.DirectX
+  choco: directx

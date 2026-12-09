@@ -1,0 +1,13 @@
+id: distrobox
+name: Distrobox
+description:
+  de: Andere Linux-Distributionen im Container.
+  en: Other Linux distributions in containers.
+categories:
+  - system
+  - development
+homepage: https://distrobox.it/
+packages:
+  apt: distrobox
+  dnf: distrobox
+  pacman: distrobox

@@ -1,0 +1,13 @@
+id: ventoy
+name: Ventoy
+description:
+  de: Mehrere ISOs von einem USB-Stick booten.
+  en: Boot many ISOs from one USB drive.
+categories:
+  - utilities
+homepage: https://www.ventoy.net/
+packages:
+  winget: Ventoy.Ventoy
+  choco: ventoy
+  scoop: extras/ventoy
+  aur: ventoy-bin

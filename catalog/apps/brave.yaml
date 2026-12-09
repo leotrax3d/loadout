@@ -1,0 +1,17 @@
+id: brave
+name: Brave
+description:
+  de: Chromium-Browser mit eingebautem Werbe- und Tracker-Blocker.
+  en: Chromium browser with built-in ad and tracker blocking.
+categories:
+  - browsers
+homepage: https://brave.com/
+icon: brave
+popular: true
+packages:
+  winget: Brave.Brave
+  choco: brave
+  scoop: extras/brave
+  aur: brave-bin
+  flatpak: com.brave.Browser
+  snap: brave

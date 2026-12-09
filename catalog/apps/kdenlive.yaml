@@ -1,0 +1,18 @@
+id: kdenlive
+name: Kdenlive
+description:
+  de: Freier Videoschnitt mit vielen Effekten.
+  en: Free video editor with many effects.
+categories:
+  - media
+  - graphics
+homepage: https://kdenlive.org/
+icon: kdenlive
+packages:
+  winget: KDE.Kdenlive
+  choco: kdenlive
+  scoop: extras/kdenlive
+  apt: kdenlive
+  dnf: kdenlive
+  pacman: kdenlive
+  flatpak: org.kde.kdenlive

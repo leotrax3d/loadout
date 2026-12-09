@@ -1,0 +1,14 @@
+id: rustdesk
+name: RustDesk
+description:
+  de: Open-Source-Fernwartung.
+  en: Open-source remote desktop.
+categories:
+  - utilities
+homepage: https://rustdesk.com/
+icon: rustdesk
+packages:
+  choco: rustdesk
+  scoop: extras/rustdesk
+  aur: rustdesk-bin
+  flatpak: com.rustdesk.RustDesk

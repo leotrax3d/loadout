@@ -1,0 +1,15 @@
+id: logseq
+name: Logseq
+description:
+  de: Gliederungs-Notizen mit Verknüpfungen.
+  en: Outliner notes with backlinks.
+categories:
+  - office
+homepage: https://logseq.com/
+icon: logseq
+packages:
+  winget: Logseq.Logseq
+  choco: logseq
+  scoop: extras/logseq
+  aur: logseq-desktop-bin
+  flatpak: com.logseq.Logseq

@@ -1,0 +1,18 @@
+id: vscode
+name: Visual Studio Code
+description:
+  de: Beliebter Code-Editor von Microsoft.
+  en: Popular code editor by Microsoft.
+categories:
+  - development
+homepage: https://code.visualstudio.com/
+popular: true
+packages:
+  winget: Microsoft.VisualStudioCode
+  choco: vscode
+  scoop: extras/vscode
+  aur: visual-studio-code-bin
+  flatpak: com.visualstudio.code
+  snap: code:classic
+recommended:
+  debian: snap

@@ -1,0 +1,10 @@
+id: flatseal
+name: Flatseal
+description:
+  de: Berechtigungen von Flatpak-Apps verwalten.
+  en: Manage Flatpak app permissions.
+categories:
+  - utilities
+homepage: https://github.com/tchx84/Flatseal
+packages:
+  flatpak: com.github.tchx84.Flatseal

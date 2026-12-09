@@ -1,0 +1,14 @@
+id: sharex
+name: ShareX
+description:
+  de: Screenshots und Bildschirmvideos mit Upload.
+  en: Screenshots and screen recordings with upload.
+categories:
+  - graphics
+  - utilities
+homepage: https://getsharex.com/
+icon: sharex
+packages:
+  winget: ShareX.ShareX
+  choco: sharex
+  scoop: extras/sharex

@@ -1,0 +1,12 @@
+id: teams-for-linux
+name: Teams for Linux
+description:
+  de: Inoffizieller Microsoft-Teams-Client für Linux.
+  en: Unofficial Microsoft Teams client for Linux.
+categories:
+  - communication
+homepage: https://github.com/IsmaelMartinez/teams-for-linux
+packages:
+  aur: teams-for-linux-bin
+  flatpak: com.github.IsmaelMartinez.teams_for_linux
+  snap: teams-for-linux
