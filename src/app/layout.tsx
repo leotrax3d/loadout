@@ -1,6 +1,6 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
-import { Archivo } from "next/font/google";
+import { Schibsted_Grotesk } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { SiteHeader } from "@/components/site-header";
@@ -11,7 +11,7 @@ import { baseUrl } from "@/lib/site";
 import "./globals.css";
 
 // Self-hosted at build time by next/font: visitors never contact Google.
-const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" });
+const schibsted = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-schibsted" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
@@ -25,8 +25,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
   return (
-    <html lang={locale} suppressHydrationWarning className={`${archivo.variable} h-full antialiased`}>
-      <body className="grain ambient flex min-h-full flex-col bg-fixed">
+    <html lang={locale} suppressHydrationWarning className={`${schibsted.variable} h-full antialiased`}>
+      <body className="grain flex min-h-full flex-col">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <NextIntlClientProvider>
             <TooltipProvider>

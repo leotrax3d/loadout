@@ -46,7 +46,7 @@ export function SystemPicker() {
           key={id}
           value={id}
           title={t(`systems.${id}.detail`)}
-          className="data-[pressed]:bg-foreground data-[pressed]:text-background h-11 flex-1 px-2 font-semibold sm:flex-none sm:px-4"
+          className="data-[pressed]:bg-primary data-[pressed]:text-primary-foreground data-[pressed]:border-primary h-11 flex-1 px-2 font-semibold sm:flex-none sm:px-4"
         >
           <SystemGlyph system={id} />
           {t(`systems.${id}.short`)}

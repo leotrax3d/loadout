@@ -25,7 +25,7 @@ export function AppIcon({ appId, name, className }: { appId?: string; name: stri
     <span aria-hidden="true" className={cn("relative flex size-8 shrink-0 items-center justify-center", className)}>
       <span
         className="absolute inset-[6%] rounded-[28%] shadow-sm"
-        style={{ background: `linear-gradient(160deg, color-mix(in oklch, ${bg} 80%, white), ${bg})` }}
+        style={{ background: bg }}
       />
       {brand ? (
         <svg viewBox="0 0 24 24" className="relative size-[50%] fill-white drop-shadow-sm">

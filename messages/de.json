@@ -78,10 +78,10 @@
     "results": "{count, plural, one {# Treffer} other {# Treffer}}",
     "liveHint": "Treffer aus den Live-Paketquellen werden von Loadout nicht geprüft.",
     "more": "Weitere Pakete",
-    "partial": "einige Quellen nicht erreichbar"
+    "partial": "einige Quellen antworten gerade nicht"
   },
   "cart": {
-    "title": "Deine Auswahl",
+    "title": "Packliste",
     "count": "{count, plural, =0 {Keine Apps} one {# App} other {# Apps}}",
     "empty": "Noch nichts ausgewählt.",
     "source": "Quelle für {name}",
@@ -89,7 +89,7 @@
     "clear": "Alle entfernen",
     "unavailable": "Keine Quelle für {system}",
     "unavailableHint": "Diese Apps gibt es nicht für {system}, sie werden nicht installiert:",
-    "export": "Installieren",
+    "export": "Befehl erstellen",
     "open": "Auswahl anzeigen",
     "warnings": "Gut zu wissen",
     "none": "nicht verfügbar"
@@ -105,7 +105,7 @@
     "brewNonRoot": "Nicht als root starten."
   },
   "export": {
-    "title": "Installieren",
+    "title": "Installationsbefehl",
     "description": "Alles wird in deinem Browser erzeugt. Sieh dir Skripte aus dem Internet an, bevor du sie ausführst.",
     "action": "Modus",
     "actions": {
@@ -120,7 +120,7 @@
     "oneLinerIntro": "Ein kurzer Befehl, der genau dieses Loadout von {host} lädt. Loadouts sind unveränderlich: Jede Änderung ergibt einen neuen Link.",
     "createShortLink": "Kurzlink erstellen",
     "creating": "Link wird erstellt …",
-    "shortLinkError": "Kurzlink nicht verfügbar – nutze „Datei“ oder „Offline-Befehl“.",
+    "shortLinkError": "Kurzlink nicht verfügbar. Nutze „Datei“ oder „Offline-Befehl“.",
     "runIn": "Ausführen in:",
     "runInWindows": "PowerShell (normales Fenster, nicht als Administrator)",
     "runInLinux": "einem Terminal",
@@ -136,11 +136,12 @@
     "reviewHint": "Sieh dir Skripte aus dem Internet immer an, bevor du sie ausführst.",
     "lines": "{count} Zeilen",
     "apps": "{count, plural, one {# App} other {# Apps}}",
-    "hintWindows": "In PowerShell einfügen – nicht als Administrator.",
+    "hintWindows": "In PowerShell einfügen, nicht als Administrator.",
     "hintLinux": "Ins Terminal einfügen.",
     "fullCommand": "Offline-Befehl",
     "share": "Link teilen",
-    "skipped": "Nicht verfügbar"
+    "skipped": "Nicht verfügbar",
+    "appsFor": "{count, plural, one {# App} other {# Apps}} für {system}"
   },
   "common": {
     "close": "Schließen",

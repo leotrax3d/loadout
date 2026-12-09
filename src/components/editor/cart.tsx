@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightIcon, PackageIcon, Trash2Icon, TriangleAlertIcon, XIcon } from "lucide-react";
+import { PackageIcon, Trash2Icon, TriangleAlertIcon, XIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -102,7 +102,7 @@ export function Board() {
             </CardAction>
           )}
         </CardHeader>
-        <CardContent className="min-h-0 flex-1 overflow-y-auto px-2 py-2 [mask-image:linear-gradient(to_bottom,black_calc(100%-24px),transparent)]">
+        <CardContent className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
           {items.length === 0 ? (
             <Empty className="py-10">
               <EmptyHeader>
@@ -119,7 +119,6 @@ export function Board() {
         <CardFooter className="border-t py-4">
           <Button size="lg" className="w-full" disabled={!installable} onClick={() => setExportOpen(true)}>
             {t("export")}
-            <ArrowRightIcon aria-hidden />
           </Button>
         </CardFooter>
       </Card>
@@ -152,7 +151,7 @@ export function MobileBar() {
           count === 0 || !system ? "pointer-events-none translate-y-24 opacity-0" : "translate-y-0 opacity-100",
         )}
       >
-        <div className="glass flex items-center gap-2 rounded-2xl p-2">
+        <Card className="glass flex-row items-center gap-2 p-2">
           <Button variant="ghost" className="min-w-0 flex-1 justify-start" onClick={() => setSheetOpen(true)}>
             <span className="flex -space-x-1.5">
               {items.slice(-3).map((i) => (
@@ -165,9 +164,8 @@ export function MobileBar() {
           </Button>
           <Button disabled={!installable} onClick={openExport}>
             {t("export")}
-            <ArrowRightIcon aria-hidden />
           </Button>
-        </div>
+        </Card>
       </div>
 
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
@@ -192,7 +190,6 @@ export function MobileBar() {
             </Button>
             <Button size="lg" className="flex-1" disabled={!installable} onClick={openExport}>
               {t("export")}
-              <ArrowRightIcon aria-hidden />
             </Button>
           </div>
         </SheetContent>

@@ -133,7 +133,7 @@ export function SearchResults({ query }: { query: string }) {
           {loading && <Spinner className="text-muted-foreground" />}
           {errors.length > 0 && (
             <span className="text-muted-foreground font-normal" title={errors.map((e) => SOURCE_LABELS[e as SourceId] ?? e).join(", ")}>
-              · {t("partial")}
+              ({t("partial")})
             </span>
           )}
         </div>
@@ -153,7 +153,8 @@ export function SearchResults({ query }: { query: string }) {
                   key={key}
                   name={hit.name}
                   appId={hit.app}
-                  description={sources.map((s) => SOURCE_SHORT[s]).join(" · ") + (hit.description ? ` — ${hit.description}` : "")}
+                  description={hit.description}
+                  badges={sources.map((s) => SOURCE_SHORT[s])}
                   checked={selected.has(key)}
                   onToggle={() => toggleHit(hit)}
                 />

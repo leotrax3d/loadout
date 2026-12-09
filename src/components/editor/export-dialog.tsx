@@ -114,13 +114,13 @@ export function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="glass max-h-[92vh] grid-cols-[minmax(0,1fr)] gap-5 overflow-y-auto p-6 sm:max-w-2xl">
         <div className="flex items-center gap-3 pr-8">
-          <span className="bg-foreground text-background flex size-10 items-center justify-center rounded-lg">
+          <span className="bg-primary text-primary-foreground flex size-10 items-center justify-center rounded-lg">
             <SystemGlyph system={system} />
           </span>
           <div className="min-w-0">
             <DialogTitle className="text-lg">{t("title")}</DialogTitle>
             <p className="text-muted-foreground text-sm">
-              {tRoot(`systems.${system}.short`)} · {t("apps", { count: config.items.length })}
+              {t("appsFor", { count: config.items.length, system: tRoot(`systems.${system}.short`) })}
             </p>
           </div>
         </div>

@@ -10,10 +10,7 @@ export async function SiteHeader() {
   return (
     <header>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2 text-lg font-bold tracking-tight">
-          <span className="bg-foreground text-background flex size-8 items-center justify-center rounded-md font-mono text-sm">
-            &gt;_
-          </span>
+        <Link href="/" className="text-lg font-extrabold tracking-tight">
           Loadout
         </Link>
         <nav className="flex items-center gap-1">

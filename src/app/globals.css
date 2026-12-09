@@ -7,7 +7,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "Cascadia Code", Menlo, Consolas, monospace;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -49,30 +49,30 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.16 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.58 0.23 25);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.965 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.965 0 0);
-  --muted-foreground: oklch(0.48 0 0);
-  --accent: oklch(0.965 0 0);
-  --accent-foreground: oklch(0.16 0 0);
+  --background: #E7EAEE;
+  --foreground: #14181D;
+  --card: #FFFFFF;
+  --card-foreground: #14181D;
+  --popover: #FFFFFF;
+  --popover-foreground: #14181D;
+  --primary: #2D5BFF;
+  --primary-foreground: #FFFFFF;
+  --secondary: #DCE0E5;
+  --secondary-foreground: #14181D;
+  --muted: #DCE0E5;
+  --muted-foreground: #5B6470;
+  --accent: #DCE0E5;
+  --accent-foreground: #14181D;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.9 0 0);
-  --input: oklch(0.86 0 0);
-  --ring: oklch(0.58 0.23 25);
+  --border: #CDD3DA;
+  --input: #C2C9D1;
+  --ring: #2D5BFF;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.5rem;
+  --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -84,24 +84,24 @@
 }
 
 .dark {
-  --background: oklch(0.16 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.2 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.2 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.64 0.22 25);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.25 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.25 0 0);
-  --muted-foreground: oklch(0.68 0 0);
-  --accent: oklch(0.26 0 0);
-  --accent-foreground: oklch(0.97 0 0);
+  --background: #101318;
+  --foreground: #E9ECF0;
+  --card: #1A1F26;
+  --card-foreground: #E9ECF0;
+  --popover: #1A1F26;
+  --popover-foreground: #E9ECF0;
+  --primary: #7D9BFF;
+  --primary-foreground: #0B1020;
+  --secondary: #232932;
+  --secondary-foreground: #E9ECF0;
+  --muted: #232932;
+  --muted-foreground: #98A1AD;
+  --accent: #232932;
+  --accent-foreground: #E9ECF0;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.64 0.22 25);
+  --border: #2A313B;
+  --input: #343C47;
+  --ring: #7D9BFF;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -151,42 +151,19 @@ input[type="search"]::-webkit-search-cancel-button {
   inset: 0;
   z-index: 60;
   pointer-events: none;
-  opacity: 0.05;
+  opacity: 0.025;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 .dark .grain::after {
-  opacity: 0.07;
+  opacity: 0.035;
   mix-blend-mode: screen;
   filter: invert(1);
 }
 
 /* Frosted glass surface. */
 .glass {
-  background: color-mix(in oklch, var(--card) 62%, transparent);
-  backdrop-filter: blur(18px) saturate(1.4);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
-  border: 1px solid color-mix(in oklch, var(--foreground) 9%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklch, white 35%, transparent),
-    0 1px 2px color-mix(in oklch, black 6%, transparent),
-    0 12px 32px -12px color-mix(in oklch, black 18%, transparent);
-}
-.dark .glass {
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklch, white 8%, transparent),
-    0 12px 32px -12px black;
-}
-
-/* Soft ambient light behind the page. */
-.ambient {
-  background:
-    radial-gradient(50rem 28rem at 85% -10%, color-mix(in oklch, var(--primary) 14%, transparent), transparent 70%),
-    radial-gradient(40rem 30rem at -10% 10%, color-mix(in oklch, var(--foreground) 6%, transparent), transparent 70%),
-    var(--background);
-  background-attachment: fixed;
-}
-
-/* Fade the edges of horizontally scrolling rows. */
-.fade-x {
-  mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 32px), transparent);
+  background: color-mix(in oklch, var(--card) 65%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
 }

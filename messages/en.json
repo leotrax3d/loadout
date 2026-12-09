@@ -78,10 +78,10 @@
     "results": "{count, plural, one {# result} other {# results}}",
     "liveHint": "Results from the live package sources are not reviewed by Loadout.",
     "more": "More packages",
-    "partial": "some sources unreachable"
+    "partial": "some sources are not responding"
   },
   "cart": {
-    "title": "Your selection",
+    "title": "Packing list",
     "count": "{count, plural, =0 {No apps} one {# app} other {# apps}}",
     "empty": "Nothing selected yet.",
     "source": "Source for {name}",
@@ -89,7 +89,7 @@
     "clear": "Remove all",
     "unavailable": "No source on {system}",
     "unavailableHint": "These apps are not available for {system} and will not be installed:",
-    "export": "Install",
+    "export": "Create command",
     "open": "Show selection",
     "warnings": "Good to know",
     "none": "unavailable"
@@ -105,7 +105,7 @@
     "brewNonRoot": "Do not run as root."
   },
   "export": {
-    "title": "Install",
+    "title": "Install command",
     "description": "Everything is generated in your browser. Review scripts from the internet before running them.",
     "action": "Mode",
     "actions": {
@@ -120,7 +120,7 @@
     "oneLinerIntro": "A short command that downloads this exact loadout from {host}. Loadouts can't be changed: any change creates a new link.",
     "createShortLink": "Create short link",
     "creating": "Creating link …",
-    "shortLinkError": "Short link unavailable – use “File” or “Offline command”.",
+    "shortLinkError": "Short link unavailable. Use \"File\" or \"Offline command\".",
     "runIn": "Run in:",
     "runInWindows": "PowerShell (a normal window, not as administrator)",
     "runInLinux": "a terminal",
@@ -136,11 +136,12 @@
     "reviewHint": "Always review scripts from the internet before you run them.",
     "lines": "{count} lines",
     "apps": "{count, plural, one {# app} other {# apps}}",
-    "hintWindows": "Paste into PowerShell – not as administrator.",
+    "hintWindows": "Paste into PowerShell, not as administrator.",
     "hintLinux": "Paste into a terminal.",
     "fullCommand": "Offline command",
     "share": "Share link",
-    "skipped": "Unavailable"
+    "skipped": "Unavailable",
+    "appsFor": "{count, plural, one {# app} other {# apps}} for {system}"
   },
   "common": {
     "close": "Close",

@@ -1,6 +1,6 @@
 "use client";
 
-import { BriefcaseIcon, CodeIcon, Gamepad2Icon, PaletteIcon, PlusIcon, SparklesIcon } from "lucide-react";
+import { BriefcaseIcon, CodeIcon, Gamepad2Icon, PaletteIcon, SparklesIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,6 @@ export function TemplateBar() {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-muted-foreground mr-1 text-sm">{t("templates")}</span>
       {templates.map((tpl) => {
         const Icon = ICONS[tpl.icon] ?? SparklesIcon;
         return (
@@ -36,12 +35,11 @@ export function TemplateBar() {
             title={tpl.description[locale]}
             onClick={() => {
               const count = addTemplate(tpl.id);
-              toast.success(`${tpl.name[locale]} · ${t("templateAdded", { count })}`);
+              toast.success(`${tpl.name[locale]}: ${t("templateAdded", { count })}`);
             }}
           >
             <Icon aria-hidden />
             {tpl.name[locale]}
-            <PlusIcon className="text-muted-foreground" aria-hidden />
           </Button>
         );
       })}
