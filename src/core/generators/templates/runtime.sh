@@ -2,7 +2,7 @@
 # Loadout runtime (static part, identical for every loadout)
 # ---------------------------------------------------------------------------
 
-ACTION='install'
+ACTION="$LOADOUT_DEFAULT_ACTION"
 DRY_RUN=0
 ASSUME_YES=0
 

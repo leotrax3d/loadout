@@ -497,6 +497,7 @@ set -euo pipefail
 
 LOADOUT_VERSION='1.0.0'
 LOADOUT_SYSTEM='arch'
+LOADOUT_DEFAULT_ACTION='install'
 LOADOUT_SYSTEM_LABEL='Arch/Manjaro/CachyOS'
 EXPECTED_OS_IDS='arch manjaro cachyos endeavouros garuda artix'
 
@@ -543,7 +544,7 @@ PKG_REBOOT=(0 1 0)
 # Loadout runtime (static part, identical for every loadout)
 # ---------------------------------------------------------------------------
 
-ACTION='install'
+ACTION="$LOADOUT_DEFAULT_ACTION"
 DRY_RUN=0
 ASSUME_YES=0
 

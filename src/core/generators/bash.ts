@@ -1,7 +1,7 @@
 import { TEMPLATES } from "@/generated/templates";
 import { GENERATOR_VERSION, normalizeConfig, type LoadoutConfig } from "../config";
 import { SYSTEMS } from "../systems";
-import { assertSafeConfig, bashQuote, commentSafe, type GeneratorOptions } from "./common";
+import { assertSafeConfig, bashQuote, commentSafe, type GeneratorOptions, type ScriptAction } from "./common";
 import { SCRIPT_MESSAGES } from "./messages";
 
 const SYSTEM_LABELS = {
@@ -11,7 +11,10 @@ const SYSTEM_LABELS = {
   arch: "Arch/Manjaro/CachyOS",
 } as const;
 
-export function generateBash(input: LoadoutConfig, options: GeneratorOptions): string {
+export function generateBash(
+  input: LoadoutConfig,
+  options: GeneratorOptions & { defaultAction?: ScriptAction },
+): string {
   assertSafeConfig(input, options);
   const config = normalizeConfig(input);
   if (config.system === "windows") throw new Error("generateBash: Windows configs need generatePowerShell");
@@ -40,6 +43,7 @@ export function generateBash(input: LoadoutConfig, options: GeneratorOptions): s
     "",
     `LOADOUT_VERSION=${bashQuote(GENERATOR_VERSION)}`,
     `LOADOUT_SYSTEM=${bashQuote(config.system)}`,
+    `LOADOUT_DEFAULT_ACTION=${bashQuote(options.defaultAction ?? "install")}`,
     `LOADOUT_SYSTEM_LABEL=${bashQuote(SYSTEM_LABELS[config.system])}`,
     `EXPECTED_OS_IDS=${bashQuote(SYSTEMS[config.system].osReleaseIds.join(" "))}`,
     "",
