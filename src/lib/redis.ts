@@ -12,6 +12,8 @@ export interface KeyValueStore {
   push?(key: string, value: unknown, opts: { ex: number; max: number }): Promise<void>;
   /** Returns a list (oldest first). */
   list?<T>(key: string): Promise<T[]>;
+  /** Increments a counter (no expiry) and returns the new value. */
+  incr?(key: string): Promise<number>;
 }
 
 // Kept on globalThis: route handlers and pages are separate bundles with separate module state.
@@ -25,6 +27,11 @@ class MemoryStore implements KeyValueStore {
   }
   async list<T>(key: string) {
     return ((await this.get<T[]>(key)) ?? []) as T[];
+  }
+  async incr(key: string) {
+    const next = ((await this.get<number>(key)) ?? 0) + 1;
+    this.data.set(key, { value: next });
+    return next;
   }
   async get<T>(key: string) {
     const e = this.data.get(key);
@@ -68,6 +75,7 @@ export function getStore(): KeyValueStore | null {
         await p.exec();
       },
       list: <T,>(key: string) => redis.lrange<T>(key, 0, -1),
+      incr: (key) => redis.incr(key),
     };
   } else if (process.env.NODE_ENV !== "production" || process.env.LOADOUT_MEMORY_STORE === "1") {
     store = new MemoryStore();

@@ -58,7 +58,7 @@ export function Editor() {
   const categoryLabel = category === "all" ? t("home.all") : t(`categories.${category}`);
 
   return (
-    <div className="mx-auto max-w-[88rem] px-4 pb-32 sm:px-6 lg:pb-12">
+    <div className="mx-auto max-w-[88rem] px-4 pb-8 sm:px-6">
       <div className="bg-background z-30 -mx-4 flex flex-col gap-2 border-b px-4 pb-4 sm:-mx-6 sm:flex-row sm:px-6 lg:sticky lg:top-0 lg:pt-4">
         <SystemPicker />
         <div className="flex min-w-0 flex-1 gap-2">

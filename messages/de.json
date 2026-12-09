@@ -27,8 +27,7 @@
     "all": "Alle"
   },
   "footer": {
-    "license": "Open Source unter MIT-Lizenz",
-    "privacy": "Keine Konten, keine Cookies."
+    "links": "{count, plural, one {# Installationslink} other {{formatted} Installationslinks}} erstellt"
   },
   "systems": {
     "windows": {
