@@ -12,6 +12,8 @@ Umgekehrt geht es auch: Einen Loadout-Link, einen Installationsbefehl oder eine 
 
 Wer das Skript über den Kurzlink startet, sieht den Fortschritt live im Browser unter `/live/…`: welches Paket gerade dran ist, was fertig ist und was fehlgeschlagen ist. Übertragen werden nur Paketnamen, Quelle, Status und Dauer; die Einträge verfallen nach 6 Stunden. Abschalten mit `--no-live` (Linux), `-NoLive` (Windows) oder `LOADOUT_NO_LIVE=1`.
 
+Jedes Paket hat ein Zeitlimit von 30 Minuten (`LOADOUT_TIMEOUT_MIN`, `0` = keins). Hängt ein Installer, bricht das Skript ihn ab, markiert das Paket als fehlgeschlagen und macht mit dem nächsten weiter. Unter Windows läuft der Teil mit Adminrechten in einem unsichtbaren Fenster; Fortschritt und Ergebnisse erscheinen im ursprünglichen Fenster.
+
 Unter **Listen** lassen sich Packlisten mit Namen speichern und später wieder laden. Sie bleiben im Browser (localStorage) und gehen nicht an den Server.
 
 Unterstützte Paketquellen: winget, Chocolatey, Scoop, apt, dnf, pacman, AUR, Flatpak, Snap, Homebrew (Linux).
@@ -76,6 +78,8 @@ Loadout is a website where you pick apps for a freshly installed **Windows** or 
 It also works the other way round: paste a Loadout link, an install command or a package list from a running system (`winget export`, `apt-mark showmanual`, `dnf repoquery --userinstalled`, `pacman -Qqe`, `flatpak list`, `snap list`, `choco list`, `scoop export`) into **Import**, or anywhere on the page. Loadout detects the system and apps and loads them into the editor.
 
 When you run the script through a short URL, the browser shows live progress at `/live/…`: the package being installed, what finished and what failed. Only package names, source, state and duration are sent, and they expire after 6 hours. Turn it off with `--no-live` (Linux), `-NoLive` (Windows) or `LOADOUT_NO_LIVE=1`.
+
+Each package has a 30-minute time limit (`LOADOUT_TIMEOUT_MIN`, `0` = none). If an installer hangs, the script stops it, marks the package as failed and moves on. On Windows the part that needs admin rights runs in a hidden window; progress and results show up in the original one.
 
 **Lists** saves packing lists under a name so you can load them later. They stay in the browser (localStorage) and are never sent to the server.
 

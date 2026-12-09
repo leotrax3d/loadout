@@ -6,6 +6,9 @@ ACTION="$LOADOUT_DEFAULT_ACTION"
 DRY_RUN=0
 ASSUME_YES=0
 NO_LIVE="${LOADOUT_NO_LIVE:-}"
+# Time limit per command in minutes (0 = none).
+TIMEOUT_MIN="${LOADOUT_TIMEOUT_MIN:-30}"
+case "$TIMEOUT_MIN" in *[!0-9]* | '') TIMEOUT_MIN=30 ;; esac
 
 usage() {
   printf '%s\n' "$M_USAGE"
@@ -50,42 +53,34 @@ if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-dumb}" != 'dumb' ]; then
   C_GREEN=$'\033[32m'
   C_YELLOW=$'\033[33m'
   C_BLUE=$'\033[34m'
-    C_ACCENT=$'\033[38;5;141m'
+  C_ACCENT=$'\033[1;97m'
 else
   C_RESET='' C_BOLD='' C_DIM='' C_RED='' C_GREEN='' C_YELLOW='' C_BLUE='' C_ACCENT=''
 fi
 
-# Colour for step $1 of $2 on a violet -> cyan gradient (truecolor if supported).
+# Grey for step $1 of $2: from white to dim grey.
 gradient() {
   [ "$FANCY" = 1 ] || return 0
   local n=$(($2 > 1 ? $2 - 1 : 1))
-  if [ "${COLORTERM:-}" = 'truecolor' ] || [ "${COLORTERM:-}" = '24bit' ]; then
-    printf '\033[38;2;%d;%d;%dm' $((167 - 111 * $1 / n)) $((139 + 50 * $1 / n)) $((250 - 2 * $1 / n))
-  else
-    local codes=(141 135 99 75 81 45)
-    printf '\033[38;5;%dm' "${codes[$((5 * $1 / n))]}"
-  fi
+  printf '\033[38;5;%dm' $((255 - 9 * $1 / n))
 }
 
 banner() {
   local lines=(
-    '██╗      ██████╗  █████╗ ██████╗  ██████╗ ██╗   ██╗████████╗'
-    '██║     ██╔═══██╗██╔══██╗██╔══██╗██╔═══██╗██║   ██║╚══██╔══╝'
-    '██║     ██║   ██║███████║██║  ██║██║   ██║██║   ██║   ██║   '
-    '██║     ██║   ██║██╔══██║██║  ██║██║   ██║██║   ██║   ██║   '
-    '███████╗╚██████╔╝██║  ██║██████╔╝╚██████╔╝╚██████╔╝   ██║   '
-    '╚══════╝ ╚═════╝ ╚═╝  ╚═╝╚═════╝  ╚═════╝  ╚═════╝    ╚═╝   '
+    '┬  ┌─┐┌─┐┌┬┐┌─┐┬ ┬┌┬┐'
+    '│  │ │├─┤ │││ ││ │ │ '
+    '┴─┘└─┘┴ ┴─┴┘└─┘└─┘ ┴ '
   )
   local cols i
   cols="$(tput cols 2>/dev/null || echo 80)"
   printf '\n'
-  if [ "$FANCY" = 1 ] && [ "$cols" -ge 64 ]; then
+  if [ "$FANCY" = 1 ] && [ "$cols" -ge 30 ]; then
     for i in "${!lines[@]}"; do
       printf '  %s%s%s\n' "$(gradient "$i" "${#lines[@]}")" "${lines[$i]}" "$C_RESET"
       sleep 0.04
     done
   else
-    printf '  %s\n' "${C_BOLD}${C_ACCENT}▌ LOADOUT${C_RESET}"
+    printf '  %s\n' "${C_BOLD}Loadout${C_RESET}"
   fi
 }
 
@@ -101,13 +96,20 @@ progress_bar() {
 
 SPINNER_PID=''
 # Spinner on the current line while a long command runs in the foreground.
+# Also tells the live page every 15 s that the package is still running.
 spinner_start() {
-  [ "$FANCY" = 1 ] || return 0
-  local label="$1"
+  local label="$1" pkg="${2:-}"
+  [ "$FANCY" = 1 ] || { [ "$LIVE" = 1 ] && [ -n "$pkg" ]; } || return 0
   (
-    local frames=('⠋' '⠙' '⠹' '⠸' '⠼' '⠴' '⠦' '⠧' '⠇' '⠏') i=0 start=$SECONDS
+    local frames=('⠋' '⠙' '⠹' '⠸' '⠼' '⠴' '⠦' '⠧' '⠇' '⠏') i=0 start=$SECONDS beat=$SECONDS
     while :; do
-      printf '\r  %s%s%s %s %s(%ss)%s\033[K' "$C_ACCENT" "${frames[i++ % 10]}" "$C_RESET" "$label" "$C_DIM" $((SECONDS - start)) "$C_RESET"
+      if [ "$FANCY" = 1 ]; then
+        printf '\r  %s%s%s %s %s(%ss)%s\033[K' "$C_ACCENT" "${frames[i++ % 10]}" "$C_RESET" "$label" "$C_DIM" $((SECONDS - start)) "$C_RESET"
+      fi
+      if [ -n "$pkg" ] && [ $((SECONDS - beat)) -ge 15 ]; then
+        beat=$SECONDS
+        live_item "$pkg" run
+      fi
       sleep 0.08
     done
   ) &
@@ -118,8 +120,9 @@ spinner_stop() {
     kill "$SPINNER_PID" 2>/dev/null || true
     wait "$SPINNER_PID" 2>/dev/null || true
     SPINNER_PID=''
-    printf '\r\033[K'
+    [ "$FANCY" = 1 ] && printf '\r\033[K'
   fi
+  return 0
 }
 
 LOG_FILE="$(mktemp "${TMPDIR:-/tmp}/loadout-XXXXXXXX")"
@@ -146,6 +149,13 @@ run() {
     return 0
   fi
   log "+ $*"
+  # Time limit per command, so a hanging installer cannot block the whole run.
+  if [ "$TIMEOUT_MIN" -gt 0 ] 2>/dev/null && have timeout; then
+    local rc=0
+    timeout --foreground -k 30 "${TIMEOUT_MIN}m" "$@" >>"$LOG_FILE" 2>&1 || rc=$?
+    [ "$rc" -eq 124 ] && log "!! $M_TIMEOUT (${TIMEOUT_MIN} min): $*"
+    return "$rc"
+  fi
   "$@" >>"$LOG_FILE" 2>&1
 }
 
@@ -616,7 +626,7 @@ process_package() {
 
   local ok=0
   live_item "$i" run
-  [ "$DRY_RUN" = 1 ] || spinner_start "$(progress_bar "$i" "$TOTAL") $step ${C_BOLD}$name${C_RESET} ${C_DIM}$source${C_RESET}"
+  [ "$DRY_RUN" = 1 ] || spinner_start "$(progress_bar "$i" "$TOTAL") $step ${C_BOLD}$name${C_RESET} ${C_DIM}$source${C_RESET}" "$i"
   case "$ACTION" in
     install) pkg_install "$source" "$id" && ok=1 ;;
     update) pkg_update "$source" "$id" && ok=1 ;;

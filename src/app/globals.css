@@ -143,3 +143,16 @@ input[type="search"]::-webkit-search-cancel-button {
 @media (prefers-reduced-motion: reduce) {
   .animate-pop, .animate-in { animation: none; }
 }
+
+/* Live page: light sweeping over the running progress bar. */
+@keyframes live-shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+.live-shimmer {
+  background: linear-gradient(90deg, transparent, color-mix(in oklch, var(--background) 45%, transparent), transparent);
+  animation: live-shimmer 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-shimmer { animation: none; }
+}
