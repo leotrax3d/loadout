@@ -40,7 +40,11 @@ function SelectionList() {
             )}
             {source && sources.length > 1 && (
               <Select value={source} onValueChange={(v) => v && setSource(item.key, v as SourceId)}>
-                <SelectTrigger size="sm" aria-label={t("cart.source", { name: item.name })} className="w-24 shrink-0">
+                <SelectTrigger
+                  size="sm"
+                  aria-label={t("cart.source", { name: item.name })}
+                  className="text-muted-foreground hover:text-foreground hover:bg-accent data-[popup-open]:bg-accent data-[popup-open]:text-foreground shrink-0 gap-1 border-transparent bg-transparent pr-1.5 pl-2 text-xs shadow-none dark:bg-transparent dark:hover:bg-accent [&_svg]:size-3.5"
+                >
                   <SelectValue>{(v: string) => SOURCE_LABELS[v as SourceId] ?? v}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
@@ -53,11 +57,12 @@ function SelectionList() {
               </Select>
             )}
             {source && sources.length === 1 && (
-              <span className="text-muted-foreground w-24 shrink-0 px-2.5 text-xs">{SOURCE_LABELS[source]}</span>
+              <span className="text-muted-foreground shrink-0 pr-[25px] pl-[9px] text-xs">{SOURCE_LABELS[source]}</span>
             )}
             <Button
               variant="ghost"
               size="icon-sm"
+              className="text-muted-foreground hover:text-foreground"
               aria-label={t("cart.remove", { name: item.name })}
               onClick={() => removeItem(item.key)}
             >

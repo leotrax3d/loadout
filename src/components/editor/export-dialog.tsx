@@ -135,36 +135,31 @@ export function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
           </TabsList>
         </Tabs>
 
-        {/* Terminal */}
-        <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-100 shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_20px_40px_-20px_black]">
-          <div className="flex items-center gap-1.5 border-b border-zinc-800 px-4 py-2.5">
-            <span className="size-3 rounded-full bg-red-500/80" />
-            <span className="size-3 rounded-full bg-yellow-500/80" />
-            <span className="size-3 rounded-full bg-green-500/80" />
-            <span className="ml-2 text-xs text-zinc-500">{isWindows ? "PowerShell" : "Terminal"}</span>
-          </div>
-          <div className="flex items-start gap-3 p-4">
-            <code className="min-w-0 flex-1 font-mono text-sm leading-relaxed break-all">
-              <span className="text-primary select-none">{isWindows ? "PS> " : "$ "}</span>
-              {command ??
-                (shortError ? (
-                  <span className="text-zinc-400">{t("shortLinkError")}</span>
-                ) : (
-                  <span className="inline-flex items-center gap-2 text-zinc-500">
-                    <Spinner />
-                    {t("creating")}
-                  </span>
-                ))}
-            </code>
-            {command && (
-              <Button size="sm" onClick={() => copy("cmd", command)} className="shrink-0">
-                {copied === "cmd" ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
-                <span aria-live="polite">{copied === "cmd" ? t("copied") : t("copy")}</span>
-              </Button>
-            )}
-          </div>
+        <div className="bg-muted/50 flex items-center gap-2 rounded-lg border py-2 pr-2 pl-4">
+          <code className="min-w-0 flex-1 font-mono text-sm leading-relaxed break-all">
+            {command ??
+              (shortError ? (
+                <span className="text-muted-foreground">{t("shortLinkError")}</span>
+              ) : (
+                <span className="text-muted-foreground inline-flex items-center gap-2">
+                  <Spinner />
+                  {t("creating")}
+                </span>
+              ))}
+          </code>
+          {command && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => copy("cmd", command)}
+              aria-label={copied === "cmd" ? t("copied") : t("copy")}
+              className="text-muted-foreground hover:text-foreground shrink-0"
+            >
+              {copied === "cmd" ? <CheckIcon aria-hidden className="animate-in zoom-in-50" /> : <CopyIcon aria-hidden />}
+            </Button>
+          )}
         </div>
-        <p className="text-muted-foreground -mt-2 text-xs">{isWindows ? t("hintWindows") : t("hintLinux")}</p>
+        <p className="text-muted-foreground -mt-3 text-xs">{isWindows ? t("hintWindows") : t("hintLinux")}</p>
 
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <Action icon={DownloadIcon} label={t("download")} onClick={download} />

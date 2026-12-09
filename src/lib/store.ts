@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { CATALOG } from "@/core/catalog";
-import { itemFromCatalog, type SelectionItem } from "@/core/selection";
+import { availableSources, itemFromCatalog, type SelectionItem } from "@/core/selection";
 import type { SourceId, SystemId } from "@/core/systems";
 
 interface EditorState {
@@ -41,12 +41,14 @@ export const useEditor = create<EditorState>((set, get) => ({
   addTemplate: (templateId) => {
     const template = CATALOG.templates.find((t) => t.id === templateId);
     if (!template) return 0;
-    const { items } = get();
+    const { items, system } = get();
     const existing = new Set(items.map((i) => i.key));
+    // Only apps that exist on the chosen system.
     const added = template.apps
       .filter((id) => !existing.has(id))
       .map((id) => itemFromCatalog(id))
-      .filter((i): i is SelectionItem => i !== null);
+      .filter((i): i is SelectionItem => i !== null)
+      .filter((i) => !system || availableSources(i, system).length > 0);
     set({ items: [...items, ...added] });
     return added.length;
   },
