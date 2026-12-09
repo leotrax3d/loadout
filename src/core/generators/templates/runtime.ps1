@@ -68,15 +68,34 @@ $script:Logo = @(
 
 # Draws the logo with a band of light running across it, then fades it to white.
 function Write-Banner {
+<<<<<<< HEAD
+=======
+    $lines = @(
+        '┬  ┌─┐┌─┐┌┬┐┌─┐┬ ┬┌┬┐'
+        '│  │ │├─┤ │││ ││ │ │ '
+        '┴─┘└─┘┴ ┴─┴┘└─┘└─┘ ┴ '
+    )
+    $colors = @('White', 'Gray', 'DarkGray')
+>>>>>>> origin/main
     Write-Host ''
     $width = 80
     try { $width = $Host.UI.RawUI.WindowSize.Width } catch { $width = 80 }
     if ($width -lt 20) { $width = 80 }
+<<<<<<< HEAD
     $w = $script:Logo[0].Length
     $h = $script:Logo.Count
     if (-not $script:Ansi -or $width -lt ($w + 4)) {
         Write-Host '  Loadout' -ForegroundColor White
         return
+=======
+    if ($script:Fancy -and $script:Unicode -and $width -ge 30) {
+        for ($i = 0; $i -lt $lines.Count; $i++) {
+            Write-Host ('  ' + $lines[$i]) -ForegroundColor $colors[$i]
+            Start-Sleep -Milliseconds 30
+        }
+    } else {
+        Write-Host '  Loadout' -ForegroundColor White
+>>>>>>> origin/main
     }
     $e = $script:Esc
     $band = 10
@@ -150,6 +169,7 @@ function Write-Spinner {
     $width = 80
     try { $width = $Host.UI.RawUI.WindowSize.Width } catch { $width = 80 }
     if ($width -lt 20) { $width = 80 }
+<<<<<<< HEAD
     if ($script:Ansi -and $script:SpinTotal -gt 0) {
         $e = $script:Esc
         $text = '{0} {1}' -f $script:SpinLabel, ('({0}s)' -f $elapsed)
@@ -162,6 +182,10 @@ function Write-Spinner {
         Write-Host ("`r" + $text.PadRight($width - 1)) -NoNewline -ForegroundColor DarkGray
     }
     $script:SpinIndex++
+=======
+    if ($text.Length -ge $width) { $text = $text.Substring(0, $width - 1) }
+    Write-Host ("`r" + $text.PadRight($width - 1)) -NoNewline -ForegroundColor DarkGray
+>>>>>>> origin/main
 }
 
 function Clear-Spinner {
@@ -551,8 +575,11 @@ function Invoke-Package {
     if (-not $DryRun) {
         $script:SpinLabel = '{0}/{1}  {2}  {3}' -f $Index, $Total, $Package.Name, $Package.Source
         $script:SpinStart = $started
+<<<<<<< HEAD
         $script:SpinStep = $Index
         $script:SpinTotal = $Total
+=======
+>>>>>>> origin/main
         Write-Status @{ t = 'run'; label = $script:SpinLabel; i = $Index; total = $Total }
         Write-Spinner
     }
@@ -640,8 +667,11 @@ function Start-Elevated {
                             'run' {
                                 $script:SpinLabel = $status.label
                                 $script:SpinStart = Get-Date
+<<<<<<< HEAD
                                 $script:SpinStep = [int]$status.i
                                 $script:SpinTotal = [int]$status.total
+=======
+>>>>>>> origin/main
                                 if ($script:Fancy) {
                                     Write-Progress -Activity 'Loadout' -Status $status.label -PercentComplete ([int](100 * ($status.i - 1) / [Math]::Max($status.total, 1)))
                                 }

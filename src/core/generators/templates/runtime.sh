@@ -58,6 +58,7 @@ else
   C_RESET='' C_BOLD='' C_DIM='' C_RED='' C_GREEN='' C_YELLOW='' C_BLUE='' C_ACCENT=''
 fi
 
+<<<<<<< HEAD
 # 26 shades of grey (GREY[0] dark … GREY[25] white) for the animations:
 # truecolor where the terminal says so, else the 256-colour grey ramp.
 GREY=()
@@ -70,6 +71,14 @@ if [ "$FANCY" = 1 ]; then
     fi
   done
 fi
+=======
+# Grey for step $1 of $2: from white to dim grey.
+gradient() {
+  [ "$FANCY" = 1 ] || return 0
+  local n=$(($2 > 1 ? $2 - 1 : 1))
+  printf '\033[38;5;%dm' $((255 - 9 * $1 / n))
+}
+>>>>>>> origin/main
 
 # Logo: 5 rows of 59 glyphs, one per element (independent of the locale).
 LOGO_W=59
@@ -78,12 +87,30 @@ LOGO=('█' '█' ' ' ' ' ' ' ' ' ' ' ' ' ' ' '█' '█' '█' '█' '█' '█
 
 # Draws the logo with a band of light running across it, then fades it to white.
 banner() {
+<<<<<<< HEAD
   local cols f x d k out row band=10 w=$LOGO_W
   cols="$(tput cols 2>/dev/null || echo 80)"
   printf '\n'
   if [ "$FANCY" != 1 ] || [ "$cols" -lt $((LOGO_W + 4)) ]; then
     printf '  %s\n' "${C_BOLD}Loadout${C_RESET}"
     return 0
+=======
+  local lines=(
+    '┬  ┌─┐┌─┐┌┬┐┌─┐┬ ┬┌┬┐'
+    '│  │ │├─┤ │││ ││ │ │ '
+    '┴─┘└─┘┴ ┴─┴┘└─┘└─┘ ┴ '
+  )
+  local cols i
+  cols="$(tput cols 2>/dev/null || echo 80)"
+  printf '\n'
+  if [ "$FANCY" = 1 ] && [ "$cols" -ge 30 ]; then
+    for i in "${!lines[@]}"; do
+      printf '  %s%s%s\n' "$(gradient "$i" "${#lines[@]}")" "${lines[$i]}" "$C_RESET"
+      sleep 0.04
+    done
+  else
+    printf '  %s\n' "${C_BOLD}Loadout${C_RESET}"
+>>>>>>> origin/main
   fi
   for ((f = 0; f <= w + band; f += 2)); do
     out=''
@@ -146,12 +173,19 @@ spinner_start() {
   local label="$1" pkg="${2:-}"
   [ "$FANCY" = 1 ] || { [ "$LIVE" = 1 ] && [ -n "$pkg" ]; } || return 0
   (
+<<<<<<< HEAD
     local frames=('⠋' '⠙' '⠹' '⠸' '⠼' '⠴' '⠦' '⠧' '⠇' '⠏') i=0 start=$SECONDS beat=$SECONDS bar=''
     while :; do
       if [ "$FANCY" = 1 ]; then
         [ -n "$pkg" ] && bar="$(progress_bar "$pkg" "$TOTAL" "$i") "
         printf '\r  %s%s%s %s%s %s(%ss)%s\033[K' "$C_ACCENT" "${frames[i % 10]}" "$C_RESET" "$bar" "$label" "$C_DIM" $((SECONDS - start)) "$C_RESET"
         i=$((i + 1))
+=======
+    local frames=('⠋' '⠙' '⠹' '⠸' '⠼' '⠴' '⠦' '⠧' '⠇' '⠏') i=0 start=$SECONDS beat=$SECONDS
+    while :; do
+      if [ "$FANCY" = 1 ]; then
+        printf '\r  %s%s%s %s %s(%ss)%s\033[K' "$C_ACCENT" "${frames[i++ % 10]}" "$C_RESET" "$label" "$C_DIM" $((SECONDS - start)) "$C_RESET"
+>>>>>>> origin/main
       fi
       if [ -n "$pkg" ] && [ $((SECONDS - beat)) -ge 15 ]; then
         beat=$SECONDS
@@ -673,7 +707,11 @@ process_package() {
 
   local ok=0
   live_item "$i" run
+<<<<<<< HEAD
   [ "$DRY_RUN" = 1 ] || spinner_start "$step ${C_BOLD}$name${C_RESET} ${C_DIM}$source${C_RESET}" "$i"
+=======
+  [ "$DRY_RUN" = 1 ] || spinner_start "$(progress_bar "$i" "$TOTAL") $step ${C_BOLD}$name${C_RESET} ${C_DIM}$source${C_RESET}" "$i"
+>>>>>>> origin/main
   case "$ACTION" in
     install) pkg_install "$source" "$id" && ok=1 ;;
     update) pkg_update "$source" "$id" && ok=1 ;;
