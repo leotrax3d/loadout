@@ -1,0 +1,15 @@
+id: deno
+name: Deno
+description:
+  de: Sichere Laufzeitumgebung für JavaScript und TypeScript.
+  en: Secure runtime for JavaScript and TypeScript.
+categories:
+  - development
+homepage: https://deno.com/
+icon: deno
+packages:
+  winget: DenoLand.Deno
+  choco: deno
+  scoop: main/deno
+  pacman: deno
+  brew: deno

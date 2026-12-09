@@ -1,0 +1,15 @@
+id: starship
+name: Starship
+description:
+  de: Schneller, anpassbarer Prompt für jede Shell.
+  en: Fast, customizable prompt for any shell.
+categories:
+  - utilities
+homepage: https://starship.rs/
+icon: starship
+packages:
+  winget: Starship.Starship
+  choco: starship
+  scoop: main/starship
+  pacman: starship
+  brew: starship

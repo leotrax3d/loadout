@@ -1,0 +1,16 @@
+id: exiftool
+name: ExifTool
+description:
+  de: Liest und schreibt Metadaten in Dateien.
+  en: Reads and writes file metadata.
+categories:
+  - utilities
+homepage: https://exiftool.org/
+packages:
+  winget: OliverBetz.ExifTool
+  choco: exiftool
+  scoop: main/exiftool
+  apt: libimage-exiftool-perl
+  dnf: perl-Image-ExifTool
+  pacman: perl-image-exiftool
+  brew: exiftool

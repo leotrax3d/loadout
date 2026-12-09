@@ -1,0 +1,13 @@
+id: ardour
+name: Ardour
+description:
+  de: Digitale Audio-Workstation für Aufnahme und Mischung.
+  en: Digital audio workstation for recording and mixing.
+categories:
+  - media
+homepage: https://ardour.org/
+packages:
+  apt: ardour
+  dnf: ardour8
+  pacman: ardour
+  flatpak: org.ardour.Ardour

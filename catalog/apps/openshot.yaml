@@ -1,0 +1,14 @@
+id: openshot
+name: OpenShot
+description:
+  de: Einfacher Open-Source-Videoeditor.
+  en: Simple open-source video editor.
+categories:
+  - media
+homepage: https://www.openshot.org/
+packages:
+  winget: OpenShot.OpenShot
+  choco: openshot
+  apt: openshot-qt
+  dnf: openshot
+  flatpak: org.openshot.OpenShot

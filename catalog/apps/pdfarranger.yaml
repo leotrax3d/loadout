@@ -1,0 +1,15 @@
+id: pdfarranger
+name: PDF Arranger
+description:
+  de: PDFs zusammenführen, teilen und umsortieren.
+  en: Merge, split and rearrange PDF files.
+categories:
+  - office
+homepage: https://github.com/pdfarranger/pdfarranger
+packages:
+  winget: PDFArranger.PDFArranger
+  choco: pdfarranger
+  apt: pdfarranger
+  dnf: pdfarranger
+  pacman: pdfarranger
+  flatpak: com.github.jeromerobert.pdfarranger

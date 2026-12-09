@@ -1,0 +1,15 @@
+id: bun
+name: Bun
+description:
+  de: Schnelle JavaScript-Laufzeit mit Paketmanager.
+  en: Fast JavaScript runtime with package manager.
+categories:
+  - development
+homepage: https://bun.sh/
+icon: bun
+packages:
+  winget: Oven-sh.Bun
+  choco: bun
+  scoop: main/bun
+  pacman: bun
+  aur: bun-bin

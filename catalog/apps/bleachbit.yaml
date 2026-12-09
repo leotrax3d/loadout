@@ -1,0 +1,17 @@
+id: bleachbit
+name: BleachBit
+description:
+  de: Bereinigt Systemdateien und schafft Speicherplatz.
+  en: Cleans system files and frees disk space.
+categories:
+  - utilities
+  - system
+homepage: https://www.bleachbit.org/
+packages:
+  winget: BleachBit.BleachBit
+  choco: bleachbit
+  scoop: extras/bleachbit
+  apt: bleachbit
+  dnf: bleachbit
+  pacman: bleachbit
+  flatpak: org.bleachbit.BleachBit

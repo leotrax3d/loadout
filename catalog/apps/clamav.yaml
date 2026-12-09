@@ -1,0 +1,16 @@
+id: clamav
+name: ClamAV
+description:
+  de: Open-Source-Virenscanner.
+  en: Open-source antivirus engine.
+categories:
+  - security
+homepage: https://www.clamav.net/
+packages:
+  winget: Cisco.ClamAV
+  choco: clamav
+  scoop: extras/clamav
+  apt: clamav
+  dnf: clamav
+  pacman: clamav
+  brew: clamav

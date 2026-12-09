@@ -1,0 +1,14 @@
+id: ncdu
+name: ncdu
+description:
+  de: Datenträgerbelegung in der Konsole analysieren.
+  en: Disk usage analyzer for the terminal.
+categories:
+  - utilities
+  - system
+homepage: https://dev.yorhel.nl/ncdu
+packages:
+  apt: ncdu
+  dnf: ncdu
+  pacman: ncdu
+  brew: ncdu

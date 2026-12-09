@@ -1,0 +1,13 @@
+id: rainmeter
+name: Rainmeter
+description:
+  de: Desktop-Widgets für Windows.
+  en: Desktop widgets for Windows.
+categories:
+  - utilities
+homepage: https://www.rainmeter.net/
+icon: rainmeter
+packages:
+  winget: Rainmeter.Rainmeter
+  choco: rainmeter
+  scoop: extras/rainmeter

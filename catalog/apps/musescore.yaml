@@ -1,0 +1,15 @@
+id: musescore
+name: MuseScore
+description:
+  de: Notensatz und Notation.
+  en: Music notation and scoring software.
+categories:
+  - media
+homepage: https://musescore.org/
+packages:
+  winget: Musescore.Musescore
+  choco: musescore
+  scoop: extras/musescore
+  dnf: musescore
+  pacman: musescore
+  flatpak: org.musescore.MuseScore

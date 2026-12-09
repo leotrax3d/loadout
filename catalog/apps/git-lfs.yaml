@@ -1,0 +1,17 @@
+id: git-lfs
+name: Git LFS
+description:
+  de: Git-Erweiterung für große Dateien.
+  en: Git extension for large files.
+categories:
+  - development
+homepage: https://git-lfs.com/
+icon: git
+packages:
+  winget: GitHub.GitLFS
+  choco: git-lfs
+  scoop: main/git-lfs
+  apt: git-lfs
+  dnf: git-lfs
+  pacman: git-lfs
+  brew: git-lfs

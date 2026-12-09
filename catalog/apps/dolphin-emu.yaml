@@ -1,0 +1,16 @@
+id: dolphin-emu
+name: Dolphin
+description:
+  de: Emulator für GameCube und Wii.
+  en: GameCube and Wii emulator.
+categories:
+  - gaming
+homepage: https://dolphin-emu.org/
+packages:
+  winget: DolphinEmulator.Dolphin
+  choco: dolphin
+  scoop: extras/dolphin
+  apt: dolphin-emu
+  dnf: dolphin-emu
+  pacman: dolphin-emu
+  flatpak: org.DolphinEmu.dolphin-emu

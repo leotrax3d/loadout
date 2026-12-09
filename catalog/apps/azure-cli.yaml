@@ -1,0 +1,13 @@
+id: azure-cli
+name: Azure CLI
+description:
+  de: Kommandozeile für Microsoft Azure.
+  en: Command-line interface for Microsoft Azure.
+categories:
+  - development
+homepage: https://learn.microsoft.com/cli/azure/
+packages:
+  winget: Microsoft.AzureCLI
+  choco: azure-cli
+  scoop: main/azure-cli
+  pacman: azure-cli

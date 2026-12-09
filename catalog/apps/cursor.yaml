@@ -1,0 +1,12 @@
+id: cursor
+name: Cursor
+description:
+  de: KI-gestützter Code-Editor.
+  en: AI-powered code editor.
+categories:
+  - development
+homepage: https://cursor.com/
+icon: cursor
+packages:
+  winget: Anysphere.Cursor
+  aur: cursor-bin

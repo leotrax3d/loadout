@@ -1,0 +1,16 @@
+id: bat
+name: bat
+description:
+  de: cat-Klon mit Syntaxhervorhebung.
+  en: cat clone with syntax highlighting.
+categories:
+  - utilities
+homepage: https://github.com/sharkdp/bat
+packages:
+  winget: sharkdp.bat
+  choco: bat
+  scoop: main/bat
+  apt: bat
+  dnf: bat
+  pacman: bat
+  brew: bat

@@ -1,0 +1,13 @@
+id: revo-uninstaller
+name: Revo Uninstaller
+description:
+  de: Deinstalliert Programme samt Resten.
+  en: Uninstalls programs including leftovers.
+categories:
+  - utilities
+  - system
+homepage: https://www.revouninstaller.com/
+packages:
+  winget: RevoUninstaller.RevoUninstaller
+  choco: revo-uninstaller
+  scoop: extras/revouninstaller

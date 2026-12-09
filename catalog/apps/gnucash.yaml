@@ -1,0 +1,15 @@
+id: gnucash
+name: GnuCash
+description:
+  de: Finanzbuchhaltung für Privat und Kleinunternehmen.
+  en: Personal and small-business accounting.
+categories:
+  - office
+homepage: https://gnucash.org/
+packages:
+  winget: GnuCash.GnuCash
+  choco: gnucash
+  apt: gnucash
+  dnf: gnucash
+  pacman: gnucash
+  flatpak: org.gnucash.GnuCash

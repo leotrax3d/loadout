@@ -1,0 +1,15 @@
+id: pnpm
+name: pnpm
+description:
+  de: Platzsparender Paketmanager für Node.js.
+  en: Disk-efficient package manager for Node.js.
+categories:
+  - development
+homepage: https://pnpm.io/
+icon: pnpm
+packages:
+  winget: pnpm.pnpm
+  choco: pnpm
+  scoop: main/pnpm
+  pacman: pnpm
+  brew: pnpm

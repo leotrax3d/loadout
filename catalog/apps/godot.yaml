@@ -1,0 +1,17 @@
+id: godot
+name: Godot Engine
+description:
+  de: Open-Source-Engine für 2D- und 3D-Spiele.
+  en: Open-source engine for 2D and 3D games.
+categories:
+  - development
+  - gaming
+homepage: https://godotengine.org/
+icon: godotengine
+packages:
+  winget: GodotEngine.GodotEngine
+  choco: godot
+  scoop: extras/godot
+  dnf: godot
+  pacman: godot
+  flatpak: org.godotengine.Godot

@@ -1,0 +1,15 @@
+id: openjdk-21
+name: OpenJDK 21
+description:
+  de: Java Development Kit 21 (LTS).
+  en: Java Development Kit 21 (LTS).
+categories:
+  - development
+homepage: https://openjdk.org/
+icon: openjdk
+packages:
+  winget: Microsoft.OpenJDK.21
+  scoop: java/openjdk21
+  apt: openjdk-21-jdk
+  pacman: jdk21-openjdk
+  brew: openjdk@21

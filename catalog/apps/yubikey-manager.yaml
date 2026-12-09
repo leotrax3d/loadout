@@ -1,0 +1,15 @@
+id: yubikey-manager
+name: YubiKey Manager
+description:
+  de: Verwaltet YubiKeys und ihre Funktionen.
+  en: Configures YubiKeys and their features.
+categories:
+  - security
+homepage: https://www.yubico.com/support/download/yubikey-manager/
+icon: yubico
+packages:
+  winget: Yubico.YubikeyManager
+  choco: yubikey-manager
+  apt: yubikey-manager
+  dnf: yubikey-manager
+  pacman: yubikey-manager

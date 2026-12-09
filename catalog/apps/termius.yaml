@@ -1,0 +1,14 @@
+id: termius
+name: Termius
+description:
+  de: SSH-Client mit Synchronisation.
+  en: SSH client with sync.
+categories:
+  - utilities
+homepage: https://termius.com/
+icon: termius
+packages:
+  winget: Termius.Termius
+  choco: termius
+  flatpak: com.termius.Termius
+  snap: termius-app

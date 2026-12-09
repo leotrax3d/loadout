@@ -5,6 +5,7 @@
 ACTION="$LOADOUT_DEFAULT_ACTION"
 DRY_RUN=0
 ASSUME_YES=0
+NO_LIVE="${LOADOUT_NO_LIVE:-}"
 
 usage() {
   printf '%s\n' "$M_USAGE"
@@ -14,6 +15,7 @@ usage() {
     '--uninstall' \
     '--dry-run, -n' \
     '--yes, -y' \
+    '--no-live' \
     '--help, -h'
 }
 
@@ -24,6 +26,7 @@ while [ "$#" -gt 0 ]; do
     --uninstall) ACTION='uninstall' ;;
     --dry-run | -n) DRY_RUN=1 ;;
     --yes | -y) ASSUME_YES=1 ;;
+    --no-live) NO_LIVE=1 ;;
     --help | -h)
       usage
       exit 0
@@ -37,7 +40,9 @@ while [ "$#" -gt 0 ]; do
   shift
 done
 
-if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+FANCY=0
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-dumb}" != 'dumb' ]; then
+  FANCY=1
   C_RESET=$'\033[0m'
   C_BOLD=$'\033[1m'
   C_DIM=$'\033[2m'
@@ -45,10 +50,77 @@ if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
   C_GREEN=$'\033[32m'
   C_YELLOW=$'\033[33m'
   C_BLUE=$'\033[34m'
-  C_CYAN=$'\033[36m'
+    C_ACCENT=$'\033[38;5;141m'
 else
-  C_RESET='' C_BOLD='' C_DIM='' C_RED='' C_GREEN='' C_YELLOW='' C_BLUE='' C_CYAN=''
+  C_RESET='' C_BOLD='' C_DIM='' C_RED='' C_GREEN='' C_YELLOW='' C_BLUE='' C_ACCENT=''
 fi
+
+# Colour for step $1 of $2 on a violet -> cyan gradient (truecolor if supported).
+gradient() {
+  [ "$FANCY" = 1 ] || return 0
+  local n=$(($2 > 1 ? $2 - 1 : 1))
+  if [ "${COLORTERM:-}" = 'truecolor' ] || [ "${COLORTERM:-}" = '24bit' ]; then
+    printf '\033[38;2;%d;%d;%dm' $((167 - 111 * $1 / n)) $((139 + 50 * $1 / n)) $((250 - 2 * $1 / n))
+  else
+    local codes=(141 135 99 75 81 45)
+    printf '\033[38;5;%dm' "${codes[$((5 * $1 / n))]}"
+  fi
+}
+
+banner() {
+  local lines=(
+    '██╗      ██████╗  █████╗ ██████╗  ██████╗ ██╗   ██╗████████╗'
+    '██║     ██╔═══██╗██╔══██╗██╔══██╗██╔═══██╗██║   ██║╚══██╔══╝'
+    '██║     ██║   ██║███████║██║  ██║██║   ██║██║   ██║   ██║   '
+    '██║     ██║   ██║██╔══██║██║  ██║██║   ██║██║   ██║   ██║   '
+    '███████╗╚██████╔╝██║  ██║██████╔╝╚██████╔╝╚██████╔╝   ██║   '
+    '╚══════╝ ╚═════╝ ╚═╝  ╚═╝╚═════╝  ╚═════╝  ╚═════╝    ╚═╝   '
+  )
+  local cols i
+  cols="$(tput cols 2>/dev/null || echo 80)"
+  printf '\n'
+  if [ "$FANCY" = 1 ] && [ "$cols" -ge 64 ]; then
+    for i in "${!lines[@]}"; do
+      printf '  %s%s%s\n' "$(gradient "$i" "${#lines[@]}")" "${lines[$i]}" "$C_RESET"
+      sleep 0.04
+    done
+  else
+    printf '  %s\n' "${C_BOLD}${C_ACCENT}▌ LOADOUT${C_RESET}"
+  fi
+}
+
+# Progress bar: $1 done, $2 total.
+progress_bar() {
+  local width=20 filled i bar=''
+  filled=$(($1 * width / ($2 > 0 ? $2 : 1)))
+  for ((i = 0; i < width; i++)); do
+    if [ "$i" -lt "$filled" ]; then bar+="$(gradient "$i" "$width")━"; else bar+="${C_DIM}━${C_RESET}"; fi
+  done
+  printf '%s%s' "$bar" "$C_RESET"
+}
+
+SPINNER_PID=''
+# Spinner on the current line while a long command runs in the foreground.
+spinner_start() {
+  [ "$FANCY" = 1 ] || return 0
+  local label="$1"
+  (
+    local frames=('⠋' '⠙' '⠹' '⠸' '⠼' '⠴' '⠦' '⠧' '⠇' '⠏') i=0 start=$SECONDS
+    while :; do
+      printf '\r  %s%s%s %s %s(%ss)%s\033[K' "$C_ACCENT" "${frames[i++ % 10]}" "$C_RESET" "$label" "$C_DIM" $((SECONDS - start)) "$C_RESET"
+      sleep 0.08
+    done
+  ) &
+  SPINNER_PID=$!
+}
+spinner_stop() {
+  if [ -n "$SPINNER_PID" ]; then
+    kill "$SPINNER_PID" 2>/dev/null || true
+    wait "$SPINNER_PID" 2>/dev/null || true
+    SPINNER_PID=''
+    printf '\r\033[K'
+  fi
+}
 
 LOG_FILE="$(mktemp "${TMPDIR:-/tmp}/loadout-XXXXXXXX")"
 mv "$LOG_FILE" "$LOG_FILE.log" && LOG_FILE="$LOG_FILE.log"
@@ -160,6 +232,8 @@ check_os() {
 SUDO_KEEPALIVE_PID=''
 # shellcheck disable=SC2317,SC2329 # invoked via trap
 cleanup() {
+  spinner_stop
+  [ "$FANCY" = 1 ] && printf '\033[?25h'
   if [ -n "$SUDO_KEEPALIVE_PID" ]; then
     kill "$SUDO_KEEPALIVE_PID" 2>/dev/null || true
   fi
@@ -446,119 +520,157 @@ pkg_uninstall() {
 # ---------------------------------------------------------------- main
 
 TOTAL=${#PKG_ID[@]}
-RES_STATUS=()
-RES_DETAIL=()
 REBOOT_NEEDED=0
 COUNT_OK=0
 COUNT_SKIPPED=0
 COUNT_FAILED=0
 
 set_result() {
-  # $1 index, $2 status (ok|skipped|failed|dryrun), $3 detail
-  RES_STATUS[$1]="$2"
-  RES_DETAIL[$1]="$3"
+  # $2 status (ok|skipped|failed|dryrun)
   case "$2" in
-    ok | dryrun) COUNT_OK=$((COUNT_OK + 1)) ;;
-    skipped) COUNT_SKIPPED=$((COUNT_SKIPPED + 1)) ;;
-    failed) COUNT_FAILED=$((COUNT_FAILED + 1)) ;;
+    ok | dryrun) COUNT_OK=$((COUNT_OK + 1)) && live_item "$1" ok ;;
+    skipped) COUNT_SKIPPED=$((COUNT_SKIPPED + 1)) && live_item "$1" skip ;;
+    failed) COUNT_FAILED=$((COUNT_FAILED + 1)) && live_item "$1" fail ;;
   esac
+}
+
+# Live progress: only for scripts fetched via a short link (LOADOUT_LIVE_BASE set),
+# never in dry runs, off with --no-live or LOADOUT_NO_LIVE=1. Sends package
+# names and states to the Loadout website, nothing else. Never blocks or fails the run.
+LIVE=0
+LIVE_URL=''
+PKG_T0=0
+
+live_send() {
+  [ "$LIVE" = 1 ] || return 0
+  curl -fsS -m 4 -X POST -H 'Content-Type: application/json' --data "$1" "$LIVE_URL" >/dev/null 2>&1 &
+  return 0
+}
+
+live_item() {
+  [ "$LIVE" = 1 ] || return 0
+  live_send "{\"t\":\"item\",\"n\":\"${PKG_NAME[$1]}\",\"src\":\"${PKG_SOURCE[$1]}\",\"pkg\":\"${PKG_ID[$1]}\",\"s\":\"$2\",\"d\":$((SECONDS - PKG_T0))}"
+}
+
+live_init() {
+  [ -n "${LOADOUT_LIVE_BASE:-}" ] && [ "$DRY_RUN" = 0 ] && [ -z "$NO_LIVE" ] || return 0
+  command -v curl >/dev/null 2>&1 || return 0
+  local sid page
+  sid="$(head -c 256 /dev/urandom | LC_ALL=C tr -dc 'A-Za-z0-9' | head -c 24)" || return 0
+  [ "${#sid}" -eq 24 ] || return 0
+  LIVE=1
+  LIVE_URL="$LOADOUT_LIVE_BASE/api/live/$sid"
+  page="$LOADOUT_LIVE_BASE/live/$sid"
+  live_send "{\"t\":\"start\",\"id\":\"$LOADOUT_ID\",\"action\":\"$ACTION\",\"total\":$TOTAL}"
+  printf '  %s\n\n' "${C_DIM}$M_LIVE:${C_RESET} ${C_ACCENT}$page${C_RESET}"
+  if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v xdg-open >/dev/null 2>&1; then
+    (setsid xdg-open "$page" >/dev/null 2>&1 &) || true
+  fi
 }
 
 print_header() {
   local mode="$M_MODE_INSTALL"
   [ "$ACTION" = 'update' ] && mode="$M_MODE_UPDATE"
   [ "$ACTION" = 'uninstall' ] && mode="$M_MODE_UNINSTALL"
-  printf '\n%s\n' "${C_BOLD}Loadout ${LOADOUT_VERSION}${C_RESET} · $LOADOUT_SYSTEM_LABEL · $mode · $TOTAL $M_PACKAGES"
+  banner
+  printf '\n  %s\n' "${C_DIM}v${LOADOUT_VERSION}${C_RESET} · ${C_BOLD}$LOADOUT_SYSTEM_LABEL${C_RESET} · $mode · ${C_ACCENT}$TOTAL $M_PACKAGES${C_RESET}"
   if [ "$DRY_RUN" = 1 ]; then
-    printf '%s\n' "${C_YELLOW}$M_DRY_RUN_NOTE${C_RESET}"
+    printf '  %s\n' "${C_YELLOW}◆ $M_DRY_RUN_NOTE${C_RESET}"
   fi
-  printf '%s\n\n' "${C_DIM}$M_LOG_FILE: $LOG_FILE${C_RESET}"
+  printf '  %s\n\n' "${C_DIM}$M_LOG_FILE: $LOG_FILE${C_RESET}"
+  [ "$FANCY" = 1 ] && printf '\033[?25l'
+  return 0
+}
+
+# Final status line of one package: $1 symbol+colour, $2 detail.
+package_line() {
+  local i="$1" mark="$2" detail="$3"
+  printf '\r\033[K  %s %s%-26s%s %s%-8s%s %s\n' "$mark" "$C_BOLD" "${PKG_NAME[$i]}" "$C_RESET" "$C_DIM" "${PKG_SOURCE[$i]}" "$C_RESET" "$detail"
 }
 
 process_package() {
   local i="$1"
-  local name="${PKG_NAME[$i]}" source="${PKG_SOURCE[$i]}" id="${PKG_ID[$i]}"
-  printf '%s\n' "${C_CYAN}[$((i + 1))/$TOTAL]${C_RESET} ${C_BOLD}$name${C_RESET} ($source) …"
+  local name="${PKG_NAME[$i]}" source="${PKG_SOURCE[$i]}" id="${PKG_ID[$i]}" t0=$SECONDS
+  PKG_T0=$SECONDS
+  local step="${C_DIM}$((i + 1))/$TOTAL${C_RESET}"
   log "[$((i + 1))/$TOTAL] $name ($source: $id)"
+  if [ "$FANCY" = 0 ] || [ "$DRY_RUN" = 1 ]; then
+    printf '%s\n' "${C_ACCENT}[$((i + 1))/$TOTAL]${C_RESET} ${C_BOLD}$name${C_RESET} ${C_DIM}($source)${C_RESET}"
+  fi
 
   if [ "$ACTION" = 'install' ] && is_installed "$source" "$id"; then
-    printf '    %s\n' "${C_DIM}$M_ALREADY_INSTALLED${C_RESET}"
+    package_line "$i" "${C_DIM}○${C_RESET}" "${C_DIM}$M_ALREADY_INSTALLED${C_RESET}"
     set_result "$i" skipped "$M_ALREADY_INSTALLED"
     return
   fi
   if [ "$ACTION" != 'install' ] && ! is_installed "$source" "$id"; then
-    printf '    %s\n' "${C_DIM}$M_NOT_INSTALLED${C_RESET}"
+    package_line "$i" "${C_DIM}○${C_RESET}" "${C_DIM}$M_NOT_INSTALLED${C_RESET}"
     set_result "$i" skipped "$M_NOT_INSTALLED"
     return
   fi
   if ! ensure_manager "$source"; then
-    printf '    %s\n' "${C_RED}$M_MANAGER_UNAVAILABLE $source${C_RESET}"
+    package_line "$i" "${C_RED}✗${C_RESET}" "${C_RED}$M_MANAGER_UNAVAILABLE $source${C_RESET}"
     set_result "$i" failed "$M_MANAGER_UNAVAILABLE $source"
     return
   fi
 
   local ok=0
+  live_item "$i" run
+  [ "$DRY_RUN" = 1 ] || spinner_start "$(progress_bar "$i" "$TOTAL") $step ${C_BOLD}$name${C_RESET} ${C_DIM}$source${C_RESET}"
   case "$ACTION" in
     install) pkg_install "$source" "$id" && ok=1 ;;
     update) pkg_update "$source" "$id" && ok=1 ;;
     uninstall) pkg_uninstall "$source" "$id" && ok=1 ;;
   esac
+  spinner_stop
 
   if [ "$ok" = 1 ] && [ "$DRY_RUN" = 1 ]; then
     set_result "$i" dryrun "$M_STATUS_DRYRUN"
   elif [ "$ok" = 1 ]; then
-    printf '    %s\n' "${C_GREEN}✓ $M_STATUS_OK${C_RESET}"
+    package_line "$i" "${C_GREEN}✔${C_RESET}" "${C_DIM}$((SECONDS - t0))s${C_RESET}"
     set_result "$i" ok "$M_STATUS_OK"
     if [ "${PKG_REBOOT[$i]}" = 1 ] && [ "$ACTION" != 'uninstall' ]; then REBOOT_NEEDED=1; fi
   else
-    printf '    %s\n' "${C_RED}✗ $M_STATUS_FAILED${C_RESET} ${C_DIM}($M_SEE_LOG)${C_RESET}"
+    package_line "$i" "${C_RED}✗${C_RESET}" "${C_RED}$M_STATUS_FAILED${C_RESET} ${C_DIM}($M_SEE_LOG)${C_RESET}"
     tail -n 5 "$LOG_FILE" 2>/dev/null | sed 's/^/      /' >&2 || true
     set_result "$i" failed "$M_STATUS_FAILED"
   fi
 }
 
 print_summary() {
-  printf '\n%s\n' "${C_BOLD}$M_SUMMARY${C_RESET}"
-  local i status color label
-  for ((i = 0; i < TOTAL; i++)); do
-    status="${RES_STATUS[$i]:-failed}"
-    case "$status" in
-      ok)
-        color="$C_GREEN"
-        label="✓"
-        ;;
-      dryrun)
-        color="$C_YELLOW"
-        label="~"
-        ;;
-      skipped)
-        color="$C_DIM"
-        label="–"
-        ;;
-      *)
-        color="$C_RED"
-        label="✗"
-        ;;
-    esac
-    printf '  %s%s %-28s %-8s %s%s\n' "$color" "$label" "${PKG_NAME[$i]}" "${PKG_SOURCE[$i]}" "${RES_DETAIL[$i]:-}" "$C_RESET"
-  done
-  printf '\n  %s: %s   %s: %s   %s: %s\n' \
-    "$M_COUNT_OK" "$COUNT_OK" "$M_COUNT_SKIPPED" "$COUNT_SKIPPED" "$M_COUNT_FAILED" "$COUNT_FAILED"
-  if [ "$REBOOT_NEEDED" = 1 ]; then
-    printf '\n%s\n' "${C_YELLOW}$M_REBOOT${C_RESET}"
+  local elapsed=$((SECONDS - START_TIME)) title color
+  if [ "$COUNT_FAILED" -gt 0 ]; then
+    color="$C_RED" title="✗ $M_SUMMARY"
+  else
+    color="$C_GREEN" title="✔ $M_SUMMARY"
   fi
-  printf '\n%s\n' "${C_DIM}$M_LOG_FILE: $LOG_FILE${C_RESET}"
+  printf '\n  %s\n' "$(progress_bar "$TOTAL" "$TOTAL") ${C_DIM}${elapsed}s${C_RESET}"
+  printf '\n  %s\n' "${color}╭─${C_RESET} ${C_BOLD}$title${C_RESET}"
+  printf '  %s\n' "${color}│${C_RESET}  ${C_GREEN}✔ $COUNT_OK${C_RESET} $M_COUNT_OK   ${C_DIM}○ $COUNT_SKIPPED $M_COUNT_SKIPPED${C_RESET}   ${C_RED}✗ $COUNT_FAILED${C_RESET} $M_COUNT_FAILED"
+  printf '  %s\n' "${color}╰─${C_RESET} ${C_DIM}${elapsed}s · $M_LOG_FILE: $LOG_FILE${C_RESET}"
+  if [ "$REBOOT_NEEDED" = 1 ]; then
+    printf '\n  %s\n' "${C_YELLOW}↻ $M_REBOOT${C_RESET}"
+  fi
+  printf '\n'
 }
 
 main() {
+  START_TIME=$SECONDS
   check_os
   print_header
+  live_init
   ensure_sudo
   local i
   for ((i = 0; i < TOTAL; i++)); do
     process_package "$i"
   done
   print_summary
+  if [ "$LIVE" = 1 ]; then
+    wait 2>/dev/null || true
+    curl -fsS -m 4 -X POST -H 'Content-Type: application/json' \
+      --data "{\"t\":\"done\",\"ok\":$COUNT_OK,\"skip\":$COUNT_SKIPPED,\"fail\":$COUNT_FAILED,\"secs\":$((SECONDS - START_TIME)),\"reboot\":$REBOOT_NEEDED}" \
+      "$LIVE_URL" >/dev/null 2>&1 || true
+  fi
   if [ "$COUNT_FAILED" -gt 0 ]; then
     exit 1
   fi

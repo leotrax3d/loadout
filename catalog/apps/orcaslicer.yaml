@@ -1,0 +1,14 @@
+id: orcaslicer
+name: OrcaSlicer
+description:
+  de: Slicer für 3D-Drucker.
+  en: Slicer for 3D printers.
+categories:
+  - graphics
+homepage: https://github.com/SoftFever/OrcaSlicer
+packages:
+  winget: SoftFever.OrcaSlicer
+  choco: orcaslicer
+  scoop: extras/orcaslicer
+  aur: orca-slicer-bin
+  flatpak: com.orcaslicer.OrcaSlicer

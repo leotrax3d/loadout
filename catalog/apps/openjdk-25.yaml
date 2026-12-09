@@ -1,0 +1,16 @@
+id: openjdk-25
+name: OpenJDK 25
+description:
+  de: Java Development Kit 25 (LTS).
+  en: Java Development Kit 25 (LTS).
+categories:
+  - development
+homepage: https://openjdk.org/
+icon: openjdk
+packages:
+  winget: Microsoft.OpenJDK.25
+  scoop: java/openjdk25
+  apt: openjdk-25-jdk
+  dnf: java-25-openjdk-devel
+  pacman: jdk25-openjdk
+  brew: openjdk@25

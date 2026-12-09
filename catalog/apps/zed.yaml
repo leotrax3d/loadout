@@ -1,0 +1,14 @@
+id: zed
+name: Zed
+description:
+  de: Schneller Code-Editor mit KI- und Mehrbenutzer-Funktionen.
+  en: Fast code editor with AI and collaboration features.
+categories:
+  - development
+homepage: https://zed.dev/
+icon: zedindustries
+packages:
+  winget: ZedIndustries.Zed
+  scoop: extras/zed
+  pacman: zed
+  flatpak: dev.zed.Zed

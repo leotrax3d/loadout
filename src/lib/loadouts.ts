@@ -7,7 +7,12 @@ export interface StoredLoadout {
   /** Generator version at the time of saving (scripts are always generated with the current one). */
   generator: string;
   created: string;
+  /** ISO timestamp after which the link is gone. Missing on records from before expiry existed. */
+  expires?: string;
 }
+
+/** Short links live for 7 days; saving the same loadout again renews them. */
+export const LOADOUT_TTL_SECONDS = 7 * 24 * 60 * 60;
 
 const key = (id: string) => `loadout:${id}`;
 
@@ -24,31 +29,46 @@ export async function saveLoadout(config: LoadoutConfig, now = new Date()): Prom
       config: JSON.parse(canonical) as LoadoutConfig,
       generator: GENERATOR_VERSION,
       created: now.toISOString().slice(0, 10),
+      expires: new Date(now.getTime() + LOADOUT_TTL_SECONDS * 1000).toISOString(),
     };
-    const created = await store.set(key(id), record, { nx: true });
+    const created = await store.set(key(id), record, { nx: true, ex: LOADOUT_TTL_SECONDS });
     if (created) return id;
-    // Key exists: same content → same id. Different content (hash prefix collision) → longer id.
+    // Key exists: same content → same id (renewed). Different content (hash prefix collision) → longer id.
     const existing = await store.get<StoredLoadout>(key(id));
-    if (existing && canonicalJson(existing.config) === canonical) return id;
+    if (existing && canonicalJson(existing.config) === canonical) {
+      await store.set(key(id), record, { ex: LOADOUT_TTL_SECONDS });
+      cache.delete(id);
+      return id;
+    }
   }
   throw new Error("could not allocate id");
 }
 
 const cache = new Map<string, StoredLoadout>();
 
+function isExpired(record: StoredLoadout, now = Date.now()): boolean {
+  return expiresAt(record) <= now;
+}
+
+/** Records saved before expiry existed count from their creation day. */
+export function expiresAt(record: StoredLoadout): number {
+  return record.expires ? Date.parse(record.expires) : Date.parse(record.created) + LOADOUT_TTL_SECONDS * 1000;
+}
+
 export async function loadLoadout(id: string): Promise<StoredLoadout | null> {
   if (!SHORT_ID_PATTERN.test(id)) return null;
   const hit = cache.get(id);
-  if (hit) return hit;
+  if (hit && !isExpired(hit)) return hit;
+  cache.delete(id);
   const store = getStore();
   if (!store) throw new StoreUnavailableError("no store configured");
   const record = await store.get<StoredLoadout>(key(id));
-  if (!record) return null;
+  if (!record || isExpired(record)) return null;
   // Stored data is re-validated: never trust what comes out of storage either.
   const config = safeParseConfig(record.config);
   if (!config) return null;
   const result = { ...record, config };
   if (cache.size > 500) cache.clear();
-  cache.set(id, result); // immutable, safe to cache per instance
+  cache.set(id, result); // content is immutable; expiry is checked on every hit
   return result;
 }

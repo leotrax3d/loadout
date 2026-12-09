@@ -1,0 +1,14 @@
+id: ppsspp
+name: PPSSPP
+description:
+  de: Emulator für die PlayStation Portable.
+  en: PlayStation Portable emulator.
+categories:
+  - gaming
+homepage: https://www.ppsspp.org/
+packages:
+  winget: PPSSPPTeam.PPSSPP
+  choco: ppsspp
+  scoop: games/ppsspp
+  pacman: ppsspp
+  flatpak: org.ppsspp.PPSSPP

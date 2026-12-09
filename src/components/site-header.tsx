@@ -1,6 +1,6 @@
-import { PackageIcon } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { siGithub } from "simple-icons";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { REPO_URL } from "@/lib/site";
@@ -8,10 +8,9 @@ import { REPO_URL } from "@/lib/site";
 export async function SiteHeader() {
   const t = await getTranslations("header");
   return (
-    <header className="border-b">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-        <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
-          <PackageIcon className="size-5" aria-hidden />
+    <header>
+      <div className="mx-auto flex h-16 max-w-[88rem] items-center justify-between px-4 sm:px-6">
+        <Link href="/" className="text-lg font-bold tracking-tight">
           Loadout
         </Link>
         <nav className="flex items-center gap-1">
@@ -19,10 +18,13 @@ export async function SiteHeader() {
           <ThemeToggle />
           <a
             href={REPO_URL}
-            className="text-muted-foreground hover:text-foreground px-2 text-sm"
+            className="text-muted-foreground hover:text-foreground hover:bg-accent flex size-9 items-center justify-center rounded-lg"
             rel="noopener noreferrer"
+            aria-label={t("source")}
           >
-            GitHub<span className="sr-only"> – {t("source")}</span>
+            <svg viewBox="0 0 24 24" className="size-4.5 fill-current" aria-hidden>
+              <path d={siGithub.path} />
+            </svg>
           </a>
         </nav>
       </div>

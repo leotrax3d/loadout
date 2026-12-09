@@ -1,0 +1,15 @@
+id: gitkraken
+name: GitKraken
+description:
+  de: Grafischer Git-Client.
+  en: Graphical Git client.
+categories:
+  - development
+homepage: https://www.gitkraken.com/
+icon: gitkraken
+packages:
+  winget: Axosoft.GitKraken
+  choco: gitkraken
+  aur: gitkraken
+  flatpak: com.axosoft.GitKraken
+  snap: gitkraken:classic

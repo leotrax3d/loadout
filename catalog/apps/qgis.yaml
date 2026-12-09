@@ -1,0 +1,17 @@
+id: qgis
+name: QGIS
+description:
+  de: Geoinformationssystem.
+  en: Geographic information system.
+categories:
+  - graphics
+  - office
+homepage: https://qgis.org/
+icon: qgis
+packages:
+  winget: OSGeo.QGIS
+  choco: qgis
+  apt: qgis
+  dnf: qgis
+  pacman: qgis
+  flatpak: org.qgis.qgis

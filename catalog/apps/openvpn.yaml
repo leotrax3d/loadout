@@ -1,0 +1,17 @@
+id: openvpn
+name: OpenVPN
+description:
+  de: VPN-Client und -Server.
+  en: VPN client and server.
+categories:
+  - security
+homepage: https://openvpn.net/
+icon: openvpn
+packages:
+  winget: OpenVPNTechnologies.OpenVPN
+  choco: openvpn
+  scoop: extras/openvpn
+  apt: openvpn
+  dnf: openvpn
+  pacman: openvpn
+  brew: openvpn

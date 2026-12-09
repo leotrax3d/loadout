@@ -1,0 +1,13 @@
+id: zen-browser
+name: Zen Browser
+description:
+  de: Ruhiger, konfigurierbarer Firefox-basierter Browser.
+  en: Calm, customizable Firefox-based browser.
+categories:
+  - browsers
+homepage: https://zen-browser.app/
+icon: zenbrowser
+packages:
+  winget: Zen-Team.Zen-Browser
+  aur: zen-browser-bin
+  flatpak: app.zen_browser.zen

@@ -1,0 +1,13 @@
+id: zettlr
+name: Zettlr
+description:
+  de: Markdown-Editor für wissenschaftliches Arbeiten.
+  en: Markdown editor for academic writing.
+categories:
+  - office
+homepage: https://www.zettlr.com/
+icon: zettlr
+packages:
+  winget: Zettlr.Zettlr
+  choco: zettlr
+  flatpak: com.zettlr.Zettlr

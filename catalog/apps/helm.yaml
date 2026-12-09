@@ -1,0 +1,17 @@
+id: helm
+name: Helm
+description:
+  de: Paketmanager für Kubernetes.
+  en: Package manager for Kubernetes.
+categories:
+  - development
+homepage: https://helm.sh/
+icon: helm
+packages:
+  winget: Helm.Helm
+  choco: kubernetes-helm
+  scoop: main/helm
+  dnf: helm
+  pacman: helm
+  snap: helm:classic
+  brew: helm

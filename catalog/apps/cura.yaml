@@ -1,0 +1,15 @@
+id: cura
+name: UltiMaker Cura
+description:
+  de: Slicer für 3D-Drucker.
+  en: Slicer for 3D printers.
+categories:
+  - graphics
+homepage: https://ultimaker.com/software/ultimaker-cura/
+packages:
+  winget: Ultimaker.Cura
+  choco: cura-new
+  scoop: extras/cura
+  apt: cura
+  dnf: cura
+  flatpak: com.ultimaker.cura

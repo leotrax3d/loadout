@@ -1,0 +1,12 @@
+id: ditto
+name: Ditto
+description:
+  de: Zwischenablage-Verlauf für Windows.
+  en: Clipboard history manager for Windows.
+categories:
+  - utilities
+homepage: https://ditto-cp.sourceforge.io/
+packages:
+  winget: Ditto.Ditto
+  choco: ditto
+  scoop: extras/ditto

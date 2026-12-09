@@ -1,0 +1,15 @@
+id: insomnia
+name: Insomnia
+description:
+  de: Client zum Testen von REST-, GraphQL- und gRPC-APIs.
+  en: Client for testing REST, GraphQL and gRPC APIs.
+categories:
+  - development
+homepage: https://insomnia.rest/
+icon: insomnia
+packages:
+  winget: Insomnia.Insomnia
+  choco: insomnia-rest-api-client
+  scoop: extras/insomnia
+  flatpak: rest.insomnia.Insomnia
+  snap: insomnia

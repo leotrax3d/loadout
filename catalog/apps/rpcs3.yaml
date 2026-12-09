@@ -1,0 +1,13 @@
+id: rpcs3
+name: RPCS3
+description:
+  de: Emulator für die PlayStation 3.
+  en: PlayStation 3 emulator.
+categories:
+  - gaming
+homepage: https://rpcs3.net/
+packages:
+  choco: rpcs3
+  scoop: games/rpcs3
+  aur: rpcs3-bin
+  flatpak: net.rpcs3.RPCS3

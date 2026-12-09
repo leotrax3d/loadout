@@ -1,48 +1,57 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
-import { Checkbox } from "@/components/ui/checkbox";
-import type { CatalogApp } from "@/core/catalog-schema";
+import { Badge } from "@/components/ui/badge";
+import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { cn } from "@/lib/utils";
 import { AppIcon } from "./app-icon";
 
-export function AppCard({
-  app,
+/** One selectable app row (catalog and search results). */
+export function AppRow({
+  name,
+  appId,
+  description,
+  badges,
   checked,
-  available,
-  systemName,
   onToggle,
+  index = 0,
 }: {
-  app: CatalogApp;
+  index?: number;
+  name: string;
+  appId?: string;
+  description?: string;
+  badges?: string[];
   checked: boolean;
-  available: boolean;
-  systemName: string;
   onToggle: () => void;
 }) {
-  const locale = useLocale() as "de" | "en";
-  const t = useTranslations("home");
-  const id = `app-${app.id}`;
   return (
-    <label
-      htmlFor={id}
+    <Item
+      variant="outline"
+      size="sm"
+      render={<button type="button" aria-pressed={checked} onClick={onToggle} />}
+      style={{ animationDelay: `${Math.min(index, 20) * 12}ms` }}
       className={cn(
-        "group bg-card flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors",
-        "hover:bg-accent has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
-        checked && "border-primary bg-accent/60",
-        !available && "opacity-60",
+        "animate-in fade-in-0 slide-in-from-bottom-1 fill-mode-both duration-300 w-full cursor-pointer text-left transition-[background-color,border-color,box-shadow] hover:bg-muted/50 focus-visible:ring-ring/50 focus-visible:ring-3 outline-none",
+        checked && "border-foreground bg-muted/40 ring-foreground ring-1 hover:bg-muted/60",
       )}
     >
-      <AppIcon icon={app.icon} name={app.name} />
-      <span className="min-w-0 flex-1">
-        <span className="block truncate font-medium">{app.name}</span>
-        <span className="text-muted-foreground line-clamp-2 text-xs leading-snug">
-          {available ? app.description[locale] : t("notOnSystem", { system: systemName })}
-        </span>
-      </span>
-      <Checkbox id={id} checked={checked} onCheckedChange={onToggle} className="mt-1" aria-describedby={`${id}-desc`} />
-      <span id={`${id}-desc`} className="sr-only">
-        {app.description[locale]}
-      </span>
-    </label>
+      <ItemMedia>
+        <AppIcon appId={appId} name={name} className="size-8" />
+      </ItemMedia>
+      <ItemContent className="min-w-0">
+        <ItemTitle className="w-full truncate font-semibold">{name}</ItemTitle>
+        {description && <ItemDescription className="line-clamp-1">{description}</ItemDescription>}
+      </ItemContent>
+      {badges && badges.length > 0 && (
+        <div className="hidden gap-1 sm:flex">
+          {badges.map((b) => (
+            <Badge key={b} variant="outline">
+              {b}
+            </Badge>
+          ))}
+        </div>
+      )}
+    </Item>
   );
 }
+
+export const ROW_GRID = "grid grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-3";

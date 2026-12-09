@@ -1,0 +1,15 @@
+id: terraform
+name: Terraform
+description:
+  de: Infrastruktur als Code von HashiCorp.
+  en: Infrastructure as code by HashiCorp.
+categories:
+  - development
+homepage: https://www.terraform.io/
+icon: terraform
+packages:
+  winget: Hashicorp.Terraform
+  choco: terraform
+  scoop: main/terraform
+  pacman: terraform
+  snap: terraform:classic

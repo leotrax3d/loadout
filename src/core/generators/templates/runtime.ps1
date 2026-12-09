@@ -30,6 +30,63 @@ function Write-Note {
     Write-LoadoutLog $Text
 }
 
+# Animations only on a real console (not redirected, NO_COLOR unset).
+$script:Fancy = (-not $env:NO_COLOR) -and (-not [Console]::IsOutputRedirected)
+$script:Unicode = ($PSVersionTable.PSVersion.Major -ge 7) -or [bool]$env:WT_SESSION
+$script:SpinFrames = if ($script:Unicode) { @('⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏') } else { @('|', '/', '-', '\') }
+$script:SpinLabel = $null
+$script:SpinIndex = 0
+
+function Write-Banner {
+    $lines = @(
+        '██╗      ██████╗  █████╗ ██████╗  ██████╗ ██╗   ██╗████████╗'
+        '██║     ██╔═══██╗██╔══██╗██╔══██╗██╔═══██╗██║   ██║╚══██╔══╝'
+        '██║     ██║   ██║███████║██║  ██║██║   ██║██║   ██║   ██║   '
+        '██║     ██║   ██║██╔══██║██║  ██║██║   ██║██║   ██║   ██║   '
+        '███████╗╚██████╔╝██║  ██║██████╔╝╚██████╔╝╚██████╔╝   ██║   '
+        '╚══════╝ ╚═════╝ ╚═╝  ╚═╝╚═════╝  ╚═════╝  ╚═════╝    ╚═╝   '
+    )
+    $colors = @('Magenta', 'Magenta', 'Red', 'Red', 'DarkRed', 'DarkRed')
+    Write-Host ''
+    $width = 80
+    try { $width = $Host.UI.RawUI.WindowSize.Width } catch { $width = 80 }
+    if ($script:Fancy -and $width -ge 64) {
+        for ($i = 0; $i -lt $lines.Count; $i++) {
+            Write-Host ('  ' + $lines[$i]) -ForegroundColor $colors[$i]
+            Start-Sleep -Milliseconds 40
+        }
+    } else {
+        Write-Host '  LOADOUT' -ForegroundColor Red
+    }
+}
+
+function Write-Spinner {
+    if (-not $script:Fancy -or -not $script:SpinLabel) { return }
+    $frame = $script:SpinFrames[$script:SpinIndex % $script:SpinFrames.Count]
+    $script:SpinIndex++
+    $elapsed = [int]((Get-Date) - $script:SpinStart).TotalSeconds
+    $text = '  {0} {1} ({2}s)' -f $frame, $script:SpinLabel, $elapsed
+    $width = 80
+    try { $width = $Host.UI.RawUI.WindowSize.Width } catch { $width = 80 }
+    if ($text.Length -ge $width) { $text = $text.Substring(0, $width - 1) }
+    Write-Host ("`r" + $text.PadRight($width - 1)) -NoNewline -ForegroundColor DarkGray
+}
+
+function Clear-Spinner {
+    if (-not $script:Fancy -or -not $script:SpinLabel) { return }
+    $width = 80
+    try { $width = $Host.UI.RawUI.WindowSize.Width } catch { $width = 80 }
+    Write-Host ("`r" + (' ' * ($width - 1)) + "`r") -NoNewline
+    $script:SpinLabel = $null
+}
+
+function Write-PackageLine {
+    param($Package, [string]$Mark, [string]$Color, [string]$Detail)
+    Write-Host ('  {0} ' -f $Mark) -ForegroundColor $Color -NoNewline
+    Write-Host ('{0,-26} ' -f $Package.Name) -NoNewline
+    Write-Host ('{0,-8} {1}' -f $Package.Source, $Detail) -ForegroundColor DarkGray
+}
+
 function Test-Admin {
     try {
         $identity = [System.Security.Principal.WindowsIdentity]::GetCurrent()
@@ -56,7 +113,7 @@ function Invoke-Logged {
     Write-LoadoutLog ('+ {0} {1}' -f $FilePath, ($ArgumentList -join ' '))
     $ErrorActionPreference = 'Continue'
     try {
-        & $FilePath @ArgumentList 2>&1 | ForEach-Object { Write-LoadoutLog ([string]$_) }
+        & $FilePath @ArgumentList 2>&1 | ForEach-Object { Write-LoadoutLog ([string]$_); Write-Spinner }
         $code = $LASTEXITCODE
     } catch {
         Write-LoadoutLog ([string]$_)
@@ -239,8 +296,45 @@ function Invoke-PackageAction {
 
 $Results = New-Object System.Collections.Generic.List[object]
 
+# Live progress: only for scripts fetched via a short link ($LoadoutLiveBase set),
+# never in dry runs, off with -NoLive or LOADOUT_NO_LIVE=1. Sends package names
+# and states to the Loadout website, nothing else. Errors are only logged.
+$script:LiveUrl = $LiveUrl
+$script:PackageStart = Get-Date
+
+function Send-Live {
+    param([hashtable]$Data)
+    if (-not $script:LiveUrl) { return }
+    try {
+        $body = ConvertTo-Json -InputObject $Data -Compress
+        Invoke-RestMethod -Method Post -Uri $script:LiveUrl -ContentType 'application/json' -Body $body -TimeoutSec 3 -UseBasicParsing | Out-Null
+    } catch {
+        Write-LoadoutLog ('live: {0}' -f $_)
+    }
+}
+
+function Send-LiveItem {
+    param($Package, [string]$State)
+    Send-Live @{ t = 'item'; n = $Package.Name; src = $Package.Source; pkg = $Package.Id; s = $State; d = [int]((Get-Date) - $script:PackageStart).TotalSeconds }
+}
+
+function Initialize-Live {
+    param([int]$Count)
+    if ($DryRun -or $NoLive -or $env:LOADOUT_NO_LIVE -or -not $LoadoutLiveBase) { return }
+    $sid = [guid]::NewGuid().ToString('N')
+    $script:LiveUrl = '{0}/api/live/{1}' -f $LoadoutLiveBase, $sid
+    $page = '{0}/live/{1}' -f $LoadoutLiveBase, $sid
+    Send-Live @{ t = 'start'; id = $LoadoutId; action = $Action.ToLowerInvariant(); total = $Count }
+    Write-Host ('  {0}: ' -f $M.LIVE) -ForegroundColor DarkGray -NoNewline
+    Write-Host $page -ForegroundColor Magenta
+    Write-Host ''
+    try { Start-Process $page } catch { Write-LoadoutLog ('live: {0}' -f $_) }
+}
+
 function Add-Result {
     param($Package, [string]$Status, [string]$Detail, [bool]$Reboot = $false)
+    $liveState = @{ ok = 'ok'; dryrun = 'ok'; skipped = 'skip'; failed = 'fail' }[$Status]
+    if ($liveState) { Send-LiveItem $Package $liveState }
     $Results.Add([pscustomobject]@{
         Name = $Package.Name
         Source = $Package.Source
@@ -253,39 +347,58 @@ function Add-Result {
 
 function Invoke-Package {
     param($Package, [int]$Index, [int]$Total)
-    Write-Host ('[{0}/{1}] ' -f $Index, $Total) -ForegroundColor Cyan -NoNewline
-    Write-Host ('{0} ({1}) …' -f $Package.Name, $Package.Source)
+    $ok = if ($script:Unicode) { '✔' } else { '+' }
+    $bad = if ($script:Unicode) { '✗' } else { 'x' }
+    $skip = if ($script:Unicode) { '○' } else { '-' }
+    if (-not $script:Fancy -or $DryRun) {
+        Write-Host ('[{0}/{1}] ' -f $Index, $Total) -ForegroundColor Red -NoNewline
+        Write-Host ('{0} ' -f $Package.Name) -NoNewline
+        Write-Host ('({0})' -f $Package.Source) -ForegroundColor DarkGray
+    }
     Write-LoadoutLog ('[{0}/{1}] {2} ({3}: {4})' -f $Index, $Total, $Package.Name, $Package.Source, $Package.Id)
+    if ($script:Fancy) {
+        Write-Progress -Activity 'Loadout' -Status ('{0}/{1}  {2}' -f $Index, $Total, $Package.Name) -PercentComplete ([int](100 * ($Index - 1) / [Math]::Max($Total, 1)))
+    }
 
     $installed = Test-PackageInstalled $Package
     if ($Action -eq 'Install' -and $installed) {
-        Write-Host ('    ' + $M.ALREADY_INSTALLED) -ForegroundColor DarkGray
+        Write-PackageLine $Package $skip 'DarkGray' $M.ALREADY_INSTALLED
         Add-Result $Package 'skipped' $M.ALREADY_INSTALLED
         return
     }
     if ($Action -ne 'Install' -and -not $installed) {
-        Write-Host ('    ' + $M.NOT_INSTALLED) -ForegroundColor DarkGray
+        Write-PackageLine $Package $skip 'DarkGray' $M.NOT_INSTALLED
         Add-Result $Package 'skipped' $M.NOT_INSTALLED
         return
     }
     if (-not (Initialize-Manager $Package.Source)) {
-        Write-Host ('    {0} {1}' -f $M.MANAGER_UNAVAILABLE, $Package.Source) -ForegroundColor Red
+        Write-PackageLine $Package $bad 'Red' ('{0} {1}' -f $M.MANAGER_UNAVAILABLE, $Package.Source)
         Add-Result $Package 'failed' ('{0} {1}' -f $M.MANAGER_UNAVAILABLE, $Package.Source)
         return
     }
 
+    $started = Get-Date
+    $script:PackageStart = $started
+    Send-LiveItem $Package 'run'
+    if (-not $DryRun) {
+        $script:SpinLabel = '{0}/{1}  {2}  {3}' -f $Index, $Total, $Package.Name, $Package.Source
+        $script:SpinStart = $started
+        Write-Spinner
+    }
     $outcome = Invoke-PackageAction $Package
+    Clear-Spinner
+    $seconds = '{0}s' -f [int]((Get-Date) - $started).TotalSeconds
     if ($DryRun) {
         Add-Result $Package 'dryrun' $M.STATUS_DRYRUN
     } elseif ($outcome -eq 'noop') {
-        Write-Host ('    ' + $M.NO_UPDATE) -ForegroundColor DarkGray
+        Write-PackageLine $Package $skip 'DarkGray' $M.NO_UPDATE
         Add-Result $Package 'skipped' $M.NO_UPDATE
     } elseif ($outcome -eq 'ok' -or $outcome -eq 'reboot') {
-        Write-Host ('    ✓ ' + $M.STATUS_OK) -ForegroundColor Green
+        Write-PackageLine $Package $ok 'Green' $seconds
         $reboot = ($outcome -eq 'reboot') -or ($Package.Reboot -and $Action -ne 'Uninstall')
         Add-Result $Package 'ok' $M.STATUS_OK $reboot
     } else {
-        Write-Host ('    ✗ {0} ({1})' -f $M.STATUS_FAILED, $M.SEE_LOG) -ForegroundColor Red
+        Write-PackageLine $Package $bad 'Red' ('{0} ({1})' -f $M.STATUS_FAILED, $M.SEE_LOG)
         Add-Result $Package 'failed' $M.STATUS_FAILED
     }
 }
@@ -302,7 +415,7 @@ function Invoke-PackageList {
 function Start-Elevated {
     param([object[]]$List, [int]$Offset, [int]$Total)
     $resultPath = Join-Path ([System.IO.Path]::GetTempPath()) ('loadout-result-{0}.json' -f [guid]::NewGuid())
-    $argText = "-Action $Action -OnlyElevated -Offset $Offset -Total $Total -ResultFile '$($resultPath -replace "'", "''")' -LogPath '$($LogPath -replace "'", "''")'"
+    $argText = "-Action $Action -OnlyElevated -Offset $Offset -Total $Total -ResultFile '$($resultPath -replace "'", "''")' -LogPath '$($LogPath -replace "'", "''")' -LiveUrl '$($script:LiveUrl -replace "'", "''")'"
     $command = $null
     if ($PSCommandPath) {
         $command = "& '$($PSCommandPath -replace "'", "''")' $argText"
@@ -334,28 +447,31 @@ function Start-Elevated {
 }
 
 function Write-Summary {
-    Write-Host ''
-    Write-Host $M.SUMMARY -ForegroundColor White
-    foreach ($r in $Results) {
-        switch ($r.Status) {
-            'ok' { $color = 'Green'; $mark = '✓' }
-            'dryrun' { $color = 'Yellow'; $mark = '~' }
-            'skipped' { $color = 'DarkGray'; $mark = '–' }
-            default { $color = 'Red'; $mark = '✗' }
-        }
-        Write-Host ('  {0} {1,-28} {2,-8} {3}' -f $mark, $r.Name, $r.Source, $r.Detail) -ForegroundColor $color
-    }
+    if ($script:Fancy) { Write-Progress -Activity 'Loadout' -Completed }
     $ok = @($Results | Where-Object { $_.Status -eq 'ok' -or $_.Status -eq 'dryrun' }).Count
     $skipped = @($Results | Where-Object { $_.Status -eq 'skipped' }).Count
     $failed = @($Results | Where-Object { $_.Status -eq 'failed' }).Count
+    $color = if ($failed -gt 0) { 'Red' } else { 'Green' }
+    $u = $script:Unicode
+    $top = if ($u) { '╭─' } else { '+-' }
+    $mid = if ($u) { '│ ' } else { '| ' }
+    $bot = if ($u) { '╰─' } else { '+-' }
+    $mark = if ($failed -gt 0) { if ($u) { '✗' } else { 'x' } } else { if ($u) { '✔' } else { '+' } }
+    $elapsed = [int]((Get-Date) - $script:StartTime).TotalSeconds
     Write-Host ''
-    Write-Host ('  {0}: {1}   {2}: {3}   {4}: {5}' -f $M.COUNT_OK, $ok, $M.COUNT_SKIPPED, $skipped, $M.COUNT_FAILED, $failed)
+    Write-Host ('  ' + $top + ' ') -ForegroundColor $color -NoNewline
+    Write-Host ('{0} {1}' -f $mark, $M.SUMMARY)
+    Write-Host ('  ' + $mid + ' ') -ForegroundColor $color -NoNewline
+    Write-Host ('{0} {1}   ' -f $ok, $M.COUNT_OK) -ForegroundColor Green -NoNewline
+    Write-Host ('{0} {1}   ' -f $skipped, $M.COUNT_SKIPPED) -ForegroundColor DarkGray -NoNewline
+    Write-Host ('{0} {1}' -f $failed, $M.COUNT_FAILED) -ForegroundColor $(if ($failed -gt 0) { 'Red' } else { 'DarkGray' })
+    Write-Host ('  ' + $bot + ' ') -ForegroundColor $color -NoNewline
+    Write-Host ('{0}s · {1}: {2}' -f $elapsed, $M.LOG_FILE, $LogPath) -ForegroundColor DarkGray
     if (@($Results | Where-Object { $_.Reboot }).Count -gt 0) {
         Write-Host ''
-        Write-Host $M.REBOOT -ForegroundColor Yellow
+        Write-Host ('  ' + $M.REBOOT) -ForegroundColor Yellow
     }
     Write-Host ''
-    Write-Host ('{0}: {1}' -f $M.LOG_FILE, $LogPath) -ForegroundColor DarkGray
     return $failed
 }
 
@@ -374,11 +490,16 @@ if ($OnlyElevated) {
 }
 
 $modeLabel = @{ Install = $M.MODE_INSTALL; Update = $M.MODE_UPDATE; Uninstall = $M.MODE_UNINSTALL }[$Action]
+$script:StartTime = Get-Date
+Write-Banner
 Write-Host ''
-Write-Host ('Loadout {0} · Windows · {1} · {2} {3}' -f $LoadoutVersion, $modeLabel, $total, $M.PACKAGES) -ForegroundColor White
-if ($DryRun) { Write-Host $M.DRY_RUN_NOTE -ForegroundColor Yellow }
-Write-Host ('{0}: {1}' -f $M.LOG_FILE, $LogPath) -ForegroundColor DarkGray
+Write-Host ('  v{0} · ' -f $LoadoutVersion) -ForegroundColor DarkGray -NoNewline
+Write-Host ('Windows · {0} · ' -f $modeLabel) -NoNewline
+Write-Host ('{0} {1}' -f $total, $M.PACKAGES) -ForegroundColor Red
+if ($DryRun) { Write-Host ('  ' + $M.DRY_RUN_NOTE) -ForegroundColor Yellow }
+Write-Host ('  {0}: {1}' -f $M.LOG_FILE, $LogPath) -ForegroundColor DarkGray
 Write-Host ''
+Initialize-Live $total
 
 # Scoop first and without elevation (Scoop is meant to run as a normal user).
 Invoke-PackageList $scoopPackages 0 $total
@@ -396,6 +517,16 @@ if ($adminPackages.Count -gt 0) {
 }
 
 $failedCount = Write-Summary
+if ($script:LiveUrl) {
+    Send-Live @{
+        t = 'done'
+        ok = @($Results | Where-Object { $_.Status -eq 'ok' }).Count
+        skip = @($Results | Where-Object { $_.Status -eq 'skipped' }).Count
+        fail = $failedCount
+        secs = [int]((Get-Date) - $script:StartTime).TotalSeconds
+        reboot = [int](@($Results | Where-Object { $_.Reboot }).Count -gt 0)
+    }
+}
 $global:LASTEXITCODE = if ($failedCount -gt 0) { 1 } else { 0 }
 # Only end the process when running as a script file; 'exit' would close the
 # user's console when started via "irm … | iex".

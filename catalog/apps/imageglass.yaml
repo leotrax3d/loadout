@@ -1,0 +1,12 @@
+id: imageglass
+name: ImageGlass
+description:
+  de: Schneller, schlichter Bildbetrachter für Windows.
+  en: Fast, minimal image viewer for Windows.
+categories:
+  - graphics
+homepage: https://imageglass.org/
+packages:
+  winget: DuongDieuPhap.ImageGlass
+  choco: imageglass
+  scoop: extras/imageglass

@@ -1,0 +1,13 @@
+id: pgadmin
+name: pgAdmin
+description:
+  de: Verwaltungswerkzeug für PostgreSQL.
+  en: Administration tool for PostgreSQL.
+categories:
+  - development
+homepage: https://www.pgadmin.org/
+icon: postgresql
+packages:
+  winget: PostgreSQL.pgAdmin
+  choco: pgadmin4
+  aur: pgadmin4

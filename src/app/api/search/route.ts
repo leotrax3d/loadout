@@ -13,7 +13,7 @@ const QUERY_RE = /^[\p{L}\p{N} .+#@_-]{2,48}$/u;
 
 async function searchSource(source: SourceId, q: string): Promise<SearchHit[]> {
   const store = getStore();
-  const key = `search:v1:${source}:${q}`;
+  const key = `search:v2:${source}:${q}`;
   const cached = await store?.get<SearchHit[]>(key).catch(() => null);
   if (cached) return cached;
   const hits = await ADAPTERS[source].search(q, AbortSignal.timeout(SOURCE_TIMEOUT_MS));

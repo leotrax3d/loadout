@@ -1,0 +1,16 @@
+id: maven
+name: Apache Maven
+description:
+  de: Build- und Abhängigkeitsverwaltung für Java.
+  en: Build and dependency management for Java.
+categories:
+  - development
+homepage: https://maven.apache.org/
+icon: apachemaven
+packages:
+  choco: maven
+  scoop: main/maven
+  apt: maven
+  dnf: maven
+  pacman: maven
+  brew: maven

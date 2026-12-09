@@ -1,0 +1,12 @@
+id: mp3tag
+name: Mp3tag
+description:
+  de: Editor für Metadaten von Audiodateien.
+  en: Metadata editor for audio files.
+categories:
+  - media
+homepage: https://www.mp3tag.de/
+packages:
+  winget: FlorianHeidenreich.Mp3tag
+  choco: mp3tag
+  scoop: extras/mp3tag

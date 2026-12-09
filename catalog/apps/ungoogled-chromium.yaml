@@ -1,0 +1,12 @@
+id: ungoogled-chromium
+name: Ungoogled Chromium
+description:
+  de: Chromium ohne Google-Dienste und Telemetrie.
+  en: Chromium without Google services and telemetry.
+categories:
+  - browsers
+homepage: https://github.com/ungoogled-software/ungoogled-chromium
+packages:
+  winget: eloston.ungoogled-chromium
+  choco: ungoogled-chromium
+  flatpak: io.github.ungoogled_software.ungoogled_chromium

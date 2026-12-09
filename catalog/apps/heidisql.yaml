@@ -1,0 +1,12 @@
+id: heidisql
+name: HeidiSQL
+description:
+  de: Datenbank-Client für MariaDB, MySQL und mehr.
+  en: Database client for MariaDB, MySQL and more.
+categories:
+  - development
+homepage: https://www.heidisql.com/
+packages:
+  winget: HeidiSQL.HeidiSQL
+  choco: heidisql
+  scoop: extras/heidisql

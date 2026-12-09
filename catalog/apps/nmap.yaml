@@ -1,0 +1,17 @@
+id: nmap
+name: Nmap
+description:
+  de: Netzwerk-Scanner und Sicherheitsprüfung.
+  en: Network scanner and security auditing tool.
+categories:
+  - utilities
+  - security
+homepage: https://nmap.org/
+packages:
+  winget: Insecure.Nmap
+  choco: nmap
+  scoop: main/nmap
+  apt: nmap
+  dnf: nmap
+  pacman: nmap
+  brew: nmap

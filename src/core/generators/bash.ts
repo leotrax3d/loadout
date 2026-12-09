@@ -32,7 +32,7 @@ export function generateBash(
   if (options.editUrl) lines.push(`# Edit: ${commentSafe(options.editUrl)}`);
   lines.push(
     "#",
-    "# Usage: bash loadout.sh [--update | --uninstall] [--dry-run] [--yes]",
+    "# Usage: bash loadout.sh [--update | --uninstall] [--dry-run] [--yes] [--no-live]",
     "#",
     "# Packages:",
     ...items.map((i) => `#   - ${commentSafe(i.name)} (${i.source}: ${i.pkg})`),
@@ -45,6 +45,8 @@ export function generateBash(
     `LOADOUT_SYSTEM=${bashQuote(config.system)}`,
     `LOADOUT_DEFAULT_ACTION=${bashQuote(options.defaultAction ?? "install")}`,
     `LOADOUT_SYSTEM_LABEL=${bashQuote(SYSTEM_LABELS[config.system])}`,
+    `LOADOUT_LIVE_BASE=${bashQuote(options.live?.base ?? "")}`,
+    `LOADOUT_ID=${bashQuote(options.live?.id ?? "")}`,
     `EXPECTED_OS_IDS=${bashQuote(SYSTEMS[config.system].osReleaseIds.join(" "))}`,
     "",
     "# Messages",

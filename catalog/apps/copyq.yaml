@@ -1,0 +1,16 @@
+id: copyq
+name: CopyQ
+description:
+  de: Zwischenablage-Verlauf mit Skriptunterstützung.
+  en: Clipboard manager with scripting support.
+categories:
+  - utilities
+homepage: https://hluk.github.io/CopyQ/
+packages:
+  winget: hluk.CopyQ
+  choco: copyq
+  scoop: extras/copyq
+  apt: copyq
+  dnf: copyq
+  pacman: copyq
+  flatpak: com.github.hluk.copyq

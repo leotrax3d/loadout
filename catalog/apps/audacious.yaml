@@ -1,0 +1,15 @@
+id: audacious
+name: Audacious
+description:
+  de: Leichter Audioplayer mit Skins.
+  en: Lightweight audio player with skins.
+categories:
+  - media
+homepage: https://audacious-media-player.org/
+packages:
+  winget: Audacious.MediaPlayer
+  choco: audacious
+  apt: audacious
+  dnf: audacious
+  pacman: audacious
+  flatpak: org.atheme.audacious

@@ -1,0 +1,17 @@
+id: sqlitebrowser
+name: DB Browser for SQLite
+description:
+  de: Grafischer Editor für SQLite-Datenbanken.
+  en: Visual editor for SQLite databases.
+categories:
+  - development
+homepage: https://sqlitebrowser.org/
+icon: sqlite
+packages:
+  winget: DBBrowserForSQLite.DBBrowserForSQLite
+  choco: sqlitebrowser
+  scoop: extras/sqlitebrowser
+  apt: sqlitebrowser
+  dnf: sqlitebrowser
+  pacman: sqlitebrowser
+  flatpak: org.sqlitebrowser.sqlitebrowser

@@ -1,0 +1,16 @@
+id: supertuxkart
+name: SuperTuxKart
+description:
+  de: Freies 3D-Rennspiel.
+  en: Free 3D kart racing game.
+categories:
+  - gaming
+homepage: https://supertuxkart.net/
+packages:
+  winget: SuperTuxKart.SuperTuxKart
+  choco: supertuxkart
+  scoop: games/supertuxkart
+  apt: supertuxkart
+  dnf: supertuxkart
+  pacman: supertuxkart
+  flatpak: net.supertuxkart.SuperTuxKart

@@ -1,0 +1,13 @@
+id: bulk-crap-uninstaller
+name: BCUninstaller
+description:
+  de: Deinstalliert Programme in großen Mengen.
+  en: Mass uninstaller for programs.
+categories:
+  - utilities
+  - system
+homepage: https://www.bcuninstaller.com/
+packages:
+  winget: Klocman.BulkCrapUninstaller
+  choco: bulk-crap-uninstaller
+  scoop: extras/bulk-crap-uninstaller

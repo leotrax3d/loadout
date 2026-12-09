@@ -23,6 +23,19 @@ async function get(url: string, signal: AbortSignal, init: RequestInit = {}): Pr
 }
 
 const str = (v: unknown, max = 200) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : undefined);
+/** Upstream descriptions are often Markdown: keep plain text only. */
+export const plain = (v: unknown, max = 160) =>
+  str(
+    typeof v === "string"
+      ? v
+          .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+          .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+          .replace(/<[^>]+>/g, " ")
+          .replace(/[*_`#>|~]+/g, "")
+          .replace(/^[\s!\[\]-]+/, "")
+      : v,
+    max,
+  ) || undefined;
 const https = (v: unknown) => {
   const s = str(v, 300);
   return s && /^https?:\/\//i.test(s) ? s.replace(/^http:/i, "https:") : undefined;
@@ -31,7 +44,7 @@ const https = (v: unknown) => {
 /** Only hits with an ID that passes the allow-list reach the client. */
 function hit(source: SourceId, id: unknown, name: unknown, rest: Partial<SearchHit> = {}): SearchHit | null {
   if (!isValidPackageId(source, id)) return null;
-  return { source, id, name: sanitizeName(str(name) || id, id), ...rest };
+  return { source, id, name: sanitizeName(str(name) || id, id), ...rest, description: plain(rest.description) };
 }
 
 function clean(hits: (SearchHit | null)[]): SearchHit[] {

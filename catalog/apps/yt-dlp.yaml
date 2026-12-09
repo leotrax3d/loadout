@@ -1,0 +1,17 @@
+id: yt-dlp
+name: yt-dlp
+description:
+  de: Lädt Videos und Audio von vielen Websites herunter.
+  en: Downloads video and audio from many websites.
+categories:
+  - media
+  - utilities
+homepage: https://github.com/yt-dlp/yt-dlp
+packages:
+  winget: yt-dlp.yt-dlp
+  choco: yt-dlp
+  scoop: main/yt-dlp
+  apt: yt-dlp
+  dnf: yt-dlp
+  pacman: yt-dlp
+  brew: yt-dlp

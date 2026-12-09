@@ -1,0 +1,15 @@
+id: pycharm-community
+name: PyCharm Community
+description:
+  de: Python-IDE von JetBrains.
+  en: Python IDE by JetBrains.
+categories:
+  - development
+homepage: https://www.jetbrains.com/pycharm/
+icon: pycharm
+packages:
+  winget: JetBrains.PyCharm.Community
+  choco: pycharm-community
+  scoop: extras/pycharm
+  flatpak: com.jetbrains.PyCharm-Community
+  snap: pycharm-community:classic

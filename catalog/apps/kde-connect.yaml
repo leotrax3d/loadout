@@ -1,0 +1,13 @@
+id: kde-connect
+name: KDE Connect
+description:
+  de: Verbindet Smartphone und Computer.
+  en: Connects your phone and computer.
+categories:
+  - utilities
+homepage: https://kdeconnect.kde.org/
+packages:
+  winget: KDE.KDEConnect
+  apt: kdeconnect
+  dnf: kde-connect
+  pacman: kdeconnect

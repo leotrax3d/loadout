@@ -1,0 +1,12 @@
+id: flow-launcher
+name: Flow Launcher
+description:
+  de: Schneller Programmstarter und Suchassistent für Windows.
+  en: Quick launcher and search tool for Windows.
+categories:
+  - utilities
+homepage: https://www.flowlauncher.com/
+packages:
+  winget: Flow-Launcher.Flow-Launcher
+  choco: flow-launcher
+  scoop: extras/flow-launcher

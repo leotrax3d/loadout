@@ -1,0 +1,16 @@
+id: librecad
+name: LibreCAD
+description:
+  de: 2D-CAD-Programm.
+  en: 2D CAD application.
+categories:
+  - graphics
+homepage: https://librecad.org/
+packages:
+  winget: LibreCAD.LibreCAD
+  choco: librecad
+  scoop: extras/librecad
+  apt: librecad
+  dnf: librecad
+  pacman: librecad
+  flatpak: org.librecad.librecad

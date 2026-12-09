@@ -1,0 +1,16 @@
+id: fd
+name: fd
+description:
+  de: Schnelle, einfache Alternative zu find.
+  en: Fast and simple alternative to find.
+categories:
+  - utilities
+homepage: https://github.com/sharkdp/fd
+packages:
+  winget: sharkdp.fd
+  choco: fd
+  scoop: main/fd
+  apt: fd-find
+  dnf: fd-find
+  pacman: fd
+  brew: fd

@@ -1,0 +1,17 @@
+id: ripgrep
+name: ripgrep
+description:
+  de: Schnelle Textsuche in Dateien.
+  en: Fast recursive text search.
+categories:
+  - utilities
+  - development
+homepage: https://github.com/BurntSushi/ripgrep
+packages:
+  winget: BurntSushi.ripgrep.MSVC
+  choco: ripgrep
+  scoop: main/ripgrep
+  apt: ripgrep
+  dnf: ripgrep
+  pacman: ripgrep
+  brew: ripgrep

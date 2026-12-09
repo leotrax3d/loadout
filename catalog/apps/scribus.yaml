@@ -1,0 +1,17 @@
+id: scribus
+name: Scribus
+description:
+  de: Desktop-Publishing und Seitenlayout.
+  en: Desktop publishing and page layout.
+categories:
+  - office
+  - graphics
+homepage: https://www.scribus.net/
+packages:
+  winget: Scribus.Scribus
+  choco: scribus
+  scoop: extras/scribus
+  apt: scribus
+  dnf: scribus
+  pacman: scribus
+  flatpak: net.scribus.Scribus

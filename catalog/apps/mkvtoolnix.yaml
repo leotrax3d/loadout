@@ -1,0 +1,16 @@
+id: mkvtoolnix
+name: MKVToolNix
+description:
+  de: Werkzeuge zum Bearbeiten von Matroska-Dateien.
+  en: Tools for creating and editing Matroska files.
+categories:
+  - media
+homepage: https://mkvtoolnix.download/
+packages:
+  winget: MoritzBunkus.MKVToolNix
+  choco: mkvtoolnix
+  scoop: extras/mkvtoolnix
+  apt: mkvtoolnix-gui
+  dnf: mkvtoolnix-gui
+  pacman: mkvtoolnix-gui
+  flatpak: org.bunkus.mkvtoolnix-gui

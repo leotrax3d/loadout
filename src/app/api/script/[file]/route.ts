@@ -14,7 +14,7 @@ function text(body: string, init: { status?: number; cache?: boolean; headers?: 
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "X-Content-Type-Options": "nosniff",
-      "Cache-Control": init.cache ? "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800" : "no-store",
+      "Cache-Control": init.cache ? "public, max-age=300, s-maxage=3600" : "no-store",
       ...init.headers,
     },
   });
@@ -31,6 +31,15 @@ function errorScript(shell: "ps1" | "sh", message: string) {
   return text(`#!/usr/bin/env bash\nprintf '%s\\n' ${bashQuote(message)} >&2\nexit 1\n`, {
     headers: { "X-Loadout-Error": "1" },
   });
+}
+
+function liveBase(request: Request, fallback: string): string {
+  try {
+    const origin = new URL(request.url).origin;
+    return /^https?:\/\/[A-Za-z0-9.-]+(:\d+)?$/.test(origin) ? origin : fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 export async function GET(request: Request, ctx: RouteContext<"/api/script/[file]">) {
@@ -70,6 +79,8 @@ export async function GET(request: Request, ctx: RouteContext<"/api/script/[file
     editUrl: `${base}/${id}`,
     selfUrl: shell === "ps1" ? `${base}/${id}.ps1${action === "install" ? "" : `?action=${action}`}` : undefined,
     defaultAction: action,
+    // Report to the host the script was fetched from (works on preview deployments too).
+    live: { base: liveBase(request, base), id },
   });
   return text(script, {
     cache: explicit,

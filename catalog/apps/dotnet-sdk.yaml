@@ -1,0 +1,14 @@
+id: dotnet-sdk
+name: Microsoft .NET SDK
+description:
+  de: SDK zum Entwickeln von .NET-Anwendungen.
+  en: SDK for building .NET applications.
+categories:
+  - development
+homepage: https://dotnet.microsoft.com/
+icon: dotnet
+packages:
+  winget: Microsoft.DotNet.SDK.10
+  choco: dotnet-sdk
+  dnf: dotnet-sdk-10.0
+  pacman: dotnet-sdk

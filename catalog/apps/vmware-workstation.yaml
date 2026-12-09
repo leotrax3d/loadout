@@ -1,0 +1,12 @@
+id: vmware-workstation
+name: VMware Workstation
+description:
+  de: Virtualisierung für Windows und Linux.
+  en: Desktop virtualization for Windows and Linux.
+categories:
+  - system
+homepage: https://www.vmware.com/products/desktop-hypervisor.html
+icon: vmware
+packages:
+  choco: vmwareworkstation
+  aur: vmware-workstation
