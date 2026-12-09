@@ -102,7 +102,16 @@ tests/                  unit + snapshots + malicious-input
 
 ## 7. Entscheidungen nach Freigabe
 
-- Offene Punkte 2–5 wie vorgeschlagen umgesetzt (Indizes im Repo, `paru` bevorzugt, Homebrew nur zuletzt, Empfehlung pro System im Katalog).
+- Offene Punkte 2–5 wie vorgeschlagen umgesetzt (Indizes siehe unten, `paru` bevorzugt, Homebrew nur zuletzt, Empfehlung pro System im Katalog).
 - **Next.js 16:** `middleware.ts` heißt jetzt `proxy.ts`. Die User-Agent-Erkennung für `/{id}` kommt dorthin bzw. in einen Route Handler.
 - **i18n ohne Sprach-Präfix in der URL:** Die Sprache kommt aus dem Cookie `NEXT_LOCALE` oder aus `Accept-Language`. So kollidieren Kurz-URLs `/{id}` nicht mit `/de`/`/en`, und Links sind sprachneutral.
 - **Schriften:** System-Schriftarten statt Google Fonts (kein externer Abruf, kein Tracking).
+- **Kurz-URLs:** statt `proxy.ts` per `rewrites` in `next.config.ts`: `/{id}.ps1|.sh` → Skript; `/{id}` mit Terminal-User-Agent (curl, wget, PowerShell, …) oder ohne User-Agent → Skript, sonst → Browser-Seite `/l/{id}`. Unbekannte IDs liefern im Terminal ein Fehlerskript (HTTP 200, Exit 1), damit `curl -f | bash` nicht still nichts tut.
+- **Scoop unter Windows:** Scoop läuft zuerst ohne Admin-Rechte; alle anderen Pakete danach in einem erhöhten Kindprozess (`Start-Process -Verb RunAs`). Wird das Skript schon als Admin gestartet, wird Scoop mit `-RunAsAdmin` installiert (keine geplante Aufgabe).
+- **Suchindizes (winget, Scoop, Homebrew):** nicht im Repo, sondern als Assets des Releases `search-index`, nächtlich gebaut von `.github/workflows/index.yml` mit `scripts/build-index.py`. winget kommt aus dem offiziellen `source.msix` (enthält Namen), nicht aus winget-pkgs. Basis-URL per `LOADOUT_INDEX_URL` änderbar.
+- **Abweichungen bei Endpunkten:** Chocolatey liefert nur Atom-XML (kein JSON), die Paket-ID steht im `<title>` des Eintrags. Flathub-Suche ist `POST /api/v2/search`. Repology wird je System mit `inrepo=` gefiltert (Debian 13 + Ubuntu 24.04, Fedora 44) und auf 1 Anfrage/s gedrosselt.
+- **Nicht verifizierte IDs:** siehe `catalog/UNVERIFIED.md`.
+
+## 8. Stand
+
+Phasen 1–6 umgesetzt. Offen bzw. Ideen: weitere Distributionen (openSUSE), Sprachen außer de/en, Icons für alle Katalog-Apps.

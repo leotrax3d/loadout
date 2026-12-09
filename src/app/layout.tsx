@@ -29,7 +29,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               <SiteHeader />
               <main className="flex-1">{children}</main>
               <SiteFooter />
-              <Toaster />
+              <Toaster position="top-center" mobileOffset={{ top: 16 }} />
             </TooltipProvider>
           </NextIntlClientProvider>
         </ThemeProvider>

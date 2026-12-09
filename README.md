@@ -2,9 +2,6 @@
 
 **[Deutsch](#deutsch) · [English](#english)**
 
-<!-- Screenshot: Startseite / home page -->
-<!-- ![Loadout](docs/screenshot-home.png) -->
-
 ---
 
 ## Deutsch
@@ -13,11 +10,13 @@ Loadout ist eine Website, auf der du Programme für ein frisch installiertes **W
 
 Unterstützte Paketquellen: winget, Chocolatey, Scoop, apt, dnf, pacman, AUR, Flatpak, Snap, Homebrew (Linux).
 
+- Kuratierter Katalog (über 140 Apps), Vorlagen und Live-Suche in allen Paketquellen
+- Skripte zum Installieren, Aktualisieren, Deinstallieren und als Probelauf (`--dry-run` / `-DryRun`)
+- Bereits installierte Pakete werden übersprungen, mit Fortschritt, Zusammenfassung und Logdatei
 - Keine Konten, kein Tracking, Cookies nur für Sprache und Farbschema
-- Erzeugte Skripte: Installieren, Aktualisieren, Deinstallieren, Probelauf
 - Open Source (MIT)
 
-> **Hinweis:** Sieh dir Skripte aus dem Internet immer an, bevor du sie ausführst. Loadout zeigt dir vor dem Kopieren das vollständige Skript.
+> **Hinweis:** Sieh dir Skripte aus dem Internet immer an, bevor du sie ausführst. Loadout zeigt dir vor dem Kopieren das vollständige Skript; über `https://…/{id}.sh` bzw. `.ps1` kannst du es auch erst herunterladen.
 
 ### Lokal starten
 
@@ -25,19 +24,41 @@ Voraussetzung: Node.js 22+
 
 ```bash
 npm install
+```
+
+```bash
 cp .env.example .env.local
+```
+
+```bash
 npm run dev
 ```
 
-Weitere Befehle: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+Ohne Upstash-Zugangsdaten nutzt die Entwicklungsumgebung einen Speicher im Arbeitsspeicher. Weitere Befehle: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run samples` (Beispielskripte nach `samples/`).
+
+### Auf Vercel deployen (kostenlos)
+
+1. Repository auf Vercel importieren (Hobby-Tarif, Framework „Next.js“ wird erkannt).
+2. Unter **Storage → Marketplace** die Integration **Upstash for Redis** (kostenloser Tarif) hinzufügen und mit dem Projekt verbinden. Sie setzt `KV_REST_API_URL` und `KV_REST_API_TOKEN` automatisch.
+3. Optional `NEXT_PUBLIC_BASE_URL` auf die eigene Domain setzen (Standard: `https://loadout.vercel.app`).
+4. Deployen. Ohne Redis funktionieren alles außer Kurz-URLs; die Suche cacht dann nur pro Instanz.
+
+Der Suchindex für winget, Scoop und Homebrew wird nachts von GitHub Actions gebaut und als Release `search-index` veröffentlicht. Bei einem Fork einmal den Workflow „Search index“ manuell starten oder `LOADOUT_INDEX_URL` setzen.
 
 ### App zum Katalog hinzufügen
 
-Der kuratierte Katalog liegt unter `catalog/apps/*.yaml` (folgt in Phase 2). Eine genaue Anleitung ergänzen wir dort.
+1. Datei `catalog/apps/<id>.yaml` anlegen (Vorlage: eine vorhandene Datei). Pflichtfelder: `id`, `name`, `description` (de/en), `categories`, `homepage` (https), `packages` (mindestens eine Quelle). Optional: `icon` (Slug von [Simple Icons](https://simpleicons.org)), `tags`, `popular`, `requiresReboot`, `requiresAdmin`, `recommended` (bevorzugte Quelle pro System).
+2. `npm run catalog` prüft das Schema und die Paket-IDs gegen die Allow-Listen.
+3. `npm run catalog:verify` prüft, ob die IDs in den offiziellen Quellen existieren. Was nicht automatisch prüfbar ist, kommt nach [`catalog/UNVERIFIED.md`](catalog/UNVERIFIED.md).
+4. Vorlagen liegen in `catalog/templates/*.yaml`.
 
-### Projektstand
+### Sicherheit
 
-Siehe [PLAN.md](PLAN.md).
+Paket-IDs aus Katalog, Suche, geteilten Links und Kurz-URLs werden gegen strikte Muster pro Quelle geprüft, bevor sie in ein Skript gelangen; alles wird zusätzlich gequotet. Skripte laden nur von offiziellen HTTPS-Quellen. Siehe `src/core/validate.ts` und `tests/validate.test.ts`.
+
+### Weitere Infos
+
+Architektur und Entscheidungen: [PLAN.md](PLAN.md). Icons: [Simple Icons](https://simpleicons.org) (CC0); Markennamen und Logos gehören ihren Inhabern.
 
 ---
 
@@ -47,11 +68,13 @@ Loadout is a website where you pick apps for a freshly installed **Windows** or 
 
 Supported package sources: winget, Chocolatey, Scoop, apt, dnf, pacman, AUR, Flatpak, Snap, Homebrew (Linux).
 
+- Curated catalog (140+ apps), templates and live search across all package sources
+- Scripts to install, update, uninstall, and to dry-run (`--dry-run` / `-DryRun`)
+- Skips packages that are already installed; progress, summary and log file
 - No accounts, no tracking, cookies only for language and theme
-- Generated scripts: install, update, uninstall, dry run
 - Open source (MIT)
 
-> **Note:** Always review scripts from the internet before running them. Loadout shows you the full script before you copy it.
+> **Note:** Always review scripts from the internet before running them. Loadout shows you the full script before you copy it; you can also download it first from `https://…/{id}.sh` or `.ps1`.
 
 ### Run locally
 
@@ -59,19 +82,41 @@ Requires Node.js 22+
 
 ```bash
 npm install
+```
+
+```bash
 cp .env.example .env.local
+```
+
+```bash
 npm run dev
 ```
 
-More commands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+Without Upstash credentials, development uses an in-memory store. More commands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run samples` (sample scripts in `samples/`).
+
+### Deploy to Vercel (free)
+
+1. Import the repository in Vercel (Hobby plan; the Next.js framework is detected).
+2. Under **Storage → Marketplace**, add **Upstash for Redis** (free plan) and connect it to the project. It sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+3. Optionally set `NEXT_PUBLIC_BASE_URL` to your own domain (default `https://loadout.vercel.app`).
+4. Deploy. Without Redis everything except short URLs works; search then caches per instance only.
+
+The winget, Scoop and Homebrew search index is built nightly by GitHub Actions and published as release `search-index`. In a fork, run the "Search index" workflow once by hand or set `LOADOUT_INDEX_URL`.
 
 ### Adding an app to the catalog
 
-The curated catalog lives in `catalog/apps/*.yaml` (coming in phase 2). Detailed instructions will follow there.
+1. Create `catalog/apps/<id>.yaml` (copy an existing file). Required: `id`, `name`, `description` (de/en), `categories`, `homepage` (https), `packages` (at least one source). Optional: `icon` ([Simple Icons](https://simpleicons.org) slug), `tags`, `popular`, `requiresReboot`, `requiresAdmin`, `recommended` (preferred source per system).
+2. `npm run catalog` checks the schema and validates package IDs against the allow-lists.
+3. `npm run catalog:verify` checks that the IDs exist in the official sources. IDs that cannot be checked automatically go into [`catalog/UNVERIFIED.md`](catalog/UNVERIFIED.md).
+4. Templates live in `catalog/templates/*.yaml`.
 
-### Status
+### Security
 
-See [PLAN.md](PLAN.md).
+Package IDs from the catalog, search, share links and short URLs are checked against strict per-source patterns before they reach a script, and everything is quoted on top. Scripts download only from official HTTPS sources. See `src/core/validate.ts` and `tests/validate.test.ts`.
+
+### More
+
+Architecture and decisions: [PLAN.md](PLAN.md) (German). Icons: [Simple Icons](https://simpleicons.org) (CC0); brand names and logos belong to their owners.
 
 ## License
 
