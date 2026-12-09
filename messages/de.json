@@ -14,35 +14,42 @@
   "home": {
     "headline": "Dein neues System, in einem Befehl.",
     "lead": "Wähle dein Betriebssystem und deine Programme – Loadout erzeugt ein Installationsskript für winget, Chocolatey, Scoop, apt, dnf, pacman, AUR, Flatpak, Snap und Homebrew.",
-    "stepSystem": "1. System wählen",
+    "stepSystem": "System",
     "stepApps": "2. Programme auswählen",
-    "chooseSystemFirst": "Wähle oben ein System, um die passenden Programme zu sehen.",
-    "templates": "Schnellstart",
-    "templateAdded": "{count, plural, one {# App hinzugefügt} other {# Apps hinzugefügt}}",
+    "chooseSystemFirst": "Wähle oben dein System.",
+    "templates": "Vorlagen",
+    "templateAdded": "{count, plural, one {# App} other {# Apps}} hinzugefügt",
     "categories": "Kategorien",
     "notOnSystem": "Für {system} nicht verfügbar",
-    "showUnavailable": "Auch Apps zeigen, die es für dieses System nicht gibt"
+    "showUnavailable": "Auch Apps zeigen, die es für dieses System nicht gibt",
+    "headline1": "Dein Setup.",
+    "headline2": "Ein Befehl.",
+    "all": "Alle"
   },
   "footer": {
     "license": "Open Source unter MIT-Lizenz",
-    "privacy": "Kein Tracking, keine Konten."
+    "privacy": "Keine Konten, keine Cookies."
   },
   "systems": {
     "windows": {
       "name": "Windows",
-      "detail": "10 / 11"
+      "detail": "10 / 11",
+      "short": "Windows"
     },
     "debian": {
       "name": "Debian / Ubuntu",
-      "detail": "auch Linux Mint, Pop!_OS"
+      "detail": "auch Linux Mint, Pop!_OS",
+      "short": "Debian"
     },
     "fedora": {
       "name": "Fedora",
-      "detail": "auch RHEL, Nobara"
+      "detail": "auch RHEL, Nobara",
+      "short": "Fedora"
     },
     "arch": {
       "name": "Arch Linux",
-      "detail": "auch Manjaro, CachyOS"
+      "detail": "auch Manjaro, CachyOS",
+      "short": "Arch"
     }
   },
   "categories": {
@@ -59,9 +66,9 @@
   },
   "search": {
     "label": "In allen Paketquellen suchen",
-    "placeholder": "Nach einer App suchen, z. B. „obsidian“ oder „htop“",
+    "placeholder": "App suchen …",
     "loading": "Suche läuft …",
-    "noResults": "Keine Treffer für „{query}“.",
+    "noResults": "Nichts gefunden für „{query}“",
     "catalog": "Kuratiert",
     "sourceError": "{source} ist gerade nicht erreichbar – Treffer der anderen Quellen werden angezeigt.",
     "add": "Hinzufügen",
@@ -69,33 +76,36 @@
     "clear": "Suche leeren",
     "minChars": "Mindestens 2 Zeichen eingeben.",
     "results": "{count, plural, one {# Treffer} other {# Treffer}}",
-    "liveHint": "Treffer aus den Live-Paketquellen werden von Loadout nicht geprüft."
+    "liveHint": "Treffer aus den Live-Paketquellen werden von Loadout nicht geprüft.",
+    "more": "Weitere Pakete",
+    "partial": "einige Quellen nicht erreichbar"
   },
   "cart": {
     "title": "Deine Auswahl",
     "count": "{count, plural, =0 {Keine Apps} one {# App} other {# Apps}}",
-    "empty": "Noch nichts ausgewählt. Wähle links Programme aus oder nutze eine Vorlage.",
+    "empty": "Noch nichts ausgewählt.",
     "source": "Quelle für {name}",
     "remove": "{name} entfernen",
     "clear": "Alle entfernen",
     "unavailable": "Keine Quelle für {system}",
     "unavailableHint": "Diese Apps gibt es nicht für {system}, sie werden nicht installiert:",
-    "export": "Installationsbefehl holen",
+    "export": "Installieren",
     "open": "Auswahl anzeigen",
-    "warnings": "Gut zu wissen"
+    "warnings": "Gut zu wissen",
+    "none": "nicht verfügbar"
   },
   "warnings": {
-    "admin": "Administratorrechte (sudo / UAC) werden benötigt.",
-    "reboot": "Danach ist eventuell ein Neustart nötig ({apps}).",
-    "bootstrap": "Diese Paketmanager werden installiert, falls sie fehlen: {managers}.",
-    "snapArch": "Snap ist auf Arch nicht vorinstalliert: snapd wird aus dem AUR gebaut und aktiviert.",
-    "aur": "AUR-Pakete werden von der Community aus dem Quellcode gebaut – das dauert länger und erfordert Vertrauen in die Paketbetreuer.",
-    "scoopAdmin": "Scoop soll ohne Administratorrechte laufen. Starte den Befehl in einer normalen PowerShell; Loadout fragt nur für winget/Chocolatey nach Adminrechten.",
-    "pacmanUpgrade": "Auf Arch führt Loadout zuerst ein vollständiges Systemupdate (pacman -Syu) aus, weil Teil-Updates nicht unterstützt werden.",
-    "brewNonRoot": "Homebrew- und AUR-Pakete werden als dein normaler Benutzer installiert – starte das Skript nicht als root."
+    "admin": "Braucht Administratorrechte.",
+    "reboot": "Evtl. Neustart nötig ({apps}).",
+    "bootstrap": "Installiert bei Bedarf: {managers}.",
+    "snapArch": "Snap wird auf Arch aus dem AUR eingerichtet.",
+    "aur": "AUR-Pakete werden aus dem Quellcode gebaut.",
+    "scoopAdmin": "Scoop läuft ohne Adminrechte.",
+    "pacmanUpgrade": "Arch: zuerst vollständiges Systemupdate.",
+    "brewNonRoot": "Nicht als root starten."
   },
   "export": {
-    "title": "Installationsbefehl",
+    "title": "Installieren",
     "description": "Alles wird in deinem Browser erzeugt. Sieh dir Skripte aus dem Internet an, bevor du sie ausführst.",
     "action": "Modus",
     "actions": {
@@ -109,22 +119,28 @@
     "tabShare": "Teilen",
     "oneLinerIntro": "Ein kurzer Befehl, der genau dieses Loadout von {host} lädt. Loadouts sind unveränderlich: Jede Änderung ergibt einen neuen Link.",
     "createShortLink": "Kurzlink erstellen",
-    "creating": "Wird erstellt …",
-    "shortLinkError": "Der Kurzlink konnte nicht erstellt werden. Nutze stattdessen den kompletten Befehl oder die Skript-Datei.",
+    "creating": "Link wird erstellt …",
+    "shortLinkError": "Kurzlink nicht verfügbar – nutze „Datei“ oder „Offline-Befehl“.",
     "runIn": "Ausführen in:",
     "runInWindows": "PowerShell (normales Fenster, nicht als Administrator)",
     "runInLinux": "einem Terminal",
     "dryRunHint": "Mit {flag} siehst du nur, was passieren würde – ohne etwas zu ändern.",
     "commandIntro": "Einfügen in {shell}. Braucht keinen Server.",
     "fileIntro": "Skript herunterladen und ausführen:",
-    "download": "{file} herunterladen",
+    "download": "Datei",
     "shareIntro": "Wer diesen Link öffnet, bekommt genau diese Auswahl im Editor. Die Auswahl steckt nur im Link.",
     "copy": "Kopieren",
     "copied": "Kopiert",
-    "preview": "Ganzes Skript ansehen",
+    "preview": "Skript",
     "hidePreview": "Skript ausblenden",
     "reviewHint": "Sieh dir Skripte aus dem Internet immer an, bevor du sie ausführst.",
-    "lines": "{count} Zeilen"
+    "lines": "{count} Zeilen",
+    "apps": "{count, plural, one {# App} other {# Apps}}",
+    "hintWindows": "In PowerShell einfügen – nicht als Administrator.",
+    "hintLinux": "Ins Terminal einfügen.",
+    "fullCommand": "Offline-Befehl",
+    "share": "Link teilen",
+    "skipped": "Nicht verfügbar"
   },
   "common": {
     "close": "Schließen",

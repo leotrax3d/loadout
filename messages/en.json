@@ -14,35 +14,42 @@
   "home": {
     "headline": "Your new system, in one command.",
     "lead": "Pick your operating system and your apps – Loadout generates an install script for winget, Chocolatey, Scoop, apt, dnf, pacman, AUR, Flatpak, Snap and Homebrew.",
-    "stepSystem": "1. Choose your system",
+    "stepSystem": "System",
     "stepApps": "2. Pick your apps",
-    "chooseSystemFirst": "Choose a system above to see the available apps.",
-    "templates": "Quick start",
-    "templateAdded": "{count, plural, one {# app added} other {# apps added}}",
+    "chooseSystemFirst": "Pick your system above.",
+    "templates": "Presets",
+    "templateAdded": "{count, plural, one {# app} other {# apps}} added",
     "categories": "Categories",
     "notOnSystem": "Not available for {system}",
-    "showUnavailable": "Also show apps that are not available for this system"
+    "showUnavailable": "Also show apps that are not available for this system",
+    "headline1": "Your setup.",
+    "headline2": "One command.",
+    "all": "All"
   },
   "footer": {
     "license": "Open source under the MIT license",
-    "privacy": "No tracking, no accounts."
+    "privacy": "No accounts, no cookies."
   },
   "systems": {
     "windows": {
       "name": "Windows",
-      "detail": "10 / 11"
+      "detail": "10 / 11",
+      "short": "Windows"
     },
     "debian": {
       "name": "Debian / Ubuntu",
-      "detail": "also Linux Mint, Pop!_OS"
+      "detail": "also Linux Mint, Pop!_OS",
+      "short": "Debian"
     },
     "fedora": {
       "name": "Fedora",
-      "detail": "also RHEL, Nobara"
+      "detail": "also RHEL, Nobara",
+      "short": "Fedora"
     },
     "arch": {
       "name": "Arch Linux",
-      "detail": "also Manjaro, CachyOS"
+      "detail": "also Manjaro, CachyOS",
+      "short": "Arch"
     }
   },
   "categories": {
@@ -59,9 +66,9 @@
   },
   "search": {
     "label": "Search all package sources",
-    "placeholder": "Search for an app, e.g. “obsidian” or “htop”",
+    "placeholder": "Search apps …",
     "loading": "Searching …",
-    "noResults": "No results for “{query}”.",
+    "noResults": "Nothing found for “{query}”",
     "catalog": "Curated",
     "sourceError": "{source} is not reachable right now – showing results from the other sources.",
     "add": "Add",
@@ -69,33 +76,36 @@
     "clear": "Clear search",
     "minChars": "Type at least 2 characters.",
     "results": "{count, plural, one {# result} other {# results}}",
-    "liveHint": "Results from the live package sources are not reviewed by Loadout."
+    "liveHint": "Results from the live package sources are not reviewed by Loadout.",
+    "more": "More packages",
+    "partial": "some sources unreachable"
   },
   "cart": {
     "title": "Your selection",
     "count": "{count, plural, =0 {No apps} one {# app} other {# apps}}",
-    "empty": "Nothing selected yet. Pick apps on the left or use a quick-start template.",
+    "empty": "Nothing selected yet.",
     "source": "Source for {name}",
     "remove": "Remove {name}",
-    "clear": "Clear all",
+    "clear": "Remove all",
     "unavailable": "No source on {system}",
     "unavailableHint": "These apps are not available for {system} and will not be installed:",
-    "export": "Get install command",
+    "export": "Install",
     "open": "Show selection",
-    "warnings": "Good to know"
+    "warnings": "Good to know",
+    "none": "unavailable"
   },
   "warnings": {
-    "admin": "Administrator rights (sudo / UAC) are needed.",
-    "reboot": "A restart may be needed afterwards ({apps}).",
-    "bootstrap": "These package managers will be installed if missing: {managers}.",
-    "snapArch": "Snap is not preinstalled on Arch: snapd is built from the AUR and enabled.",
-    "aur": "AUR packages are built from source by the community – this takes longer and requires trusting the package maintainers.",
-    "scoopAdmin": "Scoop is meant to run without administrator rights. Start the command in a normal PowerShell window; Loadout asks for admin rights only for winget/Chocolatey.",
-    "pacmanUpgrade": "On Arch, Loadout runs a full system upgrade (pacman -Syu) first, because partial upgrades are not supported.",
-    "brewNonRoot": "Homebrew and AUR packages are installed as your normal user – don't start the script as root."
+    "admin": "Needs administrator rights.",
+    "reboot": "May need a restart ({apps}).",
+    "bootstrap": "Installs if missing: {managers}.",
+    "snapArch": "Snap is set up from the AUR on Arch.",
+    "aur": "AUR packages are built from source.",
+    "scoopAdmin": "Scoop runs without admin rights.",
+    "pacmanUpgrade": "Arch: full system upgrade first.",
+    "brewNonRoot": "Do not run as root."
   },
   "export": {
-    "title": "Install command",
+    "title": "Install",
     "description": "Everything is generated in your browser. Review scripts from the internet before running them.",
     "action": "Mode",
     "actions": {
@@ -109,22 +119,28 @@
     "tabShare": "Share link",
     "oneLinerIntro": "A short command that downloads this exact loadout from {host}. Loadouts can't be changed: any change creates a new link.",
     "createShortLink": "Create short link",
-    "creating": "Creating …",
-    "shortLinkError": "Could not create the short link. Use the full command or the script file instead.",
+    "creating": "Creating link …",
+    "shortLinkError": "Short link unavailable – use “File” or “Offline command”.",
     "runIn": "Run in:",
     "runInWindows": "PowerShell (a normal window, not as administrator)",
     "runInLinux": "a terminal",
     "dryRunHint": "Add {flag} to see what would happen without changing anything.",
     "commandIntro": "Paste this into {shell}. It needs no server.",
     "fileIntro": "Download the script and run it:",
-    "download": "Download {file}",
+    "download": "File",
     "shareIntro": "Anyone opening this link gets exactly this selection in the editor. The selection is stored only in the link.",
     "copy": "Copy",
     "copied": "Copied",
-    "preview": "View full script",
+    "preview": "Script",
     "hidePreview": "Hide script",
     "reviewHint": "Always review scripts from the internet before you run them.",
-    "lines": "{count} lines"
+    "lines": "{count} lines",
+    "apps": "{count, plural, one {# app} other {# apps}}",
+    "hintWindows": "Paste into PowerShell – not as administrator.",
+    "hintLinux": "Paste into a terminal.",
+    "fullCommand": "Offline command",
+    "share": "Share link",
+    "skipped": "Unavailable"
   },
   "common": {
     "close": "Close",

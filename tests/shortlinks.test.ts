@@ -98,7 +98,7 @@ describe("GET script", () => {
     expect(res.headers.get("content-type")).toBe("text/plain; charset=utf-8");
     const body = await res.text();
     expect(body.startsWith("#!/usr/bin/env bash")).toBe(true);
-    expect(body).toContain(`# Edit: https://loadout.vercel.app/${id}`);
+    expect(body).toContain(`# Edit: https://loadout-opal.vercel.app/${id}`);
     expect(await (await get(id, "curl/8", "?action=update")).text()).toContain("LOADOUT_DEFAULT_ACTION='update'");
     expect((await get(`${id}.sh`)).headers.get("cache-control")).toContain("s-maxage");
   });

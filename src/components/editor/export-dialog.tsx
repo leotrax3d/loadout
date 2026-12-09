@@ -1,11 +1,12 @@
 "use client";
 
-import { DownloadIcon, Link2Icon, LoaderCircleIcon } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { CheckIcon, CodeIcon, CopyIcon, DownloadIcon, FileCodeIcon, LinkIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Spinner } from "@/components/ui/spinner";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { canonicalJson } from "@/core/config";
 import { fullCommand, generateScript, scriptFileName, type ScriptAction } from "@/core/generators";
 import { buildConfig } from "@/core/selection";
@@ -15,64 +16,92 @@ import type { Locale } from "@/i18n/config";
 import { oneLiners } from "@/lib/one-liner";
 import { clientBaseUrl } from "@/lib/site-client";
 import { useEditor } from "@/lib/store";
-import { CommandBox, CopyButton } from "./copy-button";
 import { ScriptPreview } from "./script-preview";
-import { WarningsList } from "./warnings-list";
+import { SystemGlyph } from "./system-picker";
 
 const ACTIONS: ScriptAction[] = ["install", "update", "uninstall"];
 
-function today(): string {
-  return new Date().toISOString().slice(0, 10);
+type ShortState = { json: string; status: "loading" | "error" } | { json: string; status: "done"; id: string };
+
+async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+  }
 }
 
-type ShortState = { status: "idle" | "loading" | "error" } | { status: "done"; id: string; json: string };
+function useCopied() {
+  const [copied, setCopied] = useState<string | null>(null);
+  return {
+    copied,
+    copy: async (key: string, text: string) => {
+      await copyText(text);
+      setCopied(key);
+      setTimeout(() => setCopied((c) => (c === key ? null : c)), 1500);
+    },
+  };
+}
 
 export function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const t = useTranslations("export");
-  const tc = useTranslations("cart");
+  const tw = useTranslations("warnings");
   const tRoot = useTranslations();
   const locale = useLocale() as Locale;
   const system = useEditor((s) => s.system);
   const items = useEditor((s) => s.items);
   const [action, setAction] = useState<ScriptAction>("install");
   const [showPreview, setShowPreview] = useState(false);
-  const [short, setShort] = useState<ShortState>({ status: "idle" });
+  const [short, setShort] = useState<ShortState | null>(null);
+  const { copied, copy } = useCopied();
 
   const base = clientBaseUrl();
   const built = useMemo(() => (system ? buildConfig(items, system, locale) : null), [items, system, locale]);
   const config = built?.config ?? null;
+  const json = config ? canonicalJson(config) : "";
   const share = `${base}/#s=${encodeShare({ system: system ?? undefined, lang: locale, items })}`;
 
   const script = useMemo(() => {
     if (!config) return "";
-    const editUrl = share.length <= 8000 ? share : base;
-    return generateScript(config, { date: today(), editUrl, defaultAction: action });
+    return generateScript(config, {
+      date: new Date().toISOString().slice(0, 10),
+      editUrl: share.length <= 8000 ? share : base,
+      defaultAction: action,
+    });
   }, [config, share, base, action]);
+
+  // Create the short link as soon as the dialog opens (content-addressed, so repeating is harmless).
+  const requested = useRef<string | null>(null);
+  useEffect(() => {
+    if (!open || !json || requested.current === json) return;
+    requested.current = json;
+    setShort({ json, status: "loading" });
+    fetch("/api/loadouts", { method: "POST", headers: { "content-type": "application/json" }, body: json })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        const data = (await res.json()) as { id: string };
+        setShort((cur) => (cur?.json === json ? { json, status: "done", id: data.id } : cur));
+      })
+      .catch(() => {
+        requested.current = null;
+        setShort((cur) => (cur?.json === json ? { json, status: "error" } : cur));
+      });
+  }, [open, json]);
 
   if (!config || !system) return null;
   const isWindows = system === "windows";
-  const json = canonicalJson(config);
-  const shortForThis = short.status === "done" && short.json === json ? short : null;
-
-  const createShort = async () => {
-    setShort({ status: "loading" });
-    try {
-      const res = await fetch("/api/loadouts", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: json,
-      });
-      if (!res.ok) throw new Error(String(res.status));
-      const data = (await res.json()) as { id: string };
-      setShort({ status: "done", id: data.id, json });
-    } catch {
-      setShort({ status: "error" });
-    }
-  };
+  const shortDone = short?.json === json && short.status === "done" ? short : null;
+  const shortError = short?.json === json && short.status === "error";
+  const command = shortDone ? oneLiners(base, shortDone.id, system)[action] : null;
+  const warnings = computeWarnings(config);
 
   const download = () => {
-    const content = isWindows ? `﻿${script}` : script;
-    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const blob = new Blob([isWindows ? `﻿${script}` : script], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -81,115 +110,107 @@ export function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
     URL.revokeObjectURL(url);
   };
 
-  const fileRun = isWindows
-    ? `powershell -ExecutionPolicy Bypass -File .\\loadout.ps1${action === "install" ? "" : ` -Action ${action === "update" ? "Update" : "Uninstall"}`}`
-    : `bash loadout.sh${action === "install" ? "" : ` --${action}`}`;
-  const dryFlag = isWindows ? "-DryRun" : "--dry-run";
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92vh] grid-cols-[minmax(0,1fr)] overflow-y-auto sm:max-w-3xl">
-        <DialogHeader>
-          <DialogTitle>{t("title")}</DialogTitle>
-          <DialogDescription>{t("description")}</DialogDescription>
-        </DialogHeader>
-
-        <fieldset className="flex flex-wrap items-center gap-2">
-          <legend className="sr-only">{t("action")}</legend>
-          <span className="text-muted-foreground text-sm">{t("action")}:</span>
-          {ACTIONS.map((a) => (
-            <Button
-              key={a}
-              size="sm"
-              variant={action === a ? "default" : "outline"}
-              aria-pressed={action === a}
-              onClick={() => setAction(a)}
-            >
-              {t(`actions.${a}`)}
-            </Button>
-          ))}
-        </fieldset>
-
-        {built && built.unavailable.length > 0 && (
-          <p className="text-destructive text-sm">
-            {tc("unavailableHint", { system: tRoot(`systems.${system}.name`) })} {built.unavailable.map((u) => u.name).join(", ")}
-          </p>
-        )}
-
-        <Tabs defaultValue="oneliner">
-          <TabsList className="w-full flex-wrap">
-            <TabsTrigger value="oneliner">{t("tabOneLiner")}</TabsTrigger>
-            <TabsTrigger value="command">{t("tabCommand")}</TabsTrigger>
-            <TabsTrigger value="file">{t("tabFile")}</TabsTrigger>
-            <TabsTrigger value="share">{t("tabShare")}</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="oneliner" className="space-y-3 pt-3">
-            <p className="text-muted-foreground text-sm">{t("oneLinerIntro", { host: new URL(base).host })}</p>
-            {shortForThis ? (
-              <>
-                <p className="text-sm">
-                  {t("runIn")} {isWindows ? t("runInWindows") : t("runInLinux")}
-                </p>
-                <CommandBox text={oneLiners(base, shortForThis.id, system)[action]} />
-                <p className="text-muted-foreground text-xs">{t("dryRunHint", { flag: dryFlag })}</p>
-              </>
-            ) : (
-              <div className="space-y-2">
-                <Button onClick={createShort} disabled={short.status === "loading"}>
-                  {short.status === "loading" ? (
-                    <LoaderCircleIcon className="animate-spin" aria-hidden />
-                  ) : (
-                    <Link2Icon aria-hidden />
-                  )}
-                  {short.status === "loading" ? t("creating") : t("createShortLink")}
-                </Button>
-                {short.status === "error" && (
-                  <p role="alert" className="text-destructive text-sm">
-                    {t("shortLinkError")}
-                  </p>
-                )}
-              </div>
-            )}
-          </TabsContent>
-
-          <TabsContent value="command" className="space-y-3 pt-3">
+      <DialogContent className="glass max-h-[92vh] grid-cols-[minmax(0,1fr)] gap-5 overflow-y-auto p-6 sm:max-w-2xl">
+        <div className="flex items-center gap-3 pr-8">
+          <span className="bg-foreground text-background flex size-10 items-center justify-center rounded-lg">
+            <SystemGlyph system={system} />
+          </span>
+          <div className="min-w-0">
+            <DialogTitle className="text-lg">{t("title")}</DialogTitle>
             <p className="text-muted-foreground text-sm">
-              {t("commandIntro", { shell: isWindows ? "PowerShell" : "bash" })}
+              {tRoot(`systems.${system}.short`)} · {t("apps", { count: config.items.length })}
             </p>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-muted-foreground text-xs">{t("lines", { count: script.split("\n").length })}</span>
-              <CopyButton text={fullCommand(config, script, action)} />
-            </div>
-          </TabsContent>
+          </div>
+        </div>
 
-          <TabsContent value="file" className="space-y-3 pt-3">
-            <p className="text-muted-foreground text-sm">{t("fileIntro")}</p>
-            <Button onClick={download}>
-              <DownloadIcon aria-hidden />
-              {t("download", { file: scriptFileName(config) })}
-            </Button>
-            <CommandBox text={fileRun} />
-          </TabsContent>
-
-          <TabsContent value="share" className="space-y-3 pt-3">
-            <p className="text-muted-foreground text-sm">{t("shareIntro")}</p>
-            <CommandBox text={share} />
-          </TabsContent>
+        <Tabs value={action} onValueChange={(v) => setAction(v as ScriptAction)}>
+          <TabsList aria-label={t("action")} className="w-full">
+            {ACTIONS.map((a) => (
+              <TabsTrigger key={a} value={a}>
+                {t(`actions.${a}`)}
+              </TabsTrigger>
+            ))}
+          </TabsList>
         </Tabs>
 
-        <WarningsList warnings={computeWarnings(config)} />
-
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-muted-foreground text-xs">{t("reviewHint")}</p>
-            <Button variant="ghost" size="sm" onClick={() => setShowPreview((v) => !v)} aria-expanded={showPreview}>
-              {showPreview ? t("hidePreview") : t("preview")}
-            </Button>
+        {/* Terminal */}
+        <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-100 shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_20px_40px_-20px_black]">
+          <div className="flex items-center gap-1.5 border-b border-zinc-800 px-4 py-2.5">
+            <span className="size-3 rounded-full bg-red-500/80" />
+            <span className="size-3 rounded-full bg-yellow-500/80" />
+            <span className="size-3 rounded-full bg-green-500/80" />
+            <span className="ml-2 text-xs text-zinc-500">{isWindows ? "PowerShell" : "Terminal"}</span>
           </div>
-          {showPreview && <ScriptPreview code={script} lang={isWindows ? "powershell" : "bash"} />}
+          <div className="flex items-start gap-3 p-4">
+            <code className="min-w-0 flex-1 font-mono text-sm leading-relaxed break-all">
+              <span className="text-primary select-none">{isWindows ? "PS> " : "$ "}</span>
+              {command ??
+                (shortError ? (
+                  <span className="text-zinc-400">{t("shortLinkError")}</span>
+                ) : (
+                  <span className="inline-flex items-center gap-2 text-zinc-500">
+                    <Spinner />
+                    {t("creating")}
+                  </span>
+                ))}
+            </code>
+            {command && (
+              <Button size="sm" onClick={() => copy("cmd", command)} className="shrink-0">
+                {copied === "cmd" ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
+                <span aria-live="polite">{copied === "cmd" ? t("copied") : t("copy")}</span>
+              </Button>
+            )}
+          </div>
         </div>
+        <p className="text-muted-foreground -mt-2 text-xs">{isWindows ? t("hintWindows") : t("hintLinux")}</p>
+
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <Action icon={DownloadIcon} label={t("download")} onClick={download} />
+          <Action
+            icon={copied === "full" ? CheckIcon : CodeIcon}
+            label={t("fullCommand")}
+            onClick={() => copy("full", fullCommand(config, script, action))}
+          />
+          <Action icon={copied === "share" ? CheckIcon : LinkIcon} label={t("share")} onClick={() => copy("share", share)} />
+          <Action icon={FileCodeIcon} label={t("preview")} active={showPreview} onClick={() => setShowPreview((v) => !v)} />
+        </div>
+
+        {showPreview && <ScriptPreview code={script} lang={isWindows ? "powershell" : "bash"} />}
+
+        {(warnings.length > 0 || (built && built.unavailable.length > 0)) && (
+          <ul className="text-muted-foreground space-y-1 text-xs">
+            {built && built.unavailable.length > 0 && (
+              <li className="text-destructive">
+                {t("skipped")}: {built.unavailable.map((u) => u.name).join(", ")}
+              </li>
+            )}
+            {warnings.map((w) => (
+              <li key={w.id}>• {tw(w.id, w.values ?? {})}</li>
+            ))}
+          </ul>
+        )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+function Action({
+  icon: Icon,
+  label,
+  onClick,
+  active,
+}: {
+  icon: typeof DownloadIcon;
+  label: string;
+  onClick: () => void;
+  active?: boolean;
+}) {
+  return (
+    <Button variant={active ? "secondary" : "outline"} aria-pressed={active} onClick={onClick} className="h-auto flex-col gap-1.5 py-3">
+      <Icon aria-hidden />
+      {label}
+    </Button>
   );
 }

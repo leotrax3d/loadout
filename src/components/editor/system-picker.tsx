@@ -2,15 +2,16 @@
 
 import { useTranslations } from "next-intl";
 import { siArchlinux, siDebian, siFedora } from "simple-icons";
-import { SYSTEM_IDS, type SystemId } from "@/core/systems";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { isSystemId, SYSTEM_IDS, type SystemId } from "@/core/systems";
 import { useEditor } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 const LINUX_ICONS = { debian: siDebian, fedora: siFedora, arch: siArchlinux } as const;
 
-function SystemGlyph({ system }: { system: SystemId }) {
+export function SystemGlyph({ system, className }: { system: SystemId; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-8 shrink-0 fill-current">
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={cn("size-4 shrink-0 fill-current", className)}>
       <path
         d={
           system === "windows"
@@ -28,35 +29,29 @@ export function SystemPicker() {
   const setSystem = useEditor((s) => s.setSystem);
 
   return (
-    <section aria-labelledby="step-system">
-      <h2 id="step-system" className="mb-3 text-lg font-semibold">
-        {t("home.stepSystem")}
-      </h2>
-      <div role="radiogroup" aria-labelledby="step-system" className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {SYSTEM_IDS.map((id) => {
-          const selected = system === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              onClick={() => setSystem(id)}
-              className={cn(
-                "flex items-center gap-3 rounded-xl border p-4 text-left transition-colors outline-none",
-                "hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50",
-                selected ? "border-primary bg-accent ring-1 ring-primary" : "bg-card",
-              )}
-            >
-              <SystemGlyph system={id} />
-              <span className="min-w-0">
-                <span className="block font-medium">{t(`systems.${id}.name`)}</span>
-                <span className="text-muted-foreground block truncate text-xs">{t(`systems.${id}.detail`)}</span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </section>
+    <ToggleGroup
+      variant="outline"
+      size="lg"
+      spacing={0}
+      aria-label={t("home.stepSystem")}
+      value={system ? [system] : []}
+      onValueChange={(v) => {
+        const next = v[v.length - 1];
+        if (isSystemId(next)) setSystem(next);
+      }}
+      className="w-full sm:w-fit"
+    >
+      {SYSTEM_IDS.map((id) => (
+        <ToggleGroupItem
+          key={id}
+          value={id}
+          title={t(`systems.${id}.detail`)}
+          className="data-[pressed]:bg-foreground data-[pressed]:text-background h-11 flex-1 px-2 font-semibold sm:flex-none sm:px-4"
+        >
+          <SystemGlyph system={id} />
+          {t(`systems.${id}.short`)}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
   );
 }

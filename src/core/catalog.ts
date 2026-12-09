@@ -5,6 +5,7 @@ interface GeneratedCatalog {
   apps: CatalogApp[];
   templates: Template[];
   icons: Record<string, { path: string; hex: string }>;
+  appIcons: string[];
 }
 
 export const CATALOG = catalogJson as unknown as GeneratedCatalog;
@@ -21,4 +22,10 @@ export function appsInCategory(category: CategoryId): CatalogApp[] {
 
 export function getIcon(slug: string | undefined) {
   return slug ? CATALOG.icons[slug] : undefined;
+}
+
+const APP_ICONS = new Set(CATALOG.appIcons);
+/** URL of the bundled app icon, if there is one. */
+export function appIconUrl(appId: string | undefined): string | undefined {
+  return appId && APP_ICONS.has(appId) ? `/icons/${appId}.svg` : undefined;
 }

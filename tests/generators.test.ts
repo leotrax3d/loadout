@@ -3,7 +3,7 @@ import { canonicalJson, type LoadoutConfig } from "@/core/config";
 import { fullCommand, generateBash, generatePowerShell, generateScript } from "@/core/generators";
 import { bashQuote, psQuote } from "@/core/generators/common";
 
-const OPTS = { date: "2026-01-01", editUrl: "https://loadout.vercel.app/abc12345" };
+const OPTS = { date: "2026-01-01", editUrl: "https://loadout-opal.vercel.app/abc12345" };
 
 const windows: LoadoutConfig = {
   v: 1,

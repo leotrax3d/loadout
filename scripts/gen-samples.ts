@@ -62,7 +62,7 @@ export const SAMPLE_CONFIGS: Record<string, LoadoutConfig> = {
 };
 
 for (const [name, config] of Object.entries(SAMPLE_CONFIGS)) {
-  const script = generateScript(config, { date: "2026-01-01", editUrl: "https://loadout.vercel.app/" });
+  const script = generateScript(config, { date: "2026-01-01", editUrl: "https://loadout-opal.vercel.app/" });
   const file = join(out, `${name}-${scriptFileName(config)}`);
   // PowerShell 5.1 needs a BOM to read UTF-8 files correctly.
   writeFileSync(file, config.system === "windows" ? `\uFEFF${script}` : script);

@@ -9,7 +9,6 @@ import { LoadoutScript } from "@/components/loadout-script";
 import { StaticWarnings } from "@/components/static-warnings";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { getApp } from "@/core/catalog";
 import { generateScript } from "@/core/generators";
 import { selectionFromConfig } from "@/core/selection";
 import { encodeShare } from "@/core/share";
@@ -81,7 +80,7 @@ export default async function LoadoutPage({ params }: PageProps<"/l/[id]">) {
         <ul className="divide-y rounded-xl border">
           {config.items.map((item) => (
             <li key={`${item.source}:${item.pkg}`} className="flex items-center gap-3 p-3">
-              <AppIcon icon={item.app ? getApp(item.app)?.icon : undefined} name={item.name} className="size-6 text-xs" />
+              <AppIcon appId={item.app} name={item.name} className="size-6 text-xs" />
               <span className="flex-1 font-medium">{item.name}</span>
               <code className="text-muted-foreground hidden font-mono text-xs sm:inline">{item.pkg}</code>
               <Badge variant="outline">{SOURCE_LABELS[item.source]}</Badge>

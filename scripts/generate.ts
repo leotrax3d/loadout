@@ -3,7 +3,7 @@
  * the Zod schema and writes src/generated/catalog.json (+ icon paths from
  * simple-icons, so no third-party icon CDN is contacted at runtime).
  */
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as icons from "simple-icons";
 import { parse } from "yaml";
@@ -49,7 +49,12 @@ for (const app of catalog.apps) {
 }
 
 mkdirSync(join(root, "src/generated"), { recursive: true });
-writeFileSync(join(root, "src/generated/catalog.json"), JSON.stringify({ ...catalog, icons: iconData }));
+// Local app icons (Papirus, see scripts/fetch-icons.py) take precedence over simple-icons.
+const iconDir = join(root, "public/icons");
+const appIcons = existsSync(iconDir)
+  ? readdirSync(iconDir).filter((f) => f.endsWith(".svg")).map((f) => f.slice(0, -4))
+  : [];
+writeFileSync(join(root, "src/generated/catalog.json"), JSON.stringify({ ...catalog, icons: iconData, appIcons }));
 console.log(
   `catalog: ${catalog.apps.length} apps, ${catalog.templates.length} templates, ${Object.keys(iconData).length} icons`,
 );

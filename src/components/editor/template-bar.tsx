@@ -1,6 +1,6 @@
 "use client";
 
-import { BriefcaseIcon, CodeIcon, Gamepad2Icon, PaletteIcon, SparklesIcon } from "lucide-react";
+import { BriefcaseIcon, CodeIcon, Gamepad2Icon, PaletteIcon, PlusIcon, SparklesIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -24,29 +24,27 @@ export function TemplateBar() {
   const templates = [...CATALOG.templates].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
   return (
-    <section aria-labelledby="templates-heading">
-      <h3 id="templates-heading" className="text-muted-foreground mb-2 text-sm font-medium">
-        {t("templates")}
-      </h3>
-      <div className="flex flex-wrap gap-2">
-        {templates.map((tpl) => {
-          const Icon = ICONS[tpl.icon] ?? SparklesIcon;
-          return (
-            <Button
-              key={tpl.id}
-              variant="outline"
-              title={tpl.description[locale]}
-              onClick={() => {
-                const count = addTemplate(tpl.id);
-                toast.success(`${tpl.name[locale]}: ${t("templateAdded", { count })}`);
-              }}
-            >
-              <Icon aria-hidden />
-              {tpl.name[locale]}
-            </Button>
-          );
-        })}
-      </div>
-    </section>
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-muted-foreground mr-1 text-sm">{t("templates")}</span>
+      {templates.map((tpl) => {
+        const Icon = ICONS[tpl.icon] ?? SparklesIcon;
+        return (
+          <Button
+            key={tpl.id}
+            variant="secondary"
+            size="sm"
+            title={tpl.description[locale]}
+            onClick={() => {
+              const count = addTemplate(tpl.id);
+              toast.success(`${tpl.name[locale]} · ${t("templateAdded", { count })}`);
+            }}
+          >
+            <Icon aria-hidden />
+            {tpl.name[locale]}
+            <PlusIcon className="text-muted-foreground" aria-hidden />
+          </Button>
+        );
+      })}
+    </div>
   );
 }

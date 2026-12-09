@@ -3,5 +3,5 @@ export function clientBaseUrl(): string {
   const configured = process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/+$/, "");
   if (configured) return configured;
   if (typeof window !== "undefined") return window.location.origin;
-  return "https://loadout.vercel.app";
+  return "https://loadout-opal.vercel.app";
 }
