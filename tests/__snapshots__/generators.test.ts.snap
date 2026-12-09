@@ -211,7 +211,7 @@ function ConvertTo-ArgumentString {
 # exit code. The spinner keeps moving and the live page gets a heartbeat while it
 # runs; after the time limit the command and its child processes are stopped.
 function Invoke-Logged {
-    param([string]$FilePath, [string[]]$ArgumentList, [int]$Minutes = $script:TimeoutMinutes, [ref]$Output, [switch]$Quiet)
+    param([string]$FilePath, [string[]]$ArgumentList, [double]$Minutes = $script:TimeoutMinutes, [ref]$Output, [switch]$Quiet)
     if ($DryRun -and -not $Output) {
         Write-Host ('    {0}: {1} {2}' -f $M.WOULD_RUN, $FilePath, ($ArgumentList -join ' ')) -ForegroundColor DarkGray
         return 0
