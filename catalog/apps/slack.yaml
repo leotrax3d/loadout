@@ -1,0 +1,16 @@
+id: slack
+name: Slack
+description:
+  de: Team-Chat für Arbeit und Projekte.
+  en: Team chat for work and projects.
+categories:
+  - communication
+homepage: https://slack.com/
+icon: slack
+packages:
+  winget: SlackTechnologies.Slack
+  choco: slack
+  scoop: extras/slack
+  aur: slack-desktop
+  flatpak: com.slack.Slack
+  snap: slack

@@ -1,0 +1,12 @@
+id: wsl
+name: WSL
+description:
+  de: Linux-Subsystem für Windows.
+  en: Windows Subsystem for Linux.
+categories:
+  - development
+  - system
+homepage: https://learn.microsoft.com/windows/wsl/
+requiresReboot: true
+packages:
+  winget: Microsoft.WSL

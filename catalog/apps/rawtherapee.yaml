@@ -1,0 +1,15 @@
+id: rawtherapee
+name: RawTherapee
+description:
+  de: RAW-Konverter mit präziser Bildbearbeitung.
+  en: RAW converter with precise processing.
+categories:
+  - graphics
+homepage: https://www.rawtherapee.com/
+packages:
+  winget: RawTherapee.RawTherapee
+  choco: rawtherapee
+  apt: rawtherapee
+  dnf: rawtherapee
+  pacman: rawtherapee
+  flatpak: com.rawtherapee.RawTherapee

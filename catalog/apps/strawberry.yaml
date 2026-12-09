@@ -1,0 +1,13 @@
+id: strawberry
+name: Strawberry
+description:
+  de: Musikplayer für große Sammlungen.
+  en: Music player for large collections.
+categories:
+  - media
+homepage: https://www.strawberrymusicplayer.org/
+packages:
+  apt: strawberry
+  dnf: strawberry
+  pacman: strawberry
+  flatpak: org.strawberrymusicplayer.strawberry

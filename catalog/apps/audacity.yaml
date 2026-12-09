@@ -1,0 +1,17 @@
+id: audacity
+name: Audacity
+description:
+  de: Audio aufnehmen und bearbeiten.
+  en: Record and edit audio.
+categories:
+  - media
+homepage: https://www.audacityteam.org/
+icon: audacity
+packages:
+  winget: Audacity.Audacity
+  choco: audacity
+  scoop: extras/audacity
+  apt: audacity
+  dnf: audacity
+  pacman: audacity
+  flatpak: org.audacityteam.Audacity

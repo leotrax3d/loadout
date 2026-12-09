@@ -1,0 +1,15 @@
+id: github-desktop
+name: GitHub Desktop
+description:
+  de: Git mit grafischer Oberfläche.
+  en: Git with a graphical interface.
+categories:
+  - development
+homepage: https://desktop.github.com/
+icon: github
+packages:
+  winget: GitHub.GitHubDesktop
+  choco: github-desktop
+  scoop: extras/github
+  aur: github-desktop-bin
+  flatpak: io.github.shiftey.Desktop

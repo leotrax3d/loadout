@@ -1,0 +1,15 @@
+id: filezilla
+name: FileZilla
+description:
+  de: FTP- und SFTP-Client.
+  en: FTP and SFTP client.
+categories:
+  - development
+homepage: https://filezilla-project.org/
+icon: filezilla
+packages:
+  choco: filezilla
+  apt: filezilla
+  dnf: filezilla
+  pacman: filezilla
+  flatpak: org.filezillaproject.Filezilla

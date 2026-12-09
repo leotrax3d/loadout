@@ -1,0 +1,16 @@
+id: zoom
+name: Zoom
+description:
+  de: Videokonferenzen und Online-Meetings.
+  en: Video conferencing and online meetings.
+categories:
+  - communication
+homepage: https://zoom.us/
+icon: zoom
+packages:
+  winget: Zoom.Zoom
+  choco: zoom
+  scoop: extras/zoom
+  aur: zoom
+  flatpak: us.zoom.Zoom
+  snap: zoom-client

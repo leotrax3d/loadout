@@ -1,0 +1,15 @@
+id: dropbox
+name: Dropbox
+description:
+  de: Cloud-Speicher und Dateisynchronisation.
+  en: Cloud storage and file sync.
+categories:
+  - office
+  - utilities
+homepage: https://www.dropbox.com/
+icon: dropbox
+packages:
+  winget: Dropbox.Dropbox
+  choco: dropbox
+  aur: dropbox
+  flatpak: com.dropbox.Client

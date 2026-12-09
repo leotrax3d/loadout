@@ -1,0 +1,16 @@
+id: vscodium
+name: VSCodium
+description:
+  de: VS Code ohne Microsoft-Telemetrie.
+  en: VS Code without Microsoft telemetry.
+categories:
+  - development
+homepage: https://vscodium.com/
+icon: vscodium
+packages:
+  winget: VSCodium.VSCodium
+  choco: vscodium
+  scoop: extras/vscodium
+  aur: vscodium-bin
+  flatpak: com.vscodium.codium
+  snap: codium:classic

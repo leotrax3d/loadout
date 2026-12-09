@@ -1,0 +1,16 @@
+id: joplin
+name: Joplin
+description:
+  de: Open-Source-Notizen mit Synchronisation.
+  en: Open-source notes with sync.
+categories:
+  - office
+homepage: https://joplinapp.org/
+icon: joplin
+packages:
+  winget: Joplin.Joplin
+  choco: joplin
+  scoop: extras/joplin
+  aur: joplin-appimage
+  flatpak: net.cozic.joplin_desktop
+  snap: joplin-desktop

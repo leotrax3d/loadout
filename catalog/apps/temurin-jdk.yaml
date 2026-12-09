@@ -1,0 +1,17 @@
+id: temurin-jdk
+name: Java JDK (LTS)
+description:
+  de: Java-Entwicklungsumgebung (LTS).
+  en: Java Development Kit (LTS).
+categories:
+  - development
+homepage: https://adoptium.net/
+icon: openjdk
+packages:
+  winget: EclipseAdoptium.Temurin.21.JDK
+  choco: temurin21
+  scoop: java/temurin21-jdk
+  apt: openjdk-21-jdk
+  dnf: java-25-openjdk-devel
+  pacman: jdk21-openjdk
+  brew: openjdk@21

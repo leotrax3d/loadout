@@ -1,0 +1,15 @@
+id: fastfetch
+name: fastfetch
+description:
+  de: Systeminfos hübsch im Terminal.
+  en: System info, nicely shown in the terminal.
+categories:
+  - utilities
+homepage: https://github.com/fastfetch-cli/fastfetch
+packages:
+  winget: Fastfetch-cli.Fastfetch
+  choco: fastfetch
+  scoop: main/fastfetch
+  dnf: fastfetch
+  pacman: fastfetch
+  brew: fastfetch

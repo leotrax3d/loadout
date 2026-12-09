@@ -1,0 +1,14 @@
+id: jetbrains-toolbox
+name: JetBrains Toolbox
+description:
+  de: Verwaltet alle JetBrains-IDEs.
+  en: Manages all JetBrains IDEs.
+categories:
+  - development
+homepage: https://www.jetbrains.com/toolbox-app/
+icon: jetbrains
+packages:
+  winget: JetBrains.Toolbox
+  choco: jetbrainstoolbox
+  scoop: extras/jetbrains-toolbox
+  aur: jetbrains-toolbox

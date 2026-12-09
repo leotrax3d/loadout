@@ -1,0 +1,9 @@
+id: office
+icon: briefcase
+name:
+  de: Office
+  en: Office
+description:
+  de: Office-Suite, Mail, PDF, Notizen und Videokonferenzen.
+  en: Office suite, email, PDF, notes and video calls.
+apps: [libreoffice, onlyoffice, thunderbird, sumatrapdf, okular, pdf24, obsidian, zoom, microsoft-teams, teams-for-linux, nextcloud, keepassxc]

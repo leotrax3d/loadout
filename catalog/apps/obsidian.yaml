@@ -1,0 +1,17 @@
+id: obsidian
+name: Obsidian
+description:
+  de: Notizen als verknüpfte Markdown-Dateien.
+  en: Notes as linked Markdown files.
+categories:
+  - office
+homepage: https://obsidian.md/
+icon: obsidian
+popular: true
+packages:
+  winget: Obsidian.Obsidian
+  choco: obsidian
+  scoop: extras/obsidian
+  pacman: obsidian
+  flatpak: md.obsidian.Obsidian
+  snap: obsidian:classic

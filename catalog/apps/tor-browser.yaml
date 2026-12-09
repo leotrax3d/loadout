@@ -1,0 +1,17 @@
+id: tor-browser
+name: Tor Browser
+description:
+  de: Anonym surfen über das Tor-Netzwerk.
+  en: Browse anonymously through the Tor network.
+categories:
+  - browsers
+homepage: https://www.torproject.org/
+icon: torbrowser
+packages:
+  winget: TorProject.TorBrowser
+  choco: tor-browser
+  scoop: extras/tor-browser
+  apt: torbrowser-launcher
+  dnf: torbrowser-launcher
+  pacman: torbrowser-launcher
+  flatpak: org.torproject.torbrowser-launcher

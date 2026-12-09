@@ -1,0 +1,12 @@
+id: msi-afterburner
+name: MSI Afterburner
+description:
+  de: Grafikkarte übertakten und überwachen.
+  en: Overclock and monitor your graphics card.
+categories:
+  - gaming
+  - system
+homepage: https://www.msi.com/Landing/afterburner
+packages:
+  winget: Guru3D.Afterburner
+  choco: msiafterburner

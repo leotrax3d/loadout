@@ -1,0 +1,13 @@
+id: heroic
+name: Heroic Games Launcher
+description:
+  de: Epic-, GOG- und Amazon-Spiele unter Linux und Windows.
+  en: Epic, GOG and Amazon games on Linux and Windows.
+categories:
+  - gaming
+homepage: https://heroicgameslauncher.com/
+packages:
+  winget: HeroicGamesLauncher.HeroicGamesLauncher
+  choco: heroic-games-launcher
+  aur: heroic-games-launcher-bin
+  flatpak: com.heroicgameslauncher.hgl

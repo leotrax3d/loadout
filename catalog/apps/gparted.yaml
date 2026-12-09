@@ -1,0 +1,13 @@
+id: gparted
+name: GParted
+description:
+  de: Partitionen verwalten.
+  en: Partition editor.
+categories:
+  - utilities
+  - system
+homepage: https://gparted.org/
+packages:
+  apt: gparted
+  dnf: gparted
+  pacman: gparted

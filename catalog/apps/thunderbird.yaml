@@ -1,0 +1,19 @@
+id: thunderbird
+name: Thunderbird
+description:
+  de: E-Mail, Kalender und Kontakte von Mozilla.
+  en: Email, calendar and contacts by Mozilla.
+categories:
+  - communication
+homepage: https://www.thunderbird.net/
+icon: thunderbird
+popular: true
+packages:
+  winget: Mozilla.Thunderbird
+  choco: thunderbird
+  scoop: extras/thunderbird
+  apt: thunderbird
+  dnf: thunderbird
+  pacman: thunderbird
+  flatpak: org.mozilla.Thunderbird
+  snap: thunderbird

@@ -1,0 +1,17 @@
+id: syncthing
+name: Syncthing
+description:
+  de: Dateien direkt zwischen Geräten synchronisieren.
+  en: Sync files directly between devices.
+categories:
+  - utilities
+homepage: https://syncthing.net/
+icon: syncthing
+packages:
+  winget: Syncthing.Syncthing
+  choco: syncthing
+  scoop: main/syncthing
+  apt: syncthing
+  dnf: syncthing
+  pacman: syncthing
+  brew: syncthing

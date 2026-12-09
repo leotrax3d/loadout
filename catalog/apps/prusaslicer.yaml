@@ -1,0 +1,16 @@
+id: prusaslicer
+name: PrusaSlicer
+description:
+  de: Slicer für den 3D-Druck.
+  en: Slicer for 3D printing.
+categories:
+  - graphics
+homepage: https://www.prusa3d.com/prusaslicer/
+icon: prusa
+packages:
+  winget: Prusa3D.PrusaSlicer
+  choco: prusaslicer
+  apt: prusa-slicer
+  dnf: prusa-slicer
+  pacman: prusa-slicer
+  flatpak: com.prusa3d.PrusaSlicer

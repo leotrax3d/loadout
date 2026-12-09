@@ -1,0 +1,18 @@
+id: spotify
+name: Spotify
+description:
+  de: Musik- und Podcast-Streaming.
+  en: Music and podcast streaming.
+categories:
+  - media
+homepage: https://www.spotify.com/
+icon: spotify
+popular: true
+requiresAdmin: false
+packages:
+  winget: Spotify.Spotify
+  choco: spotify
+  scoop: extras/spotify
+  aur: spotify
+  flatpak: com.spotify.Client
+  snap: spotify

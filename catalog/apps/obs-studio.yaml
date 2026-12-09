@@ -1,0 +1,18 @@
+id: obs-studio
+name: OBS Studio
+description:
+  de: Bildschirmaufnahme und Livestreaming.
+  en: Screen recording and live streaming.
+categories:
+  - media
+homepage: https://obsproject.com/
+icon: obsstudio
+popular: true
+packages:
+  winget: OBSProject.OBSStudio
+  choco: obs-studio
+  scoop: extras/obs-studio
+  apt: obs-studio
+  dnf: obs-studio
+  pacman: obs-studio
+  flatpak: com.obsproject.Studio

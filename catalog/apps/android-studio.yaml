@@ -1,0 +1,16 @@
+id: android-studio
+name: Android Studio
+description:
+  de: Entwicklungsumgebung für Android-Apps.
+  en: IDE for Android apps.
+categories:
+  - development
+homepage: https://developer.android.com/studio
+icon: androidstudio
+packages:
+  winget: Google.AndroidStudio
+  choco: androidstudio
+  scoop: extras/android-studio
+  aur: android-studio
+  flatpak: com.google.AndroidStudio
+  snap: android-studio:classic

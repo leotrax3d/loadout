@@ -1,0 +1,15 @@
+id: zotero
+name: Zotero
+description:
+  de: Literaturverwaltung für Studium und Forschung.
+  en: Reference manager for study and research.
+categories:
+  - office
+homepage: https://www.zotero.org/
+icon: zotero
+packages:
+  winget: DigitalScholar.Zotero
+  choco: zotero
+  scoop: extras/zotero
+  aur: zotero-bin
+  flatpak: org.zotero.Zotero

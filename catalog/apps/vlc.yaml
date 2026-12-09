@@ -1,0 +1,19 @@
+id: vlc
+name: VLC
+description:
+  de: Spielt nahezu jedes Video- und Audioformat ab.
+  en: Plays almost any video and audio format.
+categories:
+  - media
+homepage: https://www.videolan.org/vlc/
+icon: vlcmediaplayer
+popular: true
+packages:
+  winget: VideoLAN.VLC
+  choco: vlc
+  scoop: extras/vlc
+  apt: vlc
+  dnf: vlc
+  pacman: vlc
+  flatpak: org.videolan.VLC
+  snap: vlc

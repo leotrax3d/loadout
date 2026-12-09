@@ -1,0 +1,12 @@
+id: irfanview
+name: IrfanView
+description:
+  de: Schneller Bildbetrachter mit Stapelverarbeitung.
+  en: Fast image viewer with batch processing.
+categories:
+  - graphics
+homepage: https://www.irfanview.com/
+packages:
+  winget: IrfanSkiljan.IrfanView
+  choco: irfanview
+  scoop: extras/irfanview

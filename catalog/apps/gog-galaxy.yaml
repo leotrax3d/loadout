@@ -1,0 +1,12 @@
+id: gog-galaxy
+name: GOG Galaxy
+description:
+  de: Spiele-Launcher von GOG.
+  en: Game launcher by GOG.
+categories:
+  - gaming
+homepage: https://www.gog.com/galaxy
+icon: gogdotcom
+packages:
+  winget: GOG.Galaxy
+  choco: goggalaxy

@@ -1,0 +1,18 @@
+id: nextcloud
+name: Nextcloud Desktop
+description:
+  de: Dateien mit deiner Nextcloud synchronisieren.
+  en: Sync files with your Nextcloud.
+categories:
+  - office
+  - utilities
+homepage: https://nextcloud.com/
+icon: nextcloud
+packages:
+  winget: Nextcloud.NextcloudDesktop
+  choco: nextcloud-client
+  scoop: extras/nextcloud
+  apt: nextcloud-desktop
+  dnf: nextcloud-client
+  pacman: nextcloud-client
+  flatpak: com.nextcloud.desktopclient.nextcloud

@@ -1,0 +1,11 @@
+id: pdf24
+name: PDF24 Creator
+description:
+  de: PDF erstellen, zusammenfügen und bearbeiten.
+  en: Create, merge and edit PDFs.
+categories:
+  - office
+homepage: https://www.pdf24.org/
+packages:
+  winget: geeksoftwareGmbH.PDF24Creator
+  choco: pdf24

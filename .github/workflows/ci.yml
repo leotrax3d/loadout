@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Generate sample scripts
+        run: npm run samples
+      - uses: actions/upload-artifact@v5
+        with:
+          name: samples
+          path: samples/
+
+  shellcheck:
+    name: ShellCheck
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: samples
+          path: samples
+      - run: shellcheck --version && shellcheck samples/*.sh
+
+  psscriptanalyzer:
+    name: PSScriptAnalyzer
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: samples
+          path: samples
+      - shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+          $issues = Invoke-ScriptAnalyzer -Path samples/*.ps1 -Severity Warning,Error
+          $issues | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
+          if ($issues) { exit 1 }
+
+  dry-run-linux:
+    name: Dry run (${{ matrix.system }})
+    needs: check
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: debian
+            image: ubuntu:24.04
+          - system: fedora
+            image: fedora:latest
+          - system: arch
+            image: archlinux:latest
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: samples
+          path: samples
+      - name: Run as root
+        run: bash samples/${{ matrix.system }}-loadout.sh --dry-run --yes | tee root.log || true
+      - name: Run as normal user (expected to succeed)
+        run: |
+          if ! command -v useradd >/dev/null || ! command -v runuser >/dev/null; then
+            if command -v dnf >/dev/null; then dnf install -y shadow-utils util-linux; fi
+          fi
+          useradd -m tester
+          chmod -R a+rX samples
+          runuser -u tester -- bash samples/${{ matrix.system }}-loadout.sh --dry-run --yes
+          runuser -u tester -- bash samples/${{ matrix.system }}-loadout.sh --dry-run --yes --update
+          runuser -u tester -- bash samples/${{ matrix.system }}-loadout.sh --dry-run --yes --uninstall
+      - name: Wrong distro is refused with --yes
+        if: matrix.system != 'debian'
+        run: |
+          set +e
+          sed 's/^EXPECTED_OS_IDS=.*/EXPECTED_OS_IDS='"'"'nonexistent'"'"'/' samples/${{ matrix.system }}-loadout.sh > wrong.sh
+          bash wrong.sh --dry-run --yes
+          test $? -eq 2
+
+  dry-run-windows:
+    name: Dry run (Windows)
+    needs: check
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: samples
+          path: samples
+      - name: Write test script
+        shell: pwsh
+        run: |
+          @'
+          foreach ($action in 'Install', 'Update', 'Uninstall') {
+            $out = & .\samples\windows-loadout.ps1 -Action $action -DryRun *>&1 | Out-String
+            Write-Host $out
+            if ($out -notmatch 'Summary') { throw "no summary for $action" }
+          }
+          # also as a script block, like "irm ... | iex"
+          $text = Get-Content -Raw .\samples\windows-loadout.ps1
+          $out = & ([scriptblock]::Create($text)) -DryRun *>&1 | Out-String
+          Write-Host $out
+          if ($out -notmatch 'Summary') { throw 'scriptblock run failed' }
+          '@ | Set-Content -Encoding utf8 dry-run.ps1
+      - name: Dry run with Windows PowerShell 5.1
+        shell: powershell
+        run: .\dry-run.ps1
+      - name: Dry run with PowerShell 7
+        shell: pwsh
+        run: .\dry-run.ps1

@@ -1,0 +1,14 @@
+id: openrgb
+name: OpenRGB
+description:
+  de: RGB-Beleuchtung herstellerübergreifend steuern.
+  en: Control RGB lighting across vendors.
+categories:
+  - utilities
+  - gaming
+homepage: https://openrgb.org/
+packages:
+  winget: OpenRGB.OpenRGB
+  choco: openrgb
+  pacman: openrgb
+  flatpak: org.openrgb.OpenRGB

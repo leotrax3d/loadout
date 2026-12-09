@@ -1,0 +1,13 @@
+id: virt-manager
+name: Virtual Machine Manager
+description:
+  de: Virtuelle Maschinen mit KVM/QEMU.
+  en: Virtual machines with KVM/QEMU.
+categories:
+  - system
+homepage: https://virt-manager.org/
+requiresReboot: true
+packages:
+  apt: virt-manager
+  dnf: virt-manager
+  pacman: virt-manager

@@ -1,0 +1,17 @@
+id: freecad
+name: FreeCAD
+description:
+  de: Parametrisches 3D-CAD.
+  en: Parametric 3D CAD.
+categories:
+  - graphics
+homepage: https://www.freecad.org/
+icon: freecad
+packages:
+  winget: FreeCAD.FreeCAD
+  choco: freecad
+  scoop: extras/freecad
+  apt: freecad
+  pacman: freecad
+  flatpak: org.freecad.FreeCAD
+  snap: freecad

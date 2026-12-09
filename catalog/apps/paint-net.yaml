@@ -1,0 +1,12 @@
+id: paint-net
+name: Paint.NET
+description:
+  de: Einfache, schnelle Bildbearbeitung für Windows.
+  en: Simple, fast image editor for Windows.
+categories:
+  - graphics
+homepage: https://www.getpaint.net/
+packages:
+  winget: dotPDN.PaintDotNet
+  choco: paint.net
+  scoop: extras/paint.net

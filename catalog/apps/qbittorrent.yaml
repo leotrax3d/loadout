@@ -1,0 +1,17 @@
+id: qbittorrent
+name: qBittorrent
+description:
+  de: Werbefreier BitTorrent-Client.
+  en: Ad-free BitTorrent client.
+categories:
+  - utilities
+homepage: https://www.qbittorrent.org/
+icon: qbittorrent
+packages:
+  winget: qBittorrent.qBittorrent
+  choco: qbittorrent
+  scoop: extras/qbittorrent
+  apt: qbittorrent
+  dnf: qbittorrent
+  pacman: qbittorrent
+  flatpak: org.qbittorrent.qBittorrent

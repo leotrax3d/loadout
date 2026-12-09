@@ -1,0 +1,9 @@
+id: creative
+icon: palette
+name:
+  de: Kreativ (Bild/Video/Audio)
+  en: Creative (image/video/audio)
+description:
+  de: Bildbearbeitung, 3D, Videoschnitt und Audio.
+  en: Image editing, 3D, video editing and audio.
+apps: [gimp, inkscape, krita, blender, darktable, kdenlive, obs-studio, audacity, handbrake, ffmpeg, lmms]

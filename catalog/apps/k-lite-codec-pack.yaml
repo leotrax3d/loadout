@@ -1,0 +1,11 @@
+id: k-lite-codec-pack
+name: K-Lite Codec Pack
+description:
+  de: Codec-Sammlung mit Media Player Classic.
+  en: Codec collection with Media Player Classic.
+categories:
+  - media
+homepage: https://codecguide.com/
+packages:
+  winget: CodecGuide.K-LiteCodecPack.Standard
+  choco: k-litecodecpack-standard

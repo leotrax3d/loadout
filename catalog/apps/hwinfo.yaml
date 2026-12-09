@@ -1,0 +1,13 @@
+id: hwinfo
+name: HWiNFO
+description:
+  de: Detaillierte Hardware-Infos und Sensoren.
+  en: Detailed hardware info and sensors.
+categories:
+  - utilities
+  - system
+homepage: https://www.hwinfo.com/
+packages:
+  winget: REALiX.HWiNFO
+  choco: hwinfo
+  scoop: extras/hwinfo

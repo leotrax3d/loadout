@@ -1,0 +1,13 @@
+id: lutris
+name: Lutris
+description:
+  de: Spiele aus vielen Quellen unter Linux.
+  en: Games from many sources on Linux.
+categories:
+  - gaming
+homepage: https://lutris.net/
+packages:
+  apt: lutris
+  dnf: lutris
+  pacman: lutris
+  flatpak: net.lutris.Lutris

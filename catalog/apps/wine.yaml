@@ -1,0 +1,14 @@
+id: wine
+name: Wine
+description:
+  de: Windows-Programme unter Linux ausführen.
+  en: Run Windows software on Linux.
+categories:
+  - system
+  - gaming
+homepage: https://www.winehq.org/
+icon: wine
+packages:
+  apt: wine
+  dnf: wine
+  pacman: wine

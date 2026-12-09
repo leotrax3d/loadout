@@ -1,0 +1,18 @@
+id: telegram
+name: Telegram
+description:
+  de: Schneller Messenger mit Cloud-Synchronisation.
+  en: Fast messenger with cloud sync.
+categories:
+  - communication
+homepage: https://desktop.telegram.org/
+icon: telegram
+packages:
+  winget: Telegram.TelegramDesktop
+  choco: telegram
+  scoop: extras/telegram
+  pacman: telegram-desktop
+  flatpak: org.telegram.desktop
+  snap: telegram-desktop
+recommended:
+  debian: flatpak

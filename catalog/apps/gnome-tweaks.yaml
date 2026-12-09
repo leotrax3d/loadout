@@ -1,0 +1,13 @@
+id: gnome-tweaks
+name: GNOME Tweaks
+description:
+  de: Erweiterte GNOME-Einstellungen.
+  en: Advanced GNOME settings.
+categories:
+  - utilities
+homepage: https://gitlab.gnome.org/GNOME/gnome-tweaks
+icon: gnome
+packages:
+  apt: gnome-tweaks
+  dnf: gnome-tweaks
+  pacman: gnome-tweaks

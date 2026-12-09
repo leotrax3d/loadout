@@ -1,0 +1,16 @@
+id: vivaldi
+name: Vivaldi
+description:
+  de: Sehr anpassbarer Browser mit vielen Extras.
+  en: Highly customizable browser with many built-in tools.
+categories:
+  - browsers
+homepage: https://vivaldi.com/
+icon: vivaldi
+packages:
+  winget: Vivaldi.Vivaldi
+  choco: vivaldi
+  scoop: extras/vivaldi
+  pacman: vivaldi
+  flatpak: com.vivaldi.Vivaldi
+  snap: vivaldi

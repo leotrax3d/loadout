@@ -1,0 +1,13 @@
+id: tailscale
+name: Tailscale
+description:
+  de: Eigene Geräte sicher vernetzen.
+  en: Securely connect your own devices.
+categories:
+  - security
+homepage: https://tailscale.com/
+icon: tailscale
+packages:
+  winget: Tailscale.Tailscale
+  choco: tailscale
+  pacman: tailscale

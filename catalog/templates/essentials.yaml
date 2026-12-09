@@ -1,0 +1,9 @@
+id: essentials
+icon: sparkles
+name:
+  de: Grundausstattung
+  en: Essentials
+description:
+  de: Browser, Packprogramm, Medienplayer, PDF und Passwortmanager.
+  en: Browser, archiver, media player, PDF viewer and password manager.
+apps: [firefox, 7zip, vlc, sumatrapdf, okular, keepassxc, libreoffice, thunderbird, everything, powertoys, flatseal, fastfetch]

@@ -1,0 +1,14 @@
+id: protonvpn
+name: Proton VPN
+description:
+  de: VPN aus der Schweiz mit Gratis-Tarif.
+  en: Swiss VPN with a free plan.
+categories:
+  - security
+homepage: https://protonvpn.com/
+icon: protonvpn
+packages:
+  winget: Proton.ProtonVPN
+  choco: protonvpn
+  pacman: proton-vpn-gtk-app
+  flatpak: com.protonvpn.www

@@ -1,0 +1,16 @@
+id: mpv
+name: mpv
+description:
+  de: Schlanker, skriptbarer Medienplayer.
+  en: Minimal, scriptable media player.
+categories:
+  - media
+homepage: https://mpv.io/
+icon: mpv
+packages:
+  choco: mpv
+  scoop: extras/mpv
+  apt: mpv
+  dnf: mpv
+  pacman: mpv
+  flatpak: io.mpv.Mpv

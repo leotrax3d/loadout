@@ -1,0 +1,147 @@
+{
+  "meta": {
+    "title": "Loadout – Programme für dein neues System",
+    "description": "Programme für Windows und Linux zusammenklicken und einen fertigen Installationsbefehl erhalten."
+  },
+  "header": {
+    "language": "Sprache",
+    "theme": "Farbschema",
+    "themeLight": "Hell",
+    "themeDark": "Dunkel",
+    "themeSystem": "System",
+    "source": "Quellcode auf GitHub"
+  },
+  "home": {
+    "headline": "Dein neues System, in einem Befehl.",
+    "lead": "Wähle dein Betriebssystem und deine Programme – Loadout erzeugt ein Installationsskript für winget, Chocolatey, Scoop, apt, dnf, pacman, AUR, Flatpak, Snap und Homebrew.",
+    "stepSystem": "1. System wählen",
+    "stepApps": "2. Programme auswählen",
+    "chooseSystemFirst": "Wähle oben ein System, um die passenden Programme zu sehen.",
+    "templates": "Schnellstart",
+    "templateAdded": "{count, plural, one {# App hinzugefügt} other {# Apps hinzugefügt}}",
+    "categories": "Kategorien",
+    "notOnSystem": "Für {system} nicht verfügbar",
+    "showUnavailable": "Auch Apps zeigen, die es für dieses System nicht gibt"
+  },
+  "footer": {
+    "license": "Open Source unter MIT-Lizenz",
+    "privacy": "Kein Tracking, keine Konten."
+  },
+  "systems": {
+    "windows": {
+      "name": "Windows",
+      "detail": "10 / 11"
+    },
+    "debian": {
+      "name": "Debian / Ubuntu",
+      "detail": "auch Linux Mint, Pop!_OS"
+    },
+    "fedora": {
+      "name": "Fedora",
+      "detail": "auch RHEL, Nobara"
+    },
+    "arch": {
+      "name": "Arch Linux",
+      "detail": "auch Manjaro, CachyOS"
+    }
+  },
+  "categories": {
+    "browsers": "Browser",
+    "communication": "Messenger & Mail",
+    "media": "Medien",
+    "office": "Office & Notizen",
+    "graphics": "Grafik & Design",
+    "development": "Entwicklung",
+    "gaming": "Gaming",
+    "utilities": "Werkzeuge",
+    "security": "Sicherheit & Datenschutz",
+    "system": "System & Laufzeiten"
+  },
+  "search": {
+    "label": "In allen Paketquellen suchen",
+    "placeholder": "Nach einer App suchen, z. B. „obsidian“ oder „htop“",
+    "loading": "Suche läuft …",
+    "noResults": "Keine Treffer für „{query}“.",
+    "catalog": "Kuratiert",
+    "sourceError": "{source} ist gerade nicht erreichbar – Treffer der anderen Quellen werden angezeigt.",
+    "add": "Hinzufügen",
+    "added": "Hinzugefügt",
+    "clear": "Suche leeren",
+    "minChars": "Mindestens 2 Zeichen eingeben.",
+    "results": "{count, plural, one {# Treffer} other {# Treffer}}",
+    "liveHint": "Treffer aus den Live-Paketquellen werden von Loadout nicht geprüft."
+  },
+  "cart": {
+    "title": "Deine Auswahl",
+    "count": "{count, plural, =0 {Keine Apps} one {# App} other {# Apps}}",
+    "empty": "Noch nichts ausgewählt. Wähle links Programme aus oder nutze eine Vorlage.",
+    "source": "Quelle für {name}",
+    "remove": "{name} entfernen",
+    "clear": "Alle entfernen",
+    "unavailable": "Keine Quelle für {system}",
+    "unavailableHint": "Diese Apps gibt es nicht für {system}, sie werden nicht installiert:",
+    "export": "Installationsbefehl holen",
+    "open": "Auswahl anzeigen",
+    "warnings": "Gut zu wissen"
+  },
+  "warnings": {
+    "admin": "Administratorrechte (sudo / UAC) werden benötigt.",
+    "reboot": "Danach ist eventuell ein Neustart nötig ({apps}).",
+    "bootstrap": "Diese Paketmanager werden installiert, falls sie fehlen: {managers}.",
+    "snapArch": "Snap ist auf Arch nicht vorinstalliert: snapd wird aus dem AUR gebaut und aktiviert.",
+    "aur": "AUR-Pakete werden von der Community aus dem Quellcode gebaut – das dauert länger und erfordert Vertrauen in die Paketbetreuer.",
+    "scoopAdmin": "Scoop soll ohne Administratorrechte laufen. Starte den Befehl in einer normalen PowerShell; Loadout fragt nur für winget/Chocolatey nach Adminrechten.",
+    "pacmanUpgrade": "Auf Arch führt Loadout zuerst ein vollständiges Systemupdate (pacman -Syu) aus, weil Teil-Updates nicht unterstützt werden.",
+    "brewNonRoot": "Homebrew- und AUR-Pakete werden als dein normaler Benutzer installiert – starte das Skript nicht als root."
+  },
+  "export": {
+    "title": "Installationsbefehl",
+    "description": "Alles wird in deinem Browser erzeugt. Sieh dir Skripte aus dem Internet an, bevor du sie ausführst.",
+    "action": "Modus",
+    "actions": {
+      "install": "Installieren",
+      "update": "Aktualisieren",
+      "uninstall": "Deinstallieren"
+    },
+    "tabOneLiner": "Einzeiler",
+    "tabCommand": "Kompletter Befehl",
+    "tabFile": "Skript-Datei",
+    "tabShare": "Teilen",
+    "oneLinerIntro": "Ein kurzer Befehl, der genau dieses Loadout von {host} lädt. Loadouts sind unveränderlich: Jede Änderung ergibt einen neuen Link.",
+    "createShortLink": "Kurzlink erstellen",
+    "creating": "Wird erstellt …",
+    "shortLinkError": "Der Kurzlink konnte nicht erstellt werden. Nutze stattdessen den kompletten Befehl oder die Skript-Datei.",
+    "runIn": "Ausführen in:",
+    "runInWindows": "PowerShell (normales Fenster, nicht als Administrator)",
+    "runInLinux": "einem Terminal",
+    "dryRunHint": "Mit {flag} siehst du nur, was passieren würde – ohne etwas zu ändern.",
+    "commandIntro": "Einfügen in {shell}. Braucht keinen Server.",
+    "fileIntro": "Skript herunterladen und ausführen:",
+    "download": "{file} herunterladen",
+    "shareIntro": "Wer diesen Link öffnet, bekommt genau diese Auswahl im Editor. Die Auswahl steckt nur im Link.",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "preview": "Ganzes Skript ansehen",
+    "hidePreview": "Skript ausblenden",
+    "reviewHint": "Sieh dir Skripte aus dem Internet immer an, bevor du sie ausführst.",
+    "lines": "{count} Zeilen"
+  },
+  "common": {
+    "close": "Schließen",
+    "loading": "Wird geladen …",
+    "error": "Etwas ist schiefgelaufen.",
+    "retry": "Erneut versuchen",
+    "edit": "In Loadout bearbeiten"
+  },
+  "loadoutPage": {
+    "title": "Loadout {id}",
+    "for": "Für {system}",
+    "packages": "Pakete",
+    "source": "Quelle",
+    "oneLiner": "Einzeiler",
+    "notFound": "Loadout nicht gefunden",
+    "notFoundText": "Dieses Loadout gibt es nicht (mehr). Prüfe den Link oder erstelle ein neues.",
+    "toHome": "Neues Loadout erstellen",
+    "created": "Erstellt am {date}"
+  }
+}

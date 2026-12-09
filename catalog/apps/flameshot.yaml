@@ -1,0 +1,18 @@
+id: flameshot
+name: Flameshot
+description:
+  de: Screenshots mit Markierungswerkzeugen.
+  en: Screenshots with annotation tools.
+categories:
+  - graphics
+  - utilities
+homepage: https://flameshot.org/
+packages:
+  winget: Flameshot.Flameshot
+  choco: flameshot
+  scoop: extras/flameshot
+  apt: flameshot
+  dnf: flameshot
+  pacman: flameshot
+  flatpak: org.flameshot.Flameshot
+  snap: flameshot

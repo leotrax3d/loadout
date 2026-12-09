@@ -1,0 +1,19 @@
+id: gimp
+name: GIMP
+description:
+  de: Bildbearbeitung als freie Photoshop-Alternative.
+  en: Image editor, a free Photoshop alternative.
+categories:
+  - graphics
+homepage: https://www.gimp.org/
+icon: gimp
+popular: true
+packages:
+  winget: GIMP.GIMP.3
+  choco: gimp
+  scoop: extras/gimp
+  apt: gimp
+  dnf: gimp
+  pacman: gimp
+  flatpak: org.gimp.GIMP
+  snap: gimp

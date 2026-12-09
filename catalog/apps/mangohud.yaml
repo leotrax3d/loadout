@@ -1,0 +1,12 @@
+id: mangohud
+name: MangoHud
+description:
+  de: FPS- und Hardware-Anzeige in Spielen.
+  en: FPS and hardware overlay for games.
+categories:
+  - gaming
+homepage: https://github.com/flightlessmango/MangoHud
+packages:
+  apt: mangohud
+  dnf: mangohud
+  pacman: mangohud

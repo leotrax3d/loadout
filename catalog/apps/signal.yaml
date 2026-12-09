@@ -1,0 +1,17 @@
+id: signal
+name: Signal
+description:
+  de: Verschlüsselter Messenger für Desktop.
+  en: End-to-end encrypted messenger for desktop.
+categories:
+  - communication
+homepage: https://signal.org/
+icon: signal
+popular: true
+packages:
+  winget: OpenWhisperSystems.Signal
+  choco: signal
+  scoop: extras/signal
+  pacman: signal-desktop
+  flatpak: org.signal.Signal
+  snap: signal-desktop

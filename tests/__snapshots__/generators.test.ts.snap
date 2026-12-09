@@ -1,0 +1,1112 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`generators > matches snapshots 1`] = `
+"<#
+  Loadout 1.0.0 – Windows
+  Generated: 2026-01-01
+  Edit: https://loadout.vercel.app/abc12345
+
+  Usage: .\\loadout.ps1 [-Action Install|Update|Uninstall] [-DryRun]
+
+  Packages:
+    - Firefox (winget: Mozilla.Firefox)
+    - VLC (choco: vlc)
+    - Visual Studio Code (scoop: extras/vscode)
+
+  Review scripts from the internet before running them.
+#>
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingWriteHost', '', Justification = 'Interactive installer output')]
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingInvokeExpression', '', Justification = 'Official package manager installers')]
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = '-DryRun is provided')]
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', '', Justification = 'Parameters are read by the runtime')]
+[CmdletBinding()]
+param(
+    [ValidateSet('Install', 'Update', 'Uninstall')]
+    [string]$Action = 'Install',
+    [switch]$DryRun,
+    # Internal parameters used when restarting as administrator
+    [switch]$OnlyElevated,
+    [int]$Offset = 0,
+    [int]$Total = 0,
+    [string]$ResultFile = '',
+    [string]$LogPath = ''
+)
+
+$LoadoutVersion = '1.0.0'
+$LoadoutSelfUrl = ''
+
+$M = @{
+    WOULD_RUN = 'would run'
+    NOT_WINDOWS = 'This script is for Windows.'
+    BOOTSTRAP = 'Installing package manager:'
+    BOOTSTRAP_FAILED = 'Could not install package manager:'
+    MANAGER_UNAVAILABLE = 'Package manager not available:'
+    MODE_INSTALL = 'Install'
+    MODE_UPDATE = 'Update'
+    MODE_UNINSTALL = 'Uninstall'
+    PACKAGES = 'packages'
+    DRY_RUN_NOTE = 'Dry run – nothing will be changed.'
+    LOG_FILE = 'Log file'
+    ALREADY_INSTALLED = 'already installed'
+    NOT_INSTALLED = 'not installed'
+    STATUS_OK = 'done'
+    STATUS_DRYRUN = 'dry run'
+    STATUS_FAILED = 'failed'
+    NO_UPDATE = 'already up to date'
+    SEE_LOG = 'see log file'
+    SUMMARY = 'Summary'
+    COUNT_OK = 'Done'
+    COUNT_SKIPPED = 'Skipped'
+    COUNT_FAILED = 'Failed'
+    REBOOT = 'A restart is recommended to finish the installation.'
+    WINGET_MISSING = 'winget is not available. Install the ''App Installer'' from the Microsoft Store: https://apps.microsoft.com/detail/9NBLGGH4NNS1'
+    NEED_ADMIN = 'Administrator rights are needed for winget and Chocolatey. Starting an elevated PowerShell window …'
+    ELEVATION_FAILED = 'Could not start as administrator. Open PowerShell with ''Run as administrator'' and run the command again.'
+    SCOOP_ADMIN = 'Running as administrator: Scoop is installed with its official -RunAsAdmin option.'
+}
+
+# Packages (validated against strict allow-lists before generation)
+$Packages = @(
+    [pscustomobject]@{ Name = 'Firefox'; Source = 'winget'; Id = 'Mozilla.Firefox'; Reboot = $false },
+    [pscustomobject]@{ Name = 'VLC'; Source = 'choco'; Id = 'vlc'; Reboot = $false },
+    [pscustomobject]@{ Name = 'Visual Studio Code'; Source = 'scoop'; Id = 'extras/vscode'; Reboot = $false }
+)
+
+# ---------------------------------------------------------------------------
+# Loadout runtime (static part, identical for every loadout)
+# ---------------------------------------------------------------------------
+
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { Write-Verbose 'console encoding unchanged' }
+
+# Captured so the script can restart itself as administrator even when it was
+# started from a pasted command or a script block (LOADOUT-SELF-MARKER).
+$LoadoutSelf = $MyInvocation.MyCommand.ScriptBlock
+
+if ($env:OS -ne 'Windows_NT') {
+    Write-Host $M.NOT_WINDOWS -ForegroundColor Red
+    return
+}
+
+if (-not $LogPath) {
+    $LogPath = Join-Path ([System.IO.Path]::GetTempPath()) ('loadout-{0}.log' -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
+}
+
+function Write-LoadoutLog {
+    param([string]$Text)
+    try { Add-Content -LiteralPath $LogPath -Value $Text -Encoding UTF8 } catch { Write-Verbose 'log not writable' }
+}
+
+function Write-Note {
+    param([string]$Text, [string]$Color = 'Gray')
+    Write-Host $Text -ForegroundColor $Color
+    Write-LoadoutLog $Text
+}
+
+function Test-Admin {
+    try {
+        $identity = [System.Security.Principal.WindowsIdentity]::GetCurrent()
+        $principal = New-Object System.Security.Principal.WindowsPrincipal($identity)
+        return $principal.IsInRole([System.Security.Principal.WindowsBuiltInRole]::Administrator)
+    } catch {
+        return $false
+    }
+}
+
+function Update-SessionPath {
+    $machine = [System.Environment]::GetEnvironmentVariable('Path', 'Machine')
+    $user = [System.Environment]::GetEnvironmentVariable('Path', 'User')
+    $env:Path = (@($machine, $user, $env:Path) | Where-Object { $_ }) -join ';'
+}
+
+# Runs a native command, logs its output and returns the exit code.
+function Invoke-Logged {
+    param([string]$FilePath, [string[]]$ArgumentList)
+    if ($DryRun) {
+        Write-Host ('    {0}: {1} {2}' -f $M.WOULD_RUN, $FilePath, ($ArgumentList -join ' ')) -ForegroundColor DarkGray
+        return 0
+    }
+    Write-LoadoutLog ('+ {0} {1}' -f $FilePath, ($ArgumentList -join ' '))
+    $ErrorActionPreference = 'Continue'
+    try {
+        & $FilePath @ArgumentList 2>&1 | ForEach-Object { Write-LoadoutLog ([string]$_) }
+        $code = $LASTEXITCODE
+    } catch {
+        Write-LoadoutLog ([string]$_)
+        $code = 1
+    }
+    if ($null -eq $code) { $code = 0 }
+    return [int]$code
+}
+
+# ---------------------------------------------------------------- package managers
+
+$script:ManagerState = @{}
+$script:IsAdmin = Test-Admin
+
+function Get-ScoopRoot {
+    if ($env:SCOOP) { return $env:SCOOP }
+    return (Join-Path $env:USERPROFILE 'scoop')
+}
+
+function Get-ChocoRoot {
+    if ($env:ChocolateyInstall) { return $env:ChocolateyInstall }
+    return (Join-Path $env:ProgramData 'chocolatey')
+}
+
+function Initialize-Winget {
+    if (Get-Command winget -ErrorAction SilentlyContinue) { return $true }
+    Write-Note ('    ' + $M.WINGET_MISSING) 'Red'
+    return $false
+}
+
+function Initialize-Choco {
+    if (Get-Command choco -ErrorAction SilentlyContinue) { return $true }
+    $exe = Join-Path (Get-ChocoRoot) 'bin\\choco.exe'
+    if (Test-Path -LiteralPath $exe) { Update-SessionPath; return $true }
+    if ($Action -ne 'Install') { return $false }
+    Write-Note ('==> {0} Chocolatey' -f $M.BOOTSTRAP) 'Cyan'
+    if ($DryRun) { return $true }
+    try {
+        Set-ExecutionPolicy Bypass -Scope Process -Force
+        [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072
+        $installer = (New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1')
+        & ([scriptblock]::Create($installer)) *>&1 | ForEach-Object { Write-LoadoutLog ([string]$_) }
+        Update-SessionPath
+        return [bool](Get-Command choco -ErrorAction SilentlyContinue)
+    } catch {
+        Write-LoadoutLog ([string]$_)
+        Write-Note ('    {0} Chocolatey' -f $M.BOOTSTRAP_FAILED) 'Red'
+        return $false
+    }
+}
+
+function Initialize-Scoop {
+    param([string[]]$Buckets)
+    if (-not (Get-Command scoop -ErrorAction SilentlyContinue)) {
+        if ($Action -ne 'Install') { return $false }
+        Write-Note ('==> {0} Scoop' -f $M.BOOTSTRAP) 'Cyan'
+        if (-not $DryRun) {
+            try {
+                Set-ExecutionPolicy RemoteSigned -Scope Process -Force
+                $installer = Invoke-RestMethod -UseBasicParsing -Uri 'https://get.scoop.sh'
+                if ($script:IsAdmin) {
+                    # Scoop refuses to install as administrator unless explicitly asked to.
+                    Write-Note ('    ' + $M.SCOOP_ADMIN) 'Yellow'
+                    & ([scriptblock]::Create($installer)) -RunAsAdmin *>&1 | ForEach-Object { Write-LoadoutLog ([string]$_) }
+                } else {
+                    & ([scriptblock]::Create($installer)) *>&1 | ForEach-Object { Write-LoadoutLog ([string]$_) }
+                }
+                $env:Path = (Join-Path (Get-ScoopRoot) 'shims') + ';' + $env:Path
+            } catch {
+                Write-LoadoutLog ([string]$_)
+            }
+            if (-not (Get-Command scoop -ErrorAction SilentlyContinue)) {
+                Write-Note ('    {0} Scoop' -f $M.BOOTSTRAP_FAILED) 'Red'
+                return $false
+            }
+        }
+    }
+    if ($Action -eq 'Install') {
+        $extraBuckets = @($Buckets | Where-Object { $_ -ne 'main' })
+        if ($extraBuckets.Count -gt 0) {
+            if (-not (Test-Path -LiteralPath (Join-Path (Get-ScoopRoot) 'apps\\git\\current'))) {
+                $null = Invoke-Logged 'scoop' @('install', 'git')
+            }
+            foreach ($bucket in $extraBuckets) {
+                if (-not (Test-Path -LiteralPath (Join-Path (Get-ScoopRoot) ('buckets\\' + $bucket)))) {
+                    $null = Invoke-Logged 'scoop' @('bucket', 'add', $bucket)
+                }
+            }
+        }
+    }
+    return $true
+}
+
+function Initialize-Manager {
+    param([string]$Source)
+    if ($script:ManagerState.ContainsKey($Source)) { return $script:ManagerState[$Source] }
+    switch ($Source) {
+        'winget' { $ok = Initialize-Winget }
+        'choco' { $ok = Initialize-Choco }
+        'scoop' {
+            $buckets = @($Packages | Where-Object { $_.Source -eq 'scoop' } | ForEach-Object { ($_.Id -split '/')[0] } | Sort-Object -Unique)
+            $ok = Initialize-Scoop -Buckets $buckets
+        }
+        default { $ok = $false }
+    }
+    $script:ManagerState[$Source] = $ok
+    return $ok
+}
+
+function Get-ScoopName {
+    param([string]$Id)
+    return ($Id -split '/')[-1]
+}
+
+function Test-PackageInstalled {
+    param($Package)
+    switch ($Package.Source) {
+        'winget' {
+            if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { return $false }
+            $ErrorActionPreference = 'Continue'
+            $output = & winget list --id $Package.Id -e --accept-source-agreements 2>&1 | Out-String
+            return ($LASTEXITCODE -eq 0 -and $output -match [regex]::Escape($Package.Id))
+        }
+        'choco' {
+            return (Test-Path -LiteralPath (Join-Path (Get-ChocoRoot) ('lib\\' + $Package.Id)))
+        }
+        'scoop' {
+            return (Test-Path -LiteralPath (Join-Path (Get-ScoopRoot) ('apps\\' + (Get-ScoopName $Package.Id) + '\\current')))
+        }
+    }
+    return $false
+}
+
+# Exit codes that mean "nothing to do" or "success, restart required".
+$WingetNoop = @(-1978335189, -1978335135)
+$WingetReboot = @(-1978334967, -1978334966)
+$ChocoReboot = @(1641, 3010)
+
+function Invoke-PackageAction {
+    param($Package)
+    $id = $Package.Id
+    switch ($Package.Source) {
+        'winget' {
+            $common = @('--id', $id, '-e', '--accept-source-agreements', '--disable-interactivity')
+            switch ($Action) {
+                'Install' { $code = Invoke-Logged 'winget' (@('install') + $common + @('--source', 'winget', '--accept-package-agreements', '--silent')) }
+                'Update' { $code = Invoke-Logged 'winget' (@('upgrade') + $common + @('--source', 'winget', '--accept-package-agreements', '--silent')) }
+                'Uninstall' { $code = Invoke-Logged 'winget' (@('uninstall') + $common + @('--silent')) }
+            }
+            if ($code -eq 0) { return 'ok' }
+            if ($WingetNoop -contains $code) { return 'noop' }
+            if ($WingetReboot -contains $code) { return 'reboot' }
+            return 'failed'
+        }
+        'choco' {
+            $verb = @{ Install = 'install'; Update = 'upgrade'; Uninstall = 'uninstall' }[$Action]
+            $code = Invoke-Logged 'choco' @($verb, $id, '-y', '--no-progress')
+            if ($code -eq 0) { return 'ok' }
+            if ($ChocoReboot -contains $code) { return 'reboot' }
+            return 'failed'
+        }
+        'scoop' {
+            $name = Get-ScoopName $id
+            switch ($Action) {
+                'Install' { $null = Invoke-Logged 'scoop' @('install', $id) }
+                'Update' { $null = Invoke-Logged 'scoop' @('update', $name) }
+                'Uninstall' { $null = Invoke-Logged 'scoop' @('uninstall', $name) }
+            }
+            if ($DryRun) { return 'ok' }
+            # scoop does not report errors through exit codes: check the result instead.
+            $present = Test-PackageInstalled $Package
+            if (($Action -eq 'Uninstall') -ne $present) { return 'ok' }
+            return 'failed'
+        }
+    }
+    return 'failed'
+}
+
+# ---------------------------------------------------------------- main
+
+$Results = New-Object System.Collections.Generic.List[object]
+
+function Add-Result {
+    param($Package, [string]$Status, [string]$Detail, [bool]$Reboot = $false)
+    $Results.Add([pscustomobject]@{
+        Name = $Package.Name
+        Source = $Package.Source
+        Id = $Package.Id
+        Status = $Status
+        Detail = $Detail
+        Reboot = $Reboot
+    })
+}
+
+function Invoke-Package {
+    param($Package, [int]$Index, [int]$Total)
+    Write-Host ('[{0}/{1}] ' -f $Index, $Total) -ForegroundColor Cyan -NoNewline
+    Write-Host ('{0} ({1}) …' -f $Package.Name, $Package.Source)
+    Write-LoadoutLog ('[{0}/{1}] {2} ({3}: {4})' -f $Index, $Total, $Package.Name, $Package.Source, $Package.Id)
+
+    $installed = Test-PackageInstalled $Package
+    if ($Action -eq 'Install' -and $installed) {
+        Write-Host ('    ' + $M.ALREADY_INSTALLED) -ForegroundColor DarkGray
+        Add-Result $Package 'skipped' $M.ALREADY_INSTALLED
+        return
+    }
+    if ($Action -ne 'Install' -and -not $installed) {
+        Write-Host ('    ' + $M.NOT_INSTALLED) -ForegroundColor DarkGray
+        Add-Result $Package 'skipped' $M.NOT_INSTALLED
+        return
+    }
+    if (-not (Initialize-Manager $Package.Source)) {
+        Write-Host ('    {0} {1}' -f $M.MANAGER_UNAVAILABLE, $Package.Source) -ForegroundColor Red
+        Add-Result $Package 'failed' ('{0} {1}' -f $M.MANAGER_UNAVAILABLE, $Package.Source)
+        return
+    }
+
+    $outcome = Invoke-PackageAction $Package
+    if ($DryRun) {
+        Add-Result $Package 'dryrun' $M.STATUS_DRYRUN
+    } elseif ($outcome -eq 'noop') {
+        Write-Host ('    ' + $M.NO_UPDATE) -ForegroundColor DarkGray
+        Add-Result $Package 'skipped' $M.NO_UPDATE
+    } elseif ($outcome -eq 'ok' -or $outcome -eq 'reboot') {
+        Write-Host ('    ✓ ' + $M.STATUS_OK) -ForegroundColor Green
+        $reboot = ($outcome -eq 'reboot') -or ($Package.Reboot -and $Action -ne 'Uninstall')
+        Add-Result $Package 'ok' $M.STATUS_OK $reboot
+    } else {
+        Write-Host ('    ✗ {0} ({1})' -f $M.STATUS_FAILED, $M.SEE_LOG) -ForegroundColor Red
+        Add-Result $Package 'failed' $M.STATUS_FAILED
+    }
+}
+
+function Invoke-PackageList {
+    param([object[]]$List, [int]$Offset, [int]$Total)
+    $i = $Offset
+    foreach ($package in $List) {
+        $i++
+        Invoke-Package $package $i $Total
+    }
+}
+
+function Start-Elevated {
+    param([object[]]$List, [int]$Offset, [int]$Total)
+    $resultPath = Join-Path ([System.IO.Path]::GetTempPath()) ('loadout-result-{0}.json' -f [guid]::NewGuid())
+    $argText = "-Action $Action -OnlyElevated -Offset $Offset -Total $Total -ResultFile '$($resultPath -replace "'", "''")' -LogPath '$($LogPath -replace "'", "''")'"
+    $command = $null
+    if ($PSCommandPath) {
+        $command = "& '$($PSCommandPath -replace "'", "''")' $argText"
+    } elseif ($LoadoutSelfUrl) {
+        $command = "& ([scriptblock]::Create((Invoke-RestMethod -UseBasicParsing -Uri '$LoadoutSelfUrl'))) $argText"
+    } elseif ($LoadoutSelf -and $LoadoutSelf.ToString().Contains('LOADOUT-SELF-MARKER')) {
+        $tempScript = Join-Path ([System.IO.Path]::GetTempPath()) ('loadout-{0}.ps1' -f [guid]::NewGuid())
+        [System.IO.File]::WriteAllText($tempScript, $LoadoutSelf.ToString(), (New-Object System.Text.UTF8Encoding $true))
+        $command = "& '$($tempScript -replace "'", "''")' $argText"
+    }
+    if (-not $command) { return $false }
+
+    $exe = (Get-Process -Id $PID).Path
+    if (-not $exe) { $exe = 'powershell.exe' }
+    $encoded = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($command))
+    try {
+        $process = Start-Process -FilePath $exe -Verb RunAs -Wait -PassThru -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', $encoded)
+        Write-LoadoutLog ('elevated process exit code: {0}' -f $process.ExitCode)
+    } catch {
+        Write-LoadoutLog ([string]$_)
+        return $false
+    }
+    if (-not (Test-Path -LiteralPath $resultPath)) { return $false }
+    foreach ($entry in @(Get-Content -LiteralPath $resultPath -Raw -Encoding UTF8 | ConvertFrom-Json)) {
+        $Results.Add($entry)
+    }
+    Remove-Item -LiteralPath $resultPath -ErrorAction SilentlyContinue
+    return $true
+}
+
+function Write-Summary {
+    Write-Host ''
+    Write-Host $M.SUMMARY -ForegroundColor White
+    foreach ($r in $Results) {
+        switch ($r.Status) {
+            'ok' { $color = 'Green'; $mark = '✓' }
+            'dryrun' { $color = 'Yellow'; $mark = '~' }
+            'skipped' { $color = 'DarkGray'; $mark = '–' }
+            default { $color = 'Red'; $mark = '✗' }
+        }
+        Write-Host ('  {0} {1,-28} {2,-8} {3}' -f $mark, $r.Name, $r.Source, $r.Detail) -ForegroundColor $color
+    }
+    $ok = @($Results | Where-Object { $_.Status -eq 'ok' -or $_.Status -eq 'dryrun' }).Count
+    $skipped = @($Results | Where-Object { $_.Status -eq 'skipped' }).Count
+    $failed = @($Results | Where-Object { $_.Status -eq 'failed' }).Count
+    Write-Host ''
+    Write-Host ('  {0}: {1}   {2}: {3}   {4}: {5}' -f $M.COUNT_OK, $ok, $M.COUNT_SKIPPED, $skipped, $M.COUNT_FAILED, $failed)
+    if (@($Results | Where-Object { $_.Reboot }).Count -gt 0) {
+        Write-Host ''
+        Write-Host $M.REBOOT -ForegroundColor Yellow
+    }
+    Write-Host ''
+    Write-Host ('{0}: {1}' -f $M.LOG_FILE, $LogPath) -ForegroundColor DarkGray
+    return $failed
+}
+
+$total = if ($Total -gt 0) { $Total } else { @($Packages).Count }
+$scoopPackages = @($Packages | Where-Object { $_.Source -eq 'scoop' })
+$adminPackages = @($Packages | Where-Object { $_.Source -ne 'scoop' })
+
+if ($OnlyElevated) {
+    # Child process started by Start-Elevated: handle winget/Chocolatey only and report back.
+    Invoke-PackageList $adminPackages $Offset $total
+    if ($ResultFile) {
+        $json = ConvertTo-Json -InputObject @($Results.ToArray()) -Depth 3
+        [System.IO.File]::WriteAllText($ResultFile, $json, (New-Object System.Text.UTF8Encoding $false))
+    }
+    return
+}
+
+$modeLabel = @{ Install = $M.MODE_INSTALL; Update = $M.MODE_UPDATE; Uninstall = $M.MODE_UNINSTALL }[$Action]
+Write-Host ''
+Write-Host ('Loadout {0} · Windows · {1} · {2} {3}' -f $LoadoutVersion, $modeLabel, $total, $M.PACKAGES) -ForegroundColor White
+if ($DryRun) { Write-Host $M.DRY_RUN_NOTE -ForegroundColor Yellow }
+Write-Host ('{0}: {1}' -f $M.LOG_FILE, $LogPath) -ForegroundColor DarkGray
+Write-Host ''
+
+# Scoop first and without elevation (Scoop is meant to run as a normal user).
+Invoke-PackageList $scoopPackages 0 $total
+
+if ($adminPackages.Count -gt 0) {
+    if ($script:IsAdmin -or $DryRun) {
+        Invoke-PackageList $adminPackages $scoopPackages.Count $total
+    } else {
+        Write-Note $M.NEED_ADMIN 'Yellow'
+        if (-not (Start-Elevated $adminPackages $scoopPackages.Count $total)) {
+            Write-Note $M.ELEVATION_FAILED 'Red'
+            foreach ($package in $adminPackages) { Add-Result $package 'failed' $M.ELEVATION_FAILED }
+        }
+    }
+}
+
+$failedCount = Write-Summary
+$global:LASTEXITCODE = if ($failedCount -gt 0) { 1 } else { 0 }
+# Only end the process when running as a script file; 'exit' would close the
+# user's console when started via "irm … | iex".
+if ($PSCommandPath) { exit $global:LASTEXITCODE }
+"
+`;
+
+exports[`generators > matches snapshots 2`] = `
+"#!/usr/bin/env bash
+#
+# Loadout 1.0.0 – Arch/Manjaro/CachyOS
+# Generated: 2026-01-01
+# Edit: https://loadout.vercel.app/abc12345
+#
+# Usage: bash loadout.sh [--update | --uninstall] [--dry-run] [--yes]
+#
+# Packages:
+#   - Git (pacman: git)
+#   - Visual Studio Code (aur: visual-studio-code-bin)
+#   - Discord (flatpak: com.discordapp.Discord)
+#
+# Review scripts from the internet before running them.
+
+set -euo pipefail
+
+LOADOUT_VERSION='1.0.0'
+LOADOUT_SYSTEM='arch'
+LOADOUT_DEFAULT_ACTION='install'
+LOADOUT_SYSTEM_LABEL='Arch/Manjaro/CachyOS'
+EXPECTED_OS_IDS='arch manjaro cachyos endeavouros garuda artix'
+
+# Messages
+M_USAGE='Aufruf: loadout.sh [Optionen]'
+M_UNKNOWN_OPTION='Unbekannte Option:'
+M_WOULD_RUN='würde ausführen'
+M_NEEDS_NON_ROOT='Dieser Schritt darf nicht als root laufen. Starte das Skript als normaler Benutzer (es nutzt sudo, wo nötig).'
+M_NOT_LINUX='Dieses Skript ist für Linux.'
+M_OS_MISMATCH='Dieses Loadout wurde für ein anderes System erstellt:'
+M_CONTINUE_ANYWAY='Trotzdem fortfahren?'
+M_ABORTED='Abgebrochen.'
+M_NO_SUDO='Administratorrechte (sudo) werden benötigt, sind aber nicht verfügbar.'
+M_SUDO_PROMPT='Administratorrechte werden benötigt – eventuell wirst du nach deinem Passwort gefragt.'
+M_REFRESHING='Paketlisten werden aktualisiert:'
+M_BOOTSTRAP='Paketmanager wird installiert:'
+M_BOOTSTRAP_FAILED='Paketmanager konnte nicht installiert werden:'
+M_MANAGER_UNAVAILABLE='Paketmanager nicht verfügbar:'
+M_MODE_INSTALL='Installieren'
+M_MODE_UPDATE='Aktualisieren'
+M_MODE_UNINSTALL='Deinstallieren'
+M_PACKAGES='Pakete'
+M_DRY_RUN_NOTE='Probelauf – es wird nichts verändert.'
+M_LOG_FILE='Log-Datei'
+M_ALREADY_INSTALLED='bereits installiert'
+M_NOT_INSTALLED='nicht installiert'
+M_STATUS_OK='erledigt'
+M_STATUS_DRYRUN='Probelauf'
+M_STATUS_FAILED='fehlgeschlagen'
+M_SEE_LOG='siehe Log-Datei'
+M_SUMMARY='Zusammenfassung'
+M_COUNT_OK='Erledigt'
+M_COUNT_SKIPPED='Übersprungen'
+M_COUNT_FAILED='Fehlgeschlagen'
+M_REBOOT='Ein Neustart wird empfohlen, um die Installation abzuschließen.'
+
+# Packages (validated against strict allow-lists before generation)
+PKG_NAME=('Git' 'Visual Studio Code' 'Discord')
+PKG_SOURCE=('pacman' 'aur' 'flatpak')
+PKG_ID=('git' 'visual-studio-code-bin' 'com.discordapp.Discord')
+PKG_REBOOT=(0 1 0)
+
+# ---------------------------------------------------------------------------
+# Loadout runtime (static part, identical for every loadout)
+# ---------------------------------------------------------------------------
+
+ACTION="$LOADOUT_DEFAULT_ACTION"
+DRY_RUN=0
+ASSUME_YES=0
+
+usage() {
+  printf '%s\\n' "$M_USAGE"
+  printf '  %s\\n' \\
+    '--install      (default)' \\
+    '--update' \\
+    '--uninstall' \\
+    '--dry-run, -n' \\
+    '--yes, -y' \\
+    '--help, -h'
+}
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --install) ACTION='install' ;;
+    --update) ACTION='update' ;;
+    --uninstall) ACTION='uninstall' ;;
+    --dry-run | -n) DRY_RUN=1 ;;
+    --yes | -y) ASSUME_YES=1 ;;
+    --help | -h)
+      usage
+      exit 0
+      ;;
+    *)
+      printf '%s %s\\n' "$M_UNKNOWN_OPTION" "$1" >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+  shift
+done
+
+if [ -t 1 ] && [ -z "\${NO_COLOR:-}" ]; then
+  C_RESET=$'\\033[0m'
+  C_BOLD=$'\\033[1m'
+  C_DIM=$'\\033[2m'
+  C_RED=$'\\033[31m'
+  C_GREEN=$'\\033[32m'
+  C_YELLOW=$'\\033[33m'
+  C_BLUE=$'\\033[34m'
+  C_CYAN=$'\\033[36m'
+else
+  C_RESET='' C_BOLD='' C_DIM='' C_RED='' C_GREEN='' C_YELLOW='' C_BLUE='' C_CYAN=''
+fi
+
+LOG_FILE="$(mktemp "\${TMPDIR:-/tmp}/loadout-XXXXXXXX")"
+mv "$LOG_FILE" "$LOG_FILE.log" && LOG_FILE="$LOG_FILE.log"
+
+log() { printf '%s\\n' "$*" >>"$LOG_FILE"; }
+info() {
+  printf '%s\\n' "\${C_BLUE}==>\${C_RESET} $*"
+  log "==> $*"
+}
+warn() {
+  printf '%s\\n' "\${C_YELLOW}!!  $*\${C_RESET}" >&2
+  log "!!  $*"
+}
+error() {
+  printf '%s\\n' "\${C_RED}✗   $*\${C_RESET}" >&2
+  log "ERROR $*"
+}
+
+# Run a command, sending its output to the log file. In dry-run mode only print it.
+run() {
+  if [ "$DRY_RUN" = 1 ]; then
+    printf '%s\\n' "    \${C_DIM}\${M_WOULD_RUN}: $*\${C_RESET}"
+    return 0
+  fi
+  log "+ $*"
+  "$@" >>"$LOG_FILE" 2>&1
+}
+
+IS_ROOT=0
+[ "$(id -u)" -eq 0 ] && IS_ROOT=1
+
+as_root() {
+  if [ "$IS_ROOT" = 1 ]; then
+    run "$@"
+  else
+    run sudo "$@"
+  fi
+}
+
+# AUR helpers and Homebrew refuse to run as root: use the invoking user instead.
+TARGET_USER=''
+if [ "$IS_ROOT" = 1 ]; then
+  if [ -n "\${SUDO_USER:-}" ] && [ "\${SUDO_USER}" != 'root' ]; then
+    TARGET_USER="$SUDO_USER"
+  fi
+else
+  TARGET_USER="$(id -un)"
+fi
+
+as_user() {
+  if [ "$IS_ROOT" = 0 ]; then
+    run "$@"
+  elif [ -n "$TARGET_USER" ]; then
+    run sudo -u "$TARGET_USER" -H "$@"
+  else
+    error "$M_NEEDS_NON_ROOT"
+    return 1
+  fi
+}
+
+quiet() { "$@" >/dev/null 2>&1; }
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+confirm() {
+  # $1 = question. Returns 0 for yes. Reads from the terminal even when piped (curl | bash).
+  if [ "$ASSUME_YES" = 1 ]; then return 1; fi
+  if ! { : </dev/tty; } 2>/dev/null; then return 1; fi
+  local answer=''
+  printf '%s ' "$1 [y/N]" >/dev/tty
+  read -r answer </dev/tty || true
+  case "$answer" in
+    y | Y | yes | j | J | ja) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+check_os() {
+  if [ "$(uname -s)" != 'Linux' ]; then
+    error "$M_NOT_LINUX"
+    exit 2
+  fi
+  local ids=''
+  if [ -r /etc/os-release ]; then
+    ids="$(
+      # shellcheck source=/dev/null
+      . /etc/os-release
+      printf '%s %s' "\${ID:-}" "\${ID_LIKE:-}"
+    )"
+  fi
+  local want
+  for want in $EXPECTED_OS_IDS; do
+    case " $ids " in
+      *" $want "*) return 0 ;;
+    esac
+  done
+  warn "$M_OS_MISMATCH \${ids:-?} ≠ $LOADOUT_SYSTEM_LABEL"
+  if [ "$ASSUME_YES" = 1 ]; then
+    error "$M_ABORTED"
+    exit 2
+  fi
+  if confirm "$M_CONTINUE_ANYWAY"; then
+    return 0
+  fi
+  error "$M_ABORTED"
+  exit 2
+}
+
+SUDO_KEEPALIVE_PID=''
+# shellcheck disable=SC2317,SC2329 # invoked via trap
+cleanup() {
+  if [ -n "$SUDO_KEEPALIVE_PID" ]; then
+    kill "$SUDO_KEEPALIVE_PID" 2>/dev/null || true
+  fi
+}
+trap cleanup EXIT
+
+ensure_sudo() {
+  [ "$DRY_RUN" = 1 ] && return 0
+  [ "$IS_ROOT" = 1 ] && return 0
+  if ! have sudo; then
+    error "$M_NO_SUDO"
+    exit 2
+  fi
+  info "$M_SUDO_PROMPT"
+  if ! sudo -v; then
+    error "$M_NO_SUDO"
+    exit 2
+  fi
+  (
+    while kill -0 "$$" 2>/dev/null; do
+      sudo -n true 2>/dev/null || exit 0
+      sleep 50
+    done
+  ) &
+  SUDO_KEEPALIVE_PID=$!
+}
+
+# ---------------------------------------------------------------- package managers
+
+APT_UPDATED=0
+PACMAN_SYNCED=0
+AUR_HELPER=''
+BREW=''
+FLATHUB_READY=0
+SNAP_READY=0
+
+native_install() {
+  # Install helper packages with the distribution's own package manager.
+  case "$LOADOUT_SYSTEM" in
+    debian)
+      apt_refresh
+      as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y "$@"
+      ;;
+    fedora) as_root dnf install -y "$@" ;;
+    arch)
+      pacman_sync
+      as_root pacman -S --needed --noconfirm "$@"
+      ;;
+  esac
+}
+
+apt_refresh() {
+  [ "$APT_UPDATED" = 1 ] && return 0
+  info "$M_REFRESHING apt"
+  as_root env DEBIAN_FRONTEND=noninteractive apt-get update -y
+  APT_UPDATED=1
+}
+
+pacman_sync() {
+  [ "$PACMAN_SYNCED" = 1 ] && return 0
+  # Arch does not support partial upgrades, so sync and upgrade once.
+  info "$M_REFRESHING pacman (-Syu)"
+  as_root pacman -Syu --noconfirm
+  PACMAN_SYNCED=1
+}
+
+find_aur_helper() {
+  if have paru; then
+    AUR_HELPER='paru'
+  elif have yay; then
+    AUR_HELPER='yay'
+  fi
+}
+
+ensure_aur() {
+  find_aur_helper
+  [ -n "$AUR_HELPER" ] && return 0
+  if [ "$ACTION" != 'install' ]; then return 1; fi
+  if [ -z "$TARGET_USER" ]; then
+    error "$M_NEEDS_NON_ROOT"
+    return 1
+  fi
+  info "$M_BOOTSTRAP paru (AUR)"
+  native_install base-devel git || return 1
+  if [ "$DRY_RUN" = 1 ]; then
+    AUR_HELPER='paru'
+    return 0
+  fi
+  local dir
+  dir="$(mktemp -d)"
+  chmod 755 "$dir"
+  [ "$IS_ROOT" = 1 ] && chown "$TARGET_USER" "$dir"
+  if as_user git clone --depth 1 https://aur.archlinux.org/paru-bin.git "$dir/paru-bin" &&
+    (cd "$dir/paru-bin" && as_user makepkg -si --noconfirm); then
+    rm -rf "$dir"
+    AUR_HELPER='paru'
+    return 0
+  fi
+  rm -rf "$dir"
+  error "$M_BOOTSTRAP_FAILED paru"
+  return 1
+}
+
+ensure_flatpak() {
+  if ! have flatpak; then
+    if [ "$ACTION" != 'install' ]; then return 1; fi
+    info "$M_BOOTSTRAP Flatpak"
+    native_install flatpak || return 1
+  fi
+  if [ "$FLATHUB_READY" = 0 ] && [ "$ACTION" = 'install' ]; then
+    as_root flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || return 1
+    FLATHUB_READY=1
+  fi
+  return 0
+}
+
+ensure_snap() {
+  [ "$SNAP_READY" = 1 ] && return 0
+  if ! have snap; then
+    if [ "$ACTION" != 'install' ]; then return 1; fi
+    info "$M_BOOTSTRAP snapd"
+    case "$LOADOUT_SYSTEM" in
+      arch)
+        ensure_aur || return 1
+        aur_install snapd || return 1
+        as_root systemctl enable --now snapd.apparmor.service || true
+        ;;
+      *) native_install snapd || return 1 ;;
+    esac
+    as_root systemctl enable --now snapd.socket || true
+    if [ "$LOADOUT_SYSTEM" != 'debian' ] && [ ! -e /snap ]; then
+      as_root ln -s /var/lib/snapd/snap /snap || true
+    fi
+    if [ "$DRY_RUN" = 0 ]; then
+      as_root snap wait system seed.loaded || true
+    fi
+  fi
+  SNAP_READY=1
+  return 0
+}
+
+find_brew() {
+  if have brew; then
+    BREW="$(command -v brew)"
+    return 0
+  fi
+  local candidate
+  for candidate in /home/linuxbrew/.linuxbrew/bin/brew "\${HOME:-/nonexistent}/.linuxbrew/bin/brew"; do
+    if [ -x "$candidate" ]; then
+      BREW="$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
+ensure_brew() {
+  find_brew && return 0
+  if [ "$ACTION" != 'install' ]; then return 1; fi
+  if [ -z "$TARGET_USER" ]; then
+    error "$M_NEEDS_NON_ROOT"
+    return 1
+  fi
+  info "$M_BOOTSTRAP Homebrew"
+  case "$LOADOUT_SYSTEM" in
+    debian) native_install build-essential procps curl file git || return 1 ;;
+    fedora) native_install gcc gcc-c++ make procps-ng curl file git || return 1 ;;
+    arch) native_install base-devel procps-ng curl file git || return 1 ;;
+  esac
+  if [ "$DRY_RUN" = 1 ]; then
+    BREW='brew'
+    return 0
+  fi
+  local installer
+  installer="$(mktemp)"
+  chmod 644 "$installer"
+  if curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh -o "$installer" &&
+    as_user env NONINTERACTIVE=1 bash "$installer"; then
+    rm -f "$installer"
+    find_brew && return 0
+  fi
+  rm -f "$installer"
+  error "$M_BOOTSTRAP_FAILED Homebrew"
+  return 1
+}
+
+# Returns 0 when the package manager for $1 is usable (installing it if needed).
+ensure_manager() {
+  case "$1" in
+    apt) have apt-get ;;
+    dnf) have dnf ;;
+    pacman) have pacman ;;
+    aur) ensure_aur ;;
+    flatpak) ensure_flatpak ;;
+    snap) ensure_snap ;;
+    brew) ensure_brew ;;
+    *) return 1 ;;
+  esac
+}
+
+snap_name() { printf '%s' "\${1%:classic}"; }
+
+is_installed() {
+  local source="$1" id="$2"
+  case "$source" in
+    apt)
+      # shellcheck disable=SC2016
+      dpkg-query -W -f='\${Status}' "$id" 2>/dev/null | grep -q 'ok installed'
+      ;;
+    dnf) quiet rpm -q --whatprovides "$id" ;;
+    pacman | aur) quiet pacman -Qi "$id" ;;
+    flatpak) have flatpak && quiet flatpak info "$id" ;;
+    snap) have snap && quiet snap list "$(snap_name "$id")" ;;
+    brew) find_brew && [ "$BREW" != 'brew' ] && quiet "$BREW" list --formula "$id" ;;
+    *) return 1 ;;
+  esac
+}
+
+aur_install() {
+  find_aur_helper
+  local extra=()
+  if [ "$AUR_HELPER" = 'paru' ]; then
+    extra=(--skipreview)
+  elif [ "$AUR_HELPER" = 'yay' ]; then
+    extra=(--answerdiff None --answerclean None --removemake)
+  fi
+  pacman_sync
+  as_user "\${AUR_HELPER:-paru}" -S --needed --noconfirm "\${extra[@]}" "$1"
+}
+
+pkg_install() {
+  local source="$1" id="$2"
+  case "$source" in
+    apt)
+      apt_refresh
+      as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y "$id"
+      ;;
+    dnf) as_root dnf install -y "$id" ;;
+    pacman)
+      pacman_sync
+      as_root pacman -S --needed --noconfirm "$id"
+      ;;
+    aur) aur_install "$id" ;;
+    flatpak) as_root flatpak install --system -y --noninteractive flathub "$id" ;;
+    snap)
+      if [ "\${id%:classic}" != "$id" ]; then
+        as_root snap install "$(snap_name "$id")" --classic
+      else
+        as_root snap install "$id"
+      fi
+      ;;
+    brew) as_user "$BREW" install "$id" ;;
+  esac
+}
+
+pkg_update() {
+  local source="$1" id="$2"
+  case "$source" in
+    apt)
+      apt_refresh
+      as_root env DEBIAN_FRONTEND=noninteractive apt-get install --only-upgrade -y "$id"
+      ;;
+    dnf) as_root dnf upgrade -y "$id" ;;
+    pacman) pacman_sync ;;
+    aur) aur_install "$id" ;;
+    flatpak) as_root flatpak update -y --noninteractive "$id" ;;
+    snap) as_root snap refresh "$(snap_name "$id")" ;;
+    brew) as_user "$BREW" upgrade "$id" ;;
+  esac
+}
+
+pkg_uninstall() {
+  local source="$1" id="$2"
+  case "$source" in
+    apt) as_root env DEBIAN_FRONTEND=noninteractive apt-get remove -y "$id" ;;
+    dnf) as_root dnf remove -y "$id" ;;
+    pacman | aur) as_root pacman -Rns --noconfirm "$id" ;;
+    flatpak) as_root flatpak uninstall -y --noninteractive "$id" ;;
+    snap) as_root snap remove "$(snap_name "$id")" ;;
+    brew) as_user "$BREW" uninstall "$id" ;;
+  esac
+}
+
+# ---------------------------------------------------------------- main
+
+TOTAL=\${#PKG_ID[@]}
+RES_STATUS=()
+RES_DETAIL=()
+REBOOT_NEEDED=0
+COUNT_OK=0
+COUNT_SKIPPED=0
+COUNT_FAILED=0
+
+set_result() {
+  # $1 index, $2 status (ok|skipped|failed|dryrun), $3 detail
+  RES_STATUS[$1]="$2"
+  RES_DETAIL[$1]="$3"
+  case "$2" in
+    ok | dryrun) COUNT_OK=$((COUNT_OK + 1)) ;;
+    skipped) COUNT_SKIPPED=$((COUNT_SKIPPED + 1)) ;;
+    failed) COUNT_FAILED=$((COUNT_FAILED + 1)) ;;
+  esac
+}
+
+print_header() {
+  local mode="$M_MODE_INSTALL"
+  [ "$ACTION" = 'update' ] && mode="$M_MODE_UPDATE"
+  [ "$ACTION" = 'uninstall' ] && mode="$M_MODE_UNINSTALL"
+  printf '\\n%s\\n' "\${C_BOLD}Loadout \${LOADOUT_VERSION}\${C_RESET} · $LOADOUT_SYSTEM_LABEL · $mode · $TOTAL $M_PACKAGES"
+  if [ "$DRY_RUN" = 1 ]; then
+    printf '%s\\n' "\${C_YELLOW}$M_DRY_RUN_NOTE\${C_RESET}"
+  fi
+  printf '%s\\n\\n' "\${C_DIM}$M_LOG_FILE: $LOG_FILE\${C_RESET}"
+}
+
+process_package() {
+  local i="$1"
+  local name="\${PKG_NAME[$i]}" source="\${PKG_SOURCE[$i]}" id="\${PKG_ID[$i]}"
+  printf '%s\\n' "\${C_CYAN}[$((i + 1))/$TOTAL]\${C_RESET} \${C_BOLD}$name\${C_RESET} ($source) …"
+  log "[$((i + 1))/$TOTAL] $name ($source: $id)"
+
+  if [ "$ACTION" = 'install' ] && is_installed "$source" "$id"; then
+    printf '    %s\\n' "\${C_DIM}$M_ALREADY_INSTALLED\${C_RESET}"
+    set_result "$i" skipped "$M_ALREADY_INSTALLED"
+    return
+  fi
+  if [ "$ACTION" != 'install' ] && ! is_installed "$source" "$id"; then
+    printf '    %s\\n' "\${C_DIM}$M_NOT_INSTALLED\${C_RESET}"
+    set_result "$i" skipped "$M_NOT_INSTALLED"
+    return
+  fi
+  if ! ensure_manager "$source"; then
+    printf '    %s\\n' "\${C_RED}$M_MANAGER_UNAVAILABLE $source\${C_RESET}"
+    set_result "$i" failed "$M_MANAGER_UNAVAILABLE $source"
+    return
+  fi
+
+  local ok=0
+  case "$ACTION" in
+    install) pkg_install "$source" "$id" && ok=1 ;;
+    update) pkg_update "$source" "$id" && ok=1 ;;
+    uninstall) pkg_uninstall "$source" "$id" && ok=1 ;;
+  esac
+
+  if [ "$ok" = 1 ] && [ "$DRY_RUN" = 1 ]; then
+    set_result "$i" dryrun "$M_STATUS_DRYRUN"
+  elif [ "$ok" = 1 ]; then
+    printf '    %s\\n' "\${C_GREEN}✓ $M_STATUS_OK\${C_RESET}"
+    set_result "$i" ok "$M_STATUS_OK"
+    if [ "\${PKG_REBOOT[$i]}" = 1 ] && [ "$ACTION" != 'uninstall' ]; then REBOOT_NEEDED=1; fi
+  else
+    printf '    %s\\n' "\${C_RED}✗ $M_STATUS_FAILED\${C_RESET} \${C_DIM}($M_SEE_LOG)\${C_RESET}"
+    tail -n 5 "$LOG_FILE" 2>/dev/null | sed 's/^/      /' >&2 || true
+    set_result "$i" failed "$M_STATUS_FAILED"
+  fi
+}
+
+print_summary() {
+  printf '\\n%s\\n' "\${C_BOLD}$M_SUMMARY\${C_RESET}"
+  local i status color label
+  for ((i = 0; i < TOTAL; i++)); do
+    status="\${RES_STATUS[$i]:-failed}"
+    case "$status" in
+      ok)
+        color="$C_GREEN"
+        label="✓"
+        ;;
+      dryrun)
+        color="$C_YELLOW"
+        label="~"
+        ;;
+      skipped)
+        color="$C_DIM"
+        label="–"
+        ;;
+      *)
+        color="$C_RED"
+        label="✗"
+        ;;
+    esac
+    printf '  %s%s %-28s %-8s %s%s\\n' "$color" "$label" "\${PKG_NAME[$i]}" "\${PKG_SOURCE[$i]}" "\${RES_DETAIL[$i]:-}" "$C_RESET"
+  done
+  printf '\\n  %s: %s   %s: %s   %s: %s\\n' \\
+    "$M_COUNT_OK" "$COUNT_OK" "$M_COUNT_SKIPPED" "$COUNT_SKIPPED" "$M_COUNT_FAILED" "$COUNT_FAILED"
+  if [ "$REBOOT_NEEDED" = 1 ]; then
+    printf '\\n%s\\n' "\${C_YELLOW}$M_REBOOT\${C_RESET}"
+  fi
+  printf '\\n%s\\n' "\${C_DIM}$M_LOG_FILE: $LOG_FILE\${C_RESET}"
+}
+
+main() {
+  check_os
+  print_header
+  ensure_sudo
+  local i
+  for ((i = 0; i < TOTAL; i++)); do
+    process_package "$i"
+  done
+  print_summary
+  if [ "$COUNT_FAILED" -gt 0 ]; then
+    exit 1
+  fi
+  exit 0
+}
+
+main
+"
+`;

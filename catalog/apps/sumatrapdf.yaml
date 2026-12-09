@@ -1,0 +1,13 @@
+id: sumatrapdf
+name: SumatraPDF
+description:
+  de: Schneller, schlanker PDF-Betrachter.
+  en: Fast, lightweight PDF viewer.
+categories:
+  - office
+homepage: https://www.sumatrapdfreader.org/
+popular: true
+packages:
+  winget: SumatraPDF.SumatraPDF
+  choco: sumatrapdf
+  scoop: extras/sumatrapdf

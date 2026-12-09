@@ -1,0 +1,18 @@
+id: retroarch
+name: RetroArch
+description:
+  de: Emulator-Oberfläche für Retro-Konsolen.
+  en: Frontend for retro console emulators.
+categories:
+  - gaming
+homepage: https://www.retroarch.com/
+icon: retroarch
+packages:
+  winget: Libretro.RetroArch
+  choco: retroarch
+  scoop: extras/retroarch
+  apt: retroarch
+  dnf: retroarch
+  pacman: retroarch
+  flatpak: org.libretro.RetroArch
+  snap: retroarch

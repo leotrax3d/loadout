@@ -1,0 +1,19 @@
+id: libreoffice
+name: LibreOffice
+description:
+  de: "Freie Office-Suite: Text, Tabellen, Präsentationen."
+  en: "Free office suite: documents, spreadsheets, slides."
+categories:
+  - office
+homepage: https://www.libreoffice.org/
+icon: libreoffice
+popular: true
+packages:
+  winget: TheDocumentFoundation.LibreOffice
+  choco: libreoffice-fresh
+  scoop: extras/libreoffice
+  apt: libreoffice
+  dnf: libreoffice
+  pacman: libreoffice-fresh
+  flatpak: org.libreoffice.LibreOffice
+  snap: libreoffice

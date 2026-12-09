@@ -1,0 +1,20 @@
+id: discord
+name: Discord
+description:
+  de: Sprach-, Video- und Text-Chat für Communities.
+  en: Voice, video and text chat for communities.
+categories:
+  - communication
+homepage: https://discord.com/
+icon: discord
+popular: true
+packages:
+  winget: Discord.Discord
+  choco: discord
+  scoop: extras/discord
+  pacman: discord
+  flatpak: com.discordapp.Discord
+  snap: discord
+recommended:
+  debian: flatpak
+  fedora: flatpak

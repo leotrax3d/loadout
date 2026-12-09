@@ -1,0 +1,18 @@
+id: 7zip
+name: 7-Zip
+description:
+  de: Packprogramm mit hoher Kompression.
+  en: File archiver with high compression.
+categories:
+  - utilities
+homepage: https://www.7-zip.org/
+icon: 7zip
+popular: true
+packages:
+  winget: 7zip.7zip
+  choco: 7zip
+  scoop: main/7zip
+  apt: 7zip
+  dnf: 7zip
+  pacman: 7zip
+  brew: sevenzip

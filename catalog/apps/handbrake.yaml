@@ -1,0 +1,15 @@
+id: handbrake
+name: HandBrake
+description:
+  de: Videos umwandeln und komprimieren.
+  en: Convert and compress videos.
+categories:
+  - media
+homepage: https://handbrake.fr/
+packages:
+  winget: HandBrake.HandBrake
+  choco: handbrake
+  scoop: extras/handbrake
+  apt: handbrake
+  pacman: handbrake
+  flatpak: fr.handbrake.ghb

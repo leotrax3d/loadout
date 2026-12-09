@@ -1,0 +1,12 @@
+id: ea-app
+name: EA app
+description:
+  de: Spiele-Launcher von Electronic Arts.
+  en: Game launcher by Electronic Arts.
+categories:
+  - gaming
+homepage: https://www.ea.com/ea-app
+icon: ea
+packages:
+  winget: ElectronicArts.EADesktop
+  choco: ea-app

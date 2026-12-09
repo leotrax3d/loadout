@@ -1,0 +1,14 @@
+id: anydesk
+name: AnyDesk
+description:
+  de: Fernwartung und Fernzugriff.
+  en: Remote desktop and support.
+categories:
+  - utilities
+homepage: https://anydesk.com/
+icon: anydesk
+packages:
+  winget: AnyDesk.AnyDesk
+  choco: anydesk
+  aur: anydesk-bin
+  flatpak: com.anydesk.Anydesk

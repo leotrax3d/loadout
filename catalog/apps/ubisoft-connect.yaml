@@ -1,0 +1,12 @@
+id: ubisoft-connect
+name: Ubisoft Connect
+description:
+  de: Spiele-Launcher von Ubisoft.
+  en: Game launcher by Ubisoft.
+categories:
+  - gaming
+homepage: https://ubisoftconnect.com/
+icon: ubisoft
+packages:
+  winget: Ubisoft.Connect
+  choco: ubisoft-connect

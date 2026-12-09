@@ -1,0 +1,12 @@
+id: playnite
+name: Playnite
+description:
+  de: Alle Spielebibliotheken an einem Ort.
+  en: All your game libraries in one place.
+categories:
+  - gaming
+homepage: https://playnite.link/
+packages:
+  winget: Playnite.Playnite
+  choco: playnite
+  scoop: extras/playnite

@@ -1,0 +1,15 @@
+id: librewolf
+name: LibreWolf
+description:
+  de: Firefox-Variante mit Fokus auf Datenschutz.
+  en: Firefox fork focused on privacy and security.
+categories:
+  - browsers
+homepage: https://librewolf.net/
+icon: librewolf
+packages:
+  winget: LibreWolf.LibreWolf
+  choco: librewolf
+  scoop: extras/librewolf
+  pacman: librewolf
+  flatpak: io.gitlab.librewolf-community
