@@ -194,7 +194,7 @@
     "fail": "fehlgeschlagen",
     "summary": "{ok} fertig · {skip} übersprungen · {fail} fehlgeschlagen · {secs} s",
     "reboot": "Ein Neustart wird empfohlen.",
-    "stale": "Seit über einer Minute keine Meldung. Läuft das Skript noch?",
+    "stale": "Seit {secs} s keine Rückmeldung vom Skript. Läuft das Fenster noch? Hängt ein Paket, bricht das Skript es nach 30 Minuten ab und macht weiter.",
     "newLoadout": "Neues Loadout"
   },
   "lists": {

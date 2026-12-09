@@ -194,7 +194,7 @@
     "fail": "failed",
     "summary": "{ok} done · {skip} skipped · {fail} failed · {secs} s",
     "reboot": "A restart is recommended.",
-    "stale": "No update for over a minute. Is the script still running?",
+    "stale": "No word from the script for {secs} s. Is the window still open? A hanging package is stopped after 30 minutes and the script moves on.",
     "newLoadout": "New loadout"
   },
   "lists": {

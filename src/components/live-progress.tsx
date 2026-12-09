@@ -78,7 +78,7 @@ function useNow(active: boolean) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!active) return;
-    const t = setInterval(() => setNow(Date.now()), 1000);
+    const t = setInterval(() => setNow(Date.now()), 500);
     return () => clearInterval(t);
   }, [active]);
   return now;
@@ -121,8 +121,9 @@ export function LiveProgress({ sid }: { sid: string }) {
       const key = `${e.src}:${e.pkg}`;
       const row = map.get(key) ?? { key, name: e.n, source: e.src, state: "pending" as State, seconds: 0 };
       // Final states win over "run" (events may arrive out of order).
+      // Repeated "run" events are heartbeats: keep the first start time.
       if (e.s === "run") {
-        if (!FINAL.includes(row.state)) Object.assign(row, { state: "run", startedAt: e.at });
+        if (!FINAL.includes(row.state) && row.state !== "run") Object.assign(row, { state: "run", startedAt: e.at });
       } else {
         Object.assign(row, { state: e.s, seconds: e.d });
       }
@@ -134,9 +135,14 @@ export function LiveProgress({ sid }: { sid: string }) {
   const total = start?.t === "start" ? start.total : rows.length;
   const finished = rows.filter((r) => FINAL.includes(r.state)).length;
   const current = rows.find((r) => r.state === "run");
-  const percent = done ? 100 : total ? Math.round((finished / total) * 100) : 0;
+  // The running package moves the bar too: quickly at first, then slower, never
+  // reaching its full share, so the bar is always moving while the script works.
   const lastAt = events.at(-1)?.at ?? 0;
-  const stale = !done && events.length > 0 && now - lastAt > 60_000;
+  const stale = !done && events.length > 0 && now - lastAt > 45_000;
+  const runningFor = current?.startedAt ? Math.max(0, now - current.startedAt) / 1000 : 0;
+  const partial = current && !stale ? 0.92 * (1 - Math.exp(-runningFor / 45)) : 0;
+  const progress = done ? 1 : total ? Math.min(1, (finished + partial) / total) : 0;
+  const percent = Math.floor(progress * 100);
   const action = start?.t === "start" ? start.action : "install";
   const failed = done?.t === "done" && done.fail > 0;
 
@@ -188,12 +194,21 @@ export function LiveProgress({ sid }: { sid: string }) {
         aria-valuenow={percent}
       >
         <div
-          className={cn("h-full rounded-full transition-[width] duration-700 ease-out", failed ? "bg-destructive" : "bg-foreground")}
-          style={{ width: `${percent}%` }}
-        />
+          className={cn(
+            "relative h-full overflow-hidden rounded-full transition-[width] duration-500 ease-linear",
+            failed ? "bg-destructive" : stale ? "bg-muted-foreground" : "bg-foreground",
+          )}
+          style={{ width: `${Math.max(progress * 100, done ? 100 : 2)}%` }}
+        >
+          {!done && !stale && <span className="live-shimmer absolute inset-0" aria-hidden />}
+        </div>
       </div>
 
-      {stale && <p className="text-muted-foreground text-sm">{t("stale")}</p>}
+      {stale && (
+        <p className="animate-in fade-in-0 rounded-lg border px-4 py-3 text-sm">
+          {t("stale", { secs: Math.round((now - lastAt) / 1000) })}
+        </p>
+      )}
       {done?.t === "done" && done.reboot === 1 && <p className="text-sm font-medium">{t("reboot")}</p>}
 
       <ul className="divide-y rounded-xl border">

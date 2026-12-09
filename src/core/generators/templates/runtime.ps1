@@ -24,8 +24,18 @@ function Write-LoadoutLog {
     try { Add-Content -LiteralPath $LogPath -Value $Text -Encoding UTF8 } catch { Write-Verbose 'log not writable' }
 }
 
+# The elevated child runs in a hidden window and reports what it shows through
+# this file; the visible window draws it (see Start-Elevated).
+$script:StatusFile = if ($OnlyElevated -and $ResultFile) { $ResultFile + '.status' } else { $null }
+function Write-Status {
+    param([hashtable]$Data)
+    if (-not $script:StatusFile) { return }
+    try { [System.IO.File]::AppendAllText($script:StatusFile, (ConvertTo-Json -InputObject $Data -Compress) + "`n") } catch { Write-Verbose 'status not writable' }
+}
+
 function Write-Note {
     param([string]$Text, [string]$Color = 'Gray')
+    Write-Status @{ t = 'note'; text = $Text; color = $Color }
     Write-Host $Text -ForegroundColor $Color
     Write-LoadoutLog $Text
 }
@@ -39,24 +49,22 @@ $script:SpinIndex = 0
 
 function Write-Banner {
     $lines = @(
-        '██╗      ██████╗  █████╗ ██████╗  ██████╗ ██╗   ██╗████████╗'
-        '██║     ██╔═══██╗██╔══██╗██╔══██╗██╔═══██╗██║   ██║╚══██╔══╝'
-        '██║     ██║   ██║███████║██║  ██║██║   ██║██║   ██║   ██║   '
-        '██║     ██║   ██║██╔══██║██║  ██║██║   ██║██║   ██║   ██║   '
-        '███████╗╚██████╔╝██║  ██║██████╔╝╚██████╔╝╚██████╔╝   ██║   '
-        '╚══════╝ ╚═════╝ ╚═╝  ╚═╝╚═════╝  ╚═════╝  ╚═════╝    ╚═╝   '
+        '┬  ┌─┐┌─┐┌┬┐┌─┐┬ ┬┌┬┐'
+        '│  │ │├─┤ │││ ││ │ │ '
+        '┴─┘└─┘┴ ┴─┴┘└─┘└─┘ ┴ '
     )
-    $colors = @('Magenta', 'Magenta', 'Red', 'Red', 'DarkRed', 'DarkRed')
+    $colors = @('White', 'Gray', 'DarkGray')
     Write-Host ''
     $width = 80
     try { $width = $Host.UI.RawUI.WindowSize.Width } catch { $width = 80 }
-    if ($script:Fancy -and $width -ge 64) {
+    if ($width -lt 20) { $width = 80 }
+    if ($script:Fancy -and $script:Unicode -and $width -ge 30) {
         for ($i = 0; $i -lt $lines.Count; $i++) {
             Write-Host ('  ' + $lines[$i]) -ForegroundColor $colors[$i]
-            Start-Sleep -Milliseconds 40
+            Start-Sleep -Milliseconds 30
         }
     } else {
-        Write-Host '  LOADOUT' -ForegroundColor Red
+        Write-Host '  Loadout' -ForegroundColor White
     }
 }
 
@@ -68,6 +76,7 @@ function Write-Spinner {
     $text = '  {0} {1} ({2}s)' -f $frame, $script:SpinLabel, $elapsed
     $width = 80
     try { $width = $Host.UI.RawUI.WindowSize.Width } catch { $width = 80 }
+    if ($width -lt 20) { $width = 80 }
     if ($text.Length -ge $width) { $text = $text.Substring(0, $width - 1) }
     Write-Host ("`r" + $text.PadRight($width - 1)) -NoNewline -ForegroundColor DarkGray
 }
@@ -76,12 +85,14 @@ function Clear-Spinner {
     if (-not $script:Fancy -or -not $script:SpinLabel) { return }
     $width = 80
     try { $width = $Host.UI.RawUI.WindowSize.Width } catch { $width = 80 }
+    if ($width -lt 20) { $width = 80 }
     Write-Host ("`r" + (' ' * ($width - 1)) + "`r") -NoNewline
     $script:SpinLabel = $null
 }
 
 function Write-PackageLine {
     param($Package, [string]$Mark, [string]$Color, [string]$Detail)
+    Write-Status @{ t = 'line'; name = $Package.Name; source = $Package.Source; mark = $Mark; color = $Color; detail = $Detail }
     Write-Host ('  {0} ' -f $Mark) -ForegroundColor $Color -NoNewline
     Write-Host ('{0,-26} ' -f $Package.Name) -NoNewline
     Write-Host ('{0,-8} {1}' -f $Package.Source, $Detail) -ForegroundColor DarkGray
@@ -103,23 +114,94 @@ function Update-SessionPath {
     $env:Path = (@($machine, $user, $env:Path) | Where-Object { $_ }) -join ';'
 }
 
-# Runs a native command, logs its output and returns the exit code.
+# Time limit per command (minutes), so a hanging installer cannot block the run.
+$script:TimeoutMinutes = 30
+if ($env:LOADOUT_TIMEOUT_MIN -match '^\d+$') { $script:TimeoutMinutes = [int]$env:LOADOUT_TIMEOUT_MIN }
+$script:CurrentPackage = $null
+$script:LastBeat = Get-Date
+
+function ConvertTo-ArgumentString {
+    param([string[]]$ArgumentList)
+    return (@($ArgumentList | ForEach-Object {
+                if ($_ -match '[\s"]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ }
+            }) -join ' ')
+}
+
+# Runs a native command without console input, logs its output and returns the
+# exit code. The spinner keeps moving and the live page gets a heartbeat while it
+# runs; after the time limit the command and its child processes are stopped.
 function Invoke-Logged {
-    param([string]$FilePath, [string[]]$ArgumentList)
-    if ($DryRun) {
+    param([string]$FilePath, [string[]]$ArgumentList, [double]$Minutes = $script:TimeoutMinutes, [ref]$Output, [switch]$Quiet)
+    if ($DryRun -and -not $Output) {
         Write-Host ('    {0}: {1} {2}' -f $M.WOULD_RUN, $FilePath, ($ArgumentList -join ' ')) -ForegroundColor DarkGray
         return 0
     }
-    Write-LoadoutLog ('+ {0} {1}' -f $FilePath, ($ArgumentList -join ' '))
-    $ErrorActionPreference = 'Continue'
+    if (-not $Quiet) { Write-LoadoutLog ('+ {0} {1}' -f $FilePath, ($ArgumentList -join ' ')) }
+    $command = Get-Command $FilePath -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $command) {
+        Write-LoadoutLog ('not found: {0}' -f $FilePath)
+        return 1
+    }
+    $exe = $command.Source
+    $argList = @($ArgumentList)
+    if ($exe -match '\.ps1$') {
+        $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $exe) + $argList
+        $exe = (Get-Process -Id $PID).Path
+    } elseif ($exe -match '\.(cmd|bat)$') {
+        $argList = @('/d', '/c', $exe) + $argList
+        $exe = $env:ComSpec
+    }
+    $tmp = [System.IO.Path]::GetTempPath()
+    $tag = [guid]::NewGuid().ToString('N')
+    $outFile = Join-Path $tmp ('loadout-{0}.out' -f $tag)
+    $errFile = Join-Path $tmp ('loadout-{0}.err' -f $tag)
+    $inFile = Join-Path $tmp ('loadout-{0}.in' -f $tag)
+    [System.IO.File]::WriteAllText($inFile, '')
+    $code = 1
     try {
-        & $FilePath @ArgumentList 2>&1 | ForEach-Object { Write-LoadoutLog ([string]$_); Write-Spinner }
-        $code = $LASTEXITCODE
+        $process = Start-Process -FilePath $exe -ArgumentList (ConvertTo-ArgumentString $argList) -NoNewWindow -PassThru `
+            -RedirectStandardOutput $outFile -RedirectStandardError $errFile -RedirectStandardInput $inFile
+        $null = $process.Handle  # keeps the exit code readable
+        $deadline = (Get-Date).AddMinutes($Minutes)
+        $timedOut = $false
+        while (-not $process.WaitForExit(120)) {
+            Write-Spinner
+            if ($script:CurrentPackage -and ((Get-Date) - $script:LastBeat).TotalSeconds -ge 15) {
+                $script:LastBeat = Get-Date
+                Send-LiveItem $script:CurrentPackage 'run'
+            }
+            if ($Minutes -gt 0 -and (Get-Date) -gt $deadline) {
+                $timedOut = $true
+                & taskkill.exe /PID $process.Id /T /F 2>&1 | Out-Null
+                $null = $process.WaitForExit(5000)
+                break
+            }
+        }
+        if ($timedOut) {
+            Write-LoadoutLog ('!! {0} ({1} min): {2} {3}' -f $M.TIMEOUT, $Minutes, $FilePath, ($ArgumentList -join ' '))
+            $script:TimedOut = $true
+            $code = 1
+        } else {
+            $code = $process.ExitCode
+            if ($null -eq $code) { $code = 0 }
+        }
     } catch {
         Write-LoadoutLog ([string]$_)
         $code = 1
+    } finally {
+        $text = ''
+        foreach ($file in @($outFile, $errFile)) {
+            if (Test-Path -LiteralPath $file) {
+                $text += [string](Get-Content -LiteralPath $file -Raw -ErrorAction SilentlyContinue)
+                Remove-Item -LiteralPath $file -ErrorAction SilentlyContinue
+            }
+        }
+        if ($Output) { $Output.Value = $text }
+        if (-not $Quiet -and $text) {
+            try { Add-Content -LiteralPath $LogPath -Value $text -Encoding UTF8 } catch { Write-Verbose 'log not writable' }
+        }
+        Remove-Item -LiteralPath $inFile -ErrorAction SilentlyContinue
     }
-    if ($null -eq $code) { $code = 0 }
     return [int]$code
 }
 
@@ -233,9 +315,9 @@ function Test-PackageInstalled {
     switch ($Package.Source) {
         'winget' {
             if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { return $false }
-            $ErrorActionPreference = 'Continue'
-            $output = & winget list --id $Package.Id -e --accept-source-agreements 2>&1 | Out-String
-            return ($LASTEXITCODE -eq 0 -and $output -match [regex]::Escape($Package.Id))
+            $output = ''
+            $code = Invoke-Logged 'winget' @('list', '--id', $Package.Id, '-e', '--accept-source-agreements', '--disable-interactivity') -Minutes 3 -Output ([ref]$output) -Quiet
+            return ($code -eq 0 -and $output -match [regex]::Escape($Package.Id))
         }
         'choco' {
             return (Test-Path -LiteralPath (Join-Path (Get-ChocoRoot) ('lib\' + $Package.Id)))
@@ -326,7 +408,7 @@ function Initialize-Live {
     $page = '{0}/live/{1}' -f $LoadoutLiveBase, $sid
     Send-Live @{ t = 'start'; id = $LoadoutId; action = $Action.ToLowerInvariant(); total = $Count }
     Write-Host ('  {0}: ' -f $M.LIVE) -ForegroundColor DarkGray -NoNewline
-    Write-Host $page -ForegroundColor Magenta
+    Write-Host $page -ForegroundColor White
     Write-Host ''
     try { Start-Process $page } catch { Write-LoadoutLog ('live: {0}' -f $_) }
 }
@@ -351,7 +433,7 @@ function Invoke-Package {
     $bad = if ($script:Unicode) { '✗' } else { 'x' }
     $skip = if ($script:Unicode) { '○' } else { '-' }
     if (-not $script:Fancy -or $DryRun) {
-        Write-Host ('[{0}/{1}] ' -f $Index, $Total) -ForegroundColor Red -NoNewline
+        Write-Host ('[{0}/{1}] ' -f $Index, $Total) -ForegroundColor DarkGray -NoNewline
         Write-Host ('{0} ' -f $Package.Name) -NoNewline
         Write-Host ('({0})' -f $Package.Source) -ForegroundColor DarkGray
     }
@@ -379,13 +461,18 @@ function Invoke-Package {
 
     $started = Get-Date
     $script:PackageStart = $started
+    $script:LastBeat = $started
+    $script:CurrentPackage = $Package
+    $script:TimedOut = $false
     Send-LiveItem $Package 'run'
     if (-not $DryRun) {
         $script:SpinLabel = '{0}/{1}  {2}  {3}' -f $Index, $Total, $Package.Name, $Package.Source
         $script:SpinStart = $started
+        Write-Status @{ t = 'run'; label = $script:SpinLabel; i = $Index; total = $Total }
         Write-Spinner
     }
     $outcome = Invoke-PackageAction $Package
+    $script:CurrentPackage = $null
     Clear-Spinner
     $seconds = '{0}s' -f [int]((Get-Date) - $started).TotalSeconds
     if ($DryRun) {
@@ -397,6 +484,9 @@ function Invoke-Package {
         Write-PackageLine $Package $ok 'Green' $seconds
         $reboot = ($outcome -eq 'reboot') -or ($Package.Reboot -and $Action -ne 'Uninstall')
         Add-Result $Package 'ok' $M.STATUS_OK $reboot
+    } elseif ($script:TimedOut) {
+        Write-PackageLine $Package $bad 'Red' ('{0} ({1} min)' -f $M.TIMEOUT, $script:TimeoutMinutes)
+        Add-Result $Package 'failed' $M.TIMEOUT
     } else {
         Write-PackageLine $Package $bad 'Red' ('{0} ({1})' -f $M.STATUS_FAILED, $M.SEE_LOG)
         Add-Result $Package 'failed' $M.STATUS_FAILED
@@ -431,13 +521,60 @@ function Start-Elevated {
     $exe = (Get-Process -Id $PID).Path
     if (-not $exe) { $exe = 'powershell.exe' }
     $encoded = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($command))
+    $statusPath = $resultPath + '.status'
     try {
-        $process = Start-Process -FilePath $exe -Verb RunAs -Wait -PassThru -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', $encoded)
-        Write-LoadoutLog ('elevated process exit code: {0}' -f $process.ExitCode)
+        $process = Start-Process -FilePath $exe -Verb RunAs -WindowStyle Hidden -PassThru -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-EncodedCommand', $encoded)
     } catch {
         Write-LoadoutLog ([string]$_)
         return $false
     }
+    # Show here what the hidden window does: spinner, package lines, notes.
+    $position = 0
+    $pending = ''
+    $done = $false
+    while (-not $done) {
+        $done = $process.WaitForExit(120)
+        if (Test-Path -LiteralPath $statusPath) {
+            try {
+                $stream = [System.IO.File]::Open($statusPath, 'Open', 'Read', 'ReadWrite')
+                try {
+                    $null = $stream.Seek($position, 'Begin')
+                    $reader = New-Object System.IO.StreamReader($stream, [System.Text.Encoding]::UTF8)
+                    $chunk = $reader.ReadToEnd()
+                    $position = $stream.Position
+                } finally { $stream.Dispose() }
+                $pending += $chunk
+                $lines = $pending -split "`n"
+                $pending = $lines[-1]
+                foreach ($line in $lines[0..($lines.Count - 2)]) {
+                    if (-not $line.Trim()) { continue }
+                    try {
+                        $status = $line | ConvertFrom-Json
+                        Clear-Spinner
+                        switch ($status.t) {
+                            'run' {
+                                $script:SpinLabel = $status.label
+                                $script:SpinStart = Get-Date
+                                if ($script:Fancy) {
+                                    Write-Progress -Activity 'Loadout' -Status $status.label -PercentComplete ([int](100 * ($status.i - 1) / [Math]::Max($status.total, 1)))
+                                }
+                            }
+                            'line' { Write-PackageLine ([pscustomobject]@{ Name = $status.name; Source = $status.source }) $status.mark $status.color $status.detail }
+                            'note' { Write-Host $status.text -ForegroundColor $status.color }
+                        }
+                    } catch {
+                        Write-LoadoutLog ('status: {0}' -f $_)
+                    }
+                }
+            } catch {
+                Write-Verbose 'status not readable yet'
+            }
+        }
+        Write-Spinner
+    }
+    Clear-Spinner
+    try { Write-LoadoutLog ('elevated process exit code: {0}' -f $process.ExitCode) } catch { Write-Verbose 'no exit code' }
+    Remove-Item -LiteralPath $statusPath -ErrorAction SilentlyContinue
     if (-not (Test-Path -LiteralPath $resultPath)) { return $false }
     foreach ($entry in @(Get-Content -LiteralPath $resultPath -Raw -Encoding UTF8 | ConvertFrom-Json)) {
         $Results.Add($entry)
@@ -495,7 +632,7 @@ Write-Banner
 Write-Host ''
 Write-Host ('  v{0} · ' -f $LoadoutVersion) -ForegroundColor DarkGray -NoNewline
 Write-Host ('Windows · {0} · ' -f $modeLabel) -NoNewline
-Write-Host ('{0} {1}' -f $total, $M.PACKAGES) -ForegroundColor Red
+Write-Host ('{0} {1}' -f $total, $M.PACKAGES) -ForegroundColor White
 if ($DryRun) { Write-Host ('  ' + $M.DRY_RUN_NOTE) -ForegroundColor Yellow }
 Write-Host ('  {0}: {1}' -f $M.LOG_FILE, $LogPath) -ForegroundColor DarkGray
 Write-Host ''
