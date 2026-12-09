@@ -37,6 +37,16 @@ EXTRA_PNG = {
 USER_AGENT = "Loadout icon fetcher (+https://github.com/leotrax3d/loadout)"
 
 
+NOTICE = """# App icons
+
+- `*.svg`: [Papirus icon theme](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme), GPL-3.0 (see `LICENSE-papirus.txt`).
+- `*.png`: the icons of the apps' Chocolatey packages (or the app's own logo), re-encoded to 128 px.
+  They are trademarks of their respective owners and are shown only to identify the app.
+
+Collected by `scripts/fetch-icons.py`.
+"""
+
+
 def fetch(url: str, limit: int = 2_000_000) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=20) as res:
@@ -92,6 +102,8 @@ with tempfile.TemporaryDirectory() as tmp:
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
     shutil.copy(os.path.join(tmp, "LICENSE"), os.path.join(out, "LICENSE-papirus.txt"))
+    with open(os.path.join(out, "NOTICE.md"), "w", encoding="utf-8") as fh:
+        fh.write(NOTICE)
     missing = []
     for f in sorted(glob.glob(os.path.join(root, "catalog", "apps", "*.yaml"))):
         app = yaml.safe_load(open(f, encoding="utf-8"))
