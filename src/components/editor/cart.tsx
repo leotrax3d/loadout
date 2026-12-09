@@ -6,15 +6,18 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { availableSources, buildConfig, resolveSource } from "@/core/selection";
-import { SOURCE_LABELS, type SourceId } from "@/core/systems";
+import { SOURCE_SHORT, sourcesFor, type SourceId } from "@/core/systems";
 import type { Locale } from "@/i18n/config";
 import { useEditor } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { AppIcon } from "./app-icon";
 import { ExportDialog } from "./export-dialog";
+
+const CHIP =
+  "h-6 min-w-0 rounded-md px-2 text-[11px] font-medium text-muted-foreground data-[pressed]:border-foreground data-[pressed]:bg-foreground data-[pressed]:text-background";
 
 function SelectionList() {
   const t = useTranslations();
@@ -24,41 +27,46 @@ function SelectionList() {
   const setSource = useEditor((s) => s.setSource);
 
   return (
-    <ul className="space-y-1" aria-label={t("cart.title")}>
+    <ul className="space-y-0.5" aria-label={t("cart.title")}>
       {items.map((item) => {
         const source = system ? resolveSource(item, system) : null;
         const sources = system ? availableSources(item, system) : [];
         return (
-          <li key={item.key} className="animate-in fade-in-0 slide-in-from-right-2 duration-200 hover:bg-accent/60 flex items-center gap-2.5 rounded-lg px-2 py-1.5">
-            <AppIcon appId={item.app} name={item.name} className="size-6" />
-            <span className="min-w-0 flex-1 truncate text-sm font-medium">{item.name}</span>
-            {!source && (
-              <span className="text-destructive flex items-center gap-1 text-xs" title={t("cart.unavailable", { system: "" })}>
-                <TriangleAlertIcon className="size-3.5" aria-hidden />
-                {t("cart.none")}
-              </span>
-            )}
-            {source && sources.length > 1 && (
-              <Select value={source} onValueChange={(v) => v && setSource(item.key, v as SourceId)}>
-                <SelectTrigger
+          <li
+            key={item.key}
+            className="animate-in fade-in-0 slide-in-from-right-2 hover:bg-accent/50 flex items-center gap-2.5 rounded-lg px-2 py-1.5 duration-200"
+          >
+            <AppIcon appId={item.app} name={item.name} className="size-7" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm leading-tight font-medium">{item.name}</p>
+              {!source ? (
+                <p className="text-destructive mt-1 flex items-center gap-1 text-[11px]">
+                  <TriangleAlertIcon className="size-3" aria-hidden />
+                  {t("cart.none")}
+                </p>
+              ) : sources.length > 1 ? (
+                <ToggleGroup
+                  variant="outline"
                   size="sm"
+                  spacing={1}
                   aria-label={t("cart.source", { name: item.name })}
-                  className="text-muted-foreground hover:text-foreground hover:bg-accent data-[popup-open]:bg-accent data-[popup-open]:text-foreground shrink-0 gap-1 border-transparent bg-transparent pr-1.5 pl-2 text-xs shadow-none dark:bg-transparent dark:hover:bg-accent [&_svg]:size-3.5"
+                  value={[source]}
+                  onValueChange={(v) => {
+                    const next = v[v.length - 1];
+                    if (next) setSource(item.key, next as SourceId);
+                  }}
+                  className="mt-1 flex-wrap"
                 >
-                  <SelectValue>{(v: string) => SOURCE_LABELS[v as SourceId] ?? v}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
                   {sources.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {SOURCE_LABELS[s]}
-                    </SelectItem>
+                    <ToggleGroupItem key={s} value={s} className={CHIP}>
+                      {SOURCE_SHORT[s]}
+                    </ToggleGroupItem>
                   ))}
-                </SelectContent>
-              </Select>
-            )}
-            {source && sources.length === 1 && (
-              <span className="text-muted-foreground shrink-0 pr-[25px] pl-[9px] text-xs">{SOURCE_LABELS[source]}</span>
-            )}
+                </ToggleGroup>
+              ) : (
+                <p className="text-muted-foreground mt-1 text-[11px] leading-6">{SOURCE_SHORT[source]}</p>
+              )}
+            </div>
             <Button
               variant="ghost"
               size="icon-sm"
@@ -72,6 +80,44 @@ function SelectionList() {
         );
       })}
     </ul>
+  );
+}
+
+/** Switches all items to one source at once (only shown when there is a choice). */
+function SourceForAll() {
+  const t = useTranslations("cart");
+  const system = useEditor((s) => s.system);
+  const items = useEditor((s) => s.items);
+  const setAllSources = useEditor((s) => s.setAllSources);
+  if (!system) return null;
+  const offered = sourcesFor(system).filter((s) => items.some((i) => availableSources(i, system).includes(s)));
+  if (offered.length < 2 || !items.some((i) => availableSources(i, system).length > 1)) return null;
+  // Pressed when every item that can use it does use it.
+  const active = offered.filter((s) =>
+    items.every((i) => !availableSources(i, system).includes(s) || resolveSource(i, system) === s),
+  );
+  return (
+    <div className="flex items-center gap-2 border-b px-4 py-2.5">
+      <span className="text-muted-foreground text-xs">{t("sourceAll")}</span>
+      <ToggleGroup
+        variant="outline"
+        size="sm"
+        spacing={1}
+        aria-label={t("sourceAll")}
+        value={active.slice(0, 1)}
+        onValueChange={(v) => {
+          const next = v[v.length - 1];
+          if (next) setAllSources(next as SourceId);
+        }}
+        className="flex-wrap"
+      >
+        {offered.map((s) => (
+          <ToggleGroupItem key={s} value={s} className={CHIP}>
+            {SOURCE_SHORT[s]}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </div>
   );
 }
 
@@ -107,6 +153,7 @@ export function Board() {
             </CardAction>
           )}
         </CardHeader>
+        <SourceForAll />
         <CardContent className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
           {items.length === 0 ? (
             <Empty className="py-10">
@@ -178,6 +225,7 @@ export function MobileBar() {
           <SheetHeader className="border-b">
             <SheetTitle>{t("count", { count })}</SheetTitle>
           </SheetHeader>
+          <SourceForAll />
           <div className="min-h-0 flex-1 overflow-y-auto p-2">
             <SelectionList />
           </div>

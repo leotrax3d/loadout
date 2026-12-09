@@ -49,10 +49,12 @@ for (const app of catalog.apps) {
 }
 
 mkdirSync(join(root, "src/generated"), { recursive: true });
-// Local app icons (Papirus, see scripts/fetch-icons.py) take precedence over simple-icons.
+// Local app icons (Papirus SVG or Chocolatey PNG, see scripts/fetch-icons.py) take precedence over simple-icons.
 const iconDir = join(root, "public/icons");
 const appIcons = existsSync(iconDir)
-  ? readdirSync(iconDir).filter((f) => f.endsWith(".svg")).map((f) => f.slice(0, -4))
+  ? readdirSync(iconDir)
+      .filter((f) => /^[a-z0-9-]+\.(svg|png)$/.test(f))
+      .sort()
   : [];
 writeFileSync(join(root, "src/generated/catalog.json"), JSON.stringify({ ...catalog, icons: iconData, appIcons }));
 console.log(

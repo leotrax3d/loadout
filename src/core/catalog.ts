@@ -24,8 +24,14 @@ export function getIcon(slug: string | undefined) {
   return slug ? CATALOG.icons[slug] : undefined;
 }
 
-const APP_ICONS = new Set(CATALOG.appIcons);
+/** app id → file name in public/icons (SVG preferred over PNG). */
+const APP_ICONS = new Map<string, string>();
+for (const file of CATALOG.appIcons) {
+  const id = file.replace(/\.(svg|png)$/, "");
+  if (!APP_ICONS.has(id) || file.endsWith(".svg")) APP_ICONS.set(id, file);
+}
 /** URL of the bundled app icon, if there is one. */
 export function appIconUrl(appId: string | undefined): string | undefined {
-  return appId && APP_ICONS.has(appId) ? `/icons/${appId}.svg` : undefined;
+  const file = appId ? APP_ICONS.get(appId) : undefined;
+  return file ? `/icons/${file}` : undefined;
 }

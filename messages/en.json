@@ -92,7 +92,8 @@
     "export": "Create command",
     "open": "Show selection",
     "warnings": "Good to know",
-    "none": "unavailable"
+    "none": "unavailable",
+    "sourceAll": "All via"
   },
   "warnings": {
     "admin": "Needs administrator rights.",

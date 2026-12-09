@@ -92,7 +92,8 @@
     "export": "Befehl erstellen",
     "open": "Auswahl anzeigen",
     "warnings": "Gut zu wissen",
-    "none": "nicht verfügbar"
+    "none": "nicht verfügbar",
+    "sourceAll": "Alle über"
   },
   "warnings": {
     "admin": "Braucht Administratorrechte.",

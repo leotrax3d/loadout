@@ -13,6 +13,8 @@ interface EditorState {
   addItem: (item: SelectionItem) => void;
   removeItem: (key: string) => void;
   setSource: (key: string, source: SourceId) => void;
+  /** Uses this source for every item that has it on the current system. */
+  setAllSources: (source: SourceId) => void;
   addTemplate: (templateId: string) => number;
   clear: () => void;
   replace: (state: { system?: SystemId | null; items: SelectionItem[] }) => void;
@@ -38,6 +40,11 @@ export const useEditor = create<EditorState>((set, get) => ({
   removeItem: (key) => set({ items: get().items.filter((i) => i.key !== key) }),
   setSource: (key, source) =>
     set({ items: get().items.map((i) => (i.key === key ? { ...i, source } : i)) }),
+  setAllSources: (source) => {
+    const { items, system } = get();
+    if (!system) return;
+    set({ items: items.map((i) => (availableSources(i, system).includes(source) ? { ...i, source } : i)) });
+  },
   addTemplate: (templateId) => {
     const template = CATALOG.templates.find((t) => t.id === templateId);
     if (!template) return 0;
