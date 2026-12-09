@@ -16,6 +16,16 @@ export const LOADOUT_TTL_SECONDS = 7 * 24 * 60 * 60;
 
 const key = (id: string) => `loadout:${id}`;
 
+const LINK_COUNTER = "stats:links";
+
+/** How many install links were created so far (null without a store). */
+export async function countLinks(): Promise<number | null> {
+  const store = getStore();
+  if (!store) return null;
+  const n = await store.get<number | string>(LINK_COUNTER);
+  return Number(n ?? 0) || 0;
+}
+
 export class StoreUnavailableError extends Error {}
 
 /** Saves a (validated) config and returns its content-derived id. Idempotent. */
@@ -32,7 +42,11 @@ export async function saveLoadout(config: LoadoutConfig, now = new Date()): Prom
       expires: new Date(now.getTime() + LOADOUT_TTL_SECONDS * 1000).toISOString(),
     };
     const created = await store.set(key(id), record, { nx: true, ex: LOADOUT_TTL_SECONDS });
-    if (created) return id;
+    if (created) {
+      // Counts new links only; a failed count never blocks the link.
+      await store.incr?.(LINK_COUNTER).catch(() => undefined);
+      return id;
+    }
     // Key exists: same content → same id (renewed). Different content (hash prefix collision) → longer id.
     const existing = await store.get<StoredLoadout>(key(id));
     if (existing && canonicalJson(existing.config) === canonical) {

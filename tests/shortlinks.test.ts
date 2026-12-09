@@ -4,7 +4,7 @@ import { GET } from "@/app/api/script/[file]/route";
 import { canonicalJson, type LoadoutConfig } from "@/core/config";
 import { SHORT_ID_PATTERN, shortIdFor } from "@/core/shortid";
 import { GET as getLoadout } from "@/app/api/loadouts/[id]/route";
-import { LOADOUT_TTL_SECONDS, loadLoadout, saveLoadout, type StoredLoadout } from "@/lib/loadouts";
+import { countLinks, LOADOUT_TTL_SECONDS, loadLoadout, saveLoadout, type StoredLoadout } from "@/lib/loadouts";
 import { setStore, type KeyValueStore } from "@/lib/redis";
 import { isPowerShellClient, isScriptClient, SCRIPT_CLIENT_UA_HEADER } from "@/lib/script-client";
 
@@ -19,6 +19,11 @@ class TestStore implements KeyValueStore {
     this.data.set(key, structuredClone(value));
     this.ttl.set(key, opts?.ex);
     return "OK";
+  }
+  async incr(key: string) {
+    const n = ((this.data.get(key) as number) ?? 0) + 1;
+    this.data.set(key, n);
+    return n;
   }
 }
 
@@ -71,7 +76,7 @@ describe("POST /api/loadouts", () => {
     const { id } = (await a.json()) as { id: string };
     const b = await post({ ...config, items: [...config.items].reverse() }, "5.6.7.8");
     expect(((await b.json()) as { id: string }).id).toBe(id);
-    expect(store.data.size).toBe(1);
+    expect([...store.data.keys()].filter((k) => k.startsWith("loadout:"))).toHaveLength(1);
   });
 
   it("rejects invalid and malicious configs", async () => {
@@ -110,6 +115,16 @@ describe("expiry", () => {
     store.data.set("loadout:OldOne12", { config, generator: "1", created: "2020-01-01" });
     expect(await loadLoadout("Expired1")).toBeNull();
     expect(await loadLoadout("OldOne12")).toBeNull();
+  });
+});
+
+describe("link counter", () => {
+  it("counts new links only", async () => {
+    expect(await countLinks()).toBe(0);
+    await saveLoadout(config);
+    await saveLoadout(config);
+    await saveLoadout({ ...config, system: "arch", items: [{ source: "pacman", pkg: "git", name: "Git", app: "git" }] });
+    expect(await countLinks()).toBe(2);
   });
 });
 
