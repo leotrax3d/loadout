@@ -141,7 +141,8 @@
     "fullCommand": "Offline-Befehl",
     "share": "Link teilen",
     "skipped": "Nicht verfügbar",
-    "appsFor": "{count, plural, one {# App} other {# Apps}} für {system}"
+    "appsFor": "{count, plural, one {# App} other {# Apps}} für {system}",
+    "validDays": "Link gilt 7 Tage"
   },
   "common": {
     "close": "Schließen",
@@ -157,8 +158,25 @@
     "source": "Quelle",
     "oneLiner": "Einzeiler",
     "notFound": "Loadout nicht gefunden",
-    "notFoundText": "Dieses Loadout gibt es nicht (mehr). Prüfe den Link oder erstelle ein neues.",
+    "notFoundText": "Dieser Link ist abgelaufen oder existiert nicht. Links gelten 7 Tage.",
     "toHome": "Neues Loadout erstellen",
-    "created": "Erstellt am {date}"
+    "created": "Erstellt am {date}",
+    "expires": "Gültig bis {date}"
+  },
+  "import": {
+    "button": "Importieren",
+    "title": "Importieren",
+    "placeholder": "Loadout-Link, Befehl oder Paketliste einfügen",
+    "apply": "Übernehmen",
+    "found": "{count, plural, one {# App erkannt} other {# Apps erkannt}}",
+    "other": "{count, plural, one {# weiteres Paket} other {# weitere Pakete}}",
+    "includeOther": "Auch übernehmen",
+    "link": "Loadout-Link",
+    "loading": "Wird geladen …",
+    "nothing": "Nichts erkannt",
+    "expired": "Link abgelaufen oder unbekannt",
+    "chooseSystem": "Wähle zuerst dein System",
+    "howto": "Liste erzeugen",
+    "done": "{count, plural, one {# App übernommen} other {# Apps übernommen}}"
   }
 }

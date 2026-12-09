@@ -1,15 +1,17 @@
 "use client";
 
-import { MonitorIcon } from "lucide-react";
+import { ImportIcon, MonitorIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
+import { Button } from "@/components/ui/button";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CATEGORY_IDS } from "@/core/catalog-schema";
 import { useEditor } from "@/lib/store";
 import { useHashSync } from "@/lib/use-hash-sync";
 import { CatalogBrowser } from "./catalog-browser";
 import { CatalogNav, useCategoryCounts } from "./catalog-nav";
+import { ImportDialog } from "./import-dialog";
 import { Board, MobileBar } from "./cart";
 import { SearchInput, SearchResults } from "./search-box";
 import { SystemPicker } from "./system-picker";
@@ -30,6 +32,22 @@ export function Editor() {
     if (!useEditor.getState().system && !location.hash && /Windows/.test(navigator.userAgent)) setSystem("windows");
   }, [setSystem]);
 
+  // Import: button, or paste a link/list anywhere outside a text field.
+  const [importState, setImportState] = useState({ open: false, text: "", n: 0 });
+  const openImport = (text = "") => setImportState((s) => ({ open: true, text, n: s.n + 1 }));
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("input, textarea, [contenteditable=true]")) return;
+      const text = e.clipboardData?.getData("text/plain") ?? "";
+      if (!text.trim()) return;
+      e.preventDefault();
+      setImportState((s) => ({ open: true, text, n: s.n + 1 }));
+    };
+    document.addEventListener("paste", onPaste);
+    return () => document.removeEventListener("paste", onPaste);
+  }, []);
+
   const pickCategory = (c: string) => {
     setCategory(c);
     setQuery("");
@@ -40,8 +58,25 @@ export function Editor() {
     <div className="mx-auto max-w-[88rem] px-4 pb-32 sm:px-6 lg:pb-12">
       <div className="bg-background z-30 -mx-4 flex flex-col gap-2 border-b px-4 pb-4 sm:-mx-6 sm:flex-row sm:px-6 lg:sticky lg:top-0 lg:pt-4">
         <SystemPicker />
-        {system && <SearchInput value={query} onChange={setQuery} className="sm:flex-1" />}
+        <div className="flex min-w-0 flex-1 gap-2">
+          {system && <SearchInput value={query} onChange={setQuery} className="flex-1" />}
+          <Button
+            variant="outline"
+            className="ml-auto h-11 shrink-0 max-sm:w-11"
+            aria-label={t("import.button")}
+            onClick={() => openImport()}
+          >
+            <ImportIcon aria-hidden />
+            <span className="max-sm:sr-only">{t("import.button")}</span>
+          </Button>
+        </div>
       </div>
+      <ImportDialog
+        key={importState.n}
+        open={importState.open}
+        initialText={importState.text}
+        onOpenChange={(open) => setImportState((s) => ({ ...s, open }))}
+      />
 
       {!system ? (
         <Empty className="mt-6 border border-dashed">
@@ -51,6 +86,12 @@ export function Editor() {
             </EmptyMedia>
             <EmptyDescription>{t("home.chooseSystemFirst")}</EmptyDescription>
           </EmptyHeader>
+          <EmptyContent>
+            <Button variant="outline" size="sm" onClick={() => openImport()}>
+              <ImportIcon aria-hidden />
+              {t("import.button")}
+            </Button>
+          </EmptyContent>
         </Empty>
       ) : (
         <div className="grid gap-8 pt-6 lg:grid-cols-[13rem_minmax(0,1fr)_20rem] xl:grid-cols-[14rem_minmax(0,1fr)_22rem]">

@@ -3,17 +3,21 @@ import { POST } from "@/app/api/loadouts/route";
 import { GET } from "@/app/api/script/[file]/route";
 import { canonicalJson, type LoadoutConfig } from "@/core/config";
 import { SHORT_ID_PATTERN, shortIdFor } from "@/core/shortid";
+import { GET as getLoadout } from "@/app/api/loadouts/[id]/route";
+import { LOADOUT_TTL_SECONDS, loadLoadout, saveLoadout, type StoredLoadout } from "@/lib/loadouts";
 import { setStore, type KeyValueStore } from "@/lib/redis";
 import { isPowerShellClient, isScriptClient, SCRIPT_CLIENT_UA_HEADER } from "@/lib/script-client";
 
 class TestStore implements KeyValueStore {
   data = new Map<string, unknown>();
+  ttl = new Map<string, number | undefined>();
   async get<T>(key: string) {
     return (this.data.get(key) as T) ?? null;
   }
-  async set(key: string, value: unknown, opts?: { nx?: boolean }) {
+  async set(key: string, value: unknown, opts?: { nx?: boolean; ex?: number }) {
     if (opts?.nx && this.data.has(key)) return null;
     this.data.set(key, structuredClone(value));
+    this.ttl.set(key, opts?.ex);
     return "OK";
   }
 }
@@ -88,6 +92,45 @@ describe("POST /api/loadouts", () => {
   it("answers 503 without storage", async () => {
     setStore(null);
     expect((await post(config, "10.0.0.2")).status).toBe(503);
+  });
+});
+
+describe("expiry", () => {
+  it("stores links for 7 days and renews them when saved again", async () => {
+    const id = await saveLoadout(config, new Date("2026-01-01T00:00:00Z"));
+    expect(store.ttl.get(`loadout:${id}`)).toBe(LOADOUT_TTL_SECONDS);
+    const first = store.data.get(`loadout:${id}`) as StoredLoadout;
+    expect(first.expires).toBe("2026-01-08T00:00:00.000Z");
+    await saveLoadout(config, new Date("2026-01-05T00:00:00Z"));
+    expect((store.data.get(`loadout:${id}`) as StoredLoadout).expires).toBe("2026-01-12T00:00:00.000Z");
+  });
+
+  it("treats expired records as gone, also old ones without an expiry", async () => {
+    store.data.set("loadout:Expired1", { config, generator: "1", created: "2020-01-01", expires: "2020-01-08T00:00:00Z" });
+    store.data.set("loadout:OldOne12", { config, generator: "1", created: "2020-01-01" });
+    expect(await loadLoadout("Expired1")).toBeNull();
+    expect(await loadLoadout("OldOne12")).toBeNull();
+  });
+});
+
+describe("GET /api/loadouts/[id]", () => {
+  const load = (id: string) =>
+    getLoadout(new Request(`http://test/api/loadouts/${id}`, { headers: { "x-real-ip": "12.0.0.1" } }), {
+      params: Promise.resolve({ id }),
+    });
+
+  it("returns the config of a saved loadout", async () => {
+    const { id } = (await (await post(config, "12.0.0.2")).json()) as { id: string };
+    const res = await load(id);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { config: typeof config; expires: string };
+    expect(body.config.system).toBe("debian");
+    expect(Date.parse(body.expires)).toBeGreaterThan(Date.now());
+  });
+
+  it("answers 404 for unknown and malformed ids", async () => {
+    expect((await load("zzzzzzzz")).status).toBe(404);
+    expect((await load("../etc")).status).toBe(404);
   });
 });
 

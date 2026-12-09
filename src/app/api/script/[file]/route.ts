@@ -14,7 +14,7 @@ function text(body: string, init: { status?: number; cache?: boolean; headers?: 
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "X-Content-Type-Options": "nosniff",
-      "Cache-Control": init.cache ? "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800" : "no-store",
+      "Cache-Control": init.cache ? "public, max-age=300, s-maxage=3600" : "no-store",
       ...init.headers,
     },
   });

@@ -121,7 +121,7 @@ export function ExportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
           <div className="min-w-0">
             <DialogTitle className="text-lg">{t("title")}</DialogTitle>
             <p className="text-muted-foreground text-sm">
-              {t("appsFor", { count: config.items.length, system: tRoot(`systems.${system}.short`) })}
+              {t("appsFor", { count: config.items.length, system: tRoot(`systems.${system}.short`) })} · {t("validDays")}
             </p>
           </div>
         </div>

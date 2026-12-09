@@ -141,7 +141,8 @@
     "fullCommand": "Offline command",
     "share": "Share link",
     "skipped": "Unavailable",
-    "appsFor": "{count, plural, one {# app} other {# apps}} for {system}"
+    "appsFor": "{count, plural, one {# app} other {# apps}} for {system}",
+    "validDays": "Link valid for 7 days"
   },
   "common": {
     "close": "Close",
@@ -157,8 +158,25 @@
     "source": "Source",
     "oneLiner": "One-liner",
     "notFound": "Loadout not found",
-    "notFoundText": "This loadout does not exist (anymore). Check the link or create a new one.",
+    "notFoundText": "This link has expired or does not exist. Links last 7 days.",
     "toHome": "Create a new loadout",
-    "created": "Created {date}"
+    "created": "Created {date}",
+    "expires": "Valid until {date}"
+  },
+  "import": {
+    "button": "Import",
+    "title": "Import",
+    "placeholder": "Paste a Loadout link, command or package list",
+    "apply": "Apply",
+    "found": "{count, plural, one {# app recognised} other {# apps recognised}}",
+    "other": "{count, plural, one {# more package} other {# more packages}}",
+    "includeOther": "Include",
+    "link": "Loadout link",
+    "loading": "Loading …",
+    "nothing": "Nothing recognised",
+    "expired": "Link expired or unknown",
+    "chooseSystem": "Choose your system first",
+    "howto": "Get the list",
+    "done": "{count, plural, one {# app added} other {# apps added}}"
   }
 }
