@@ -95,27 +95,32 @@ jobs:
           test $? -eq 2
 
   dry-run-windows:
-    name: Dry run (Windows, ${{ matrix.shell }})
+    name: Dry run (Windows)
     needs: check
     runs-on: windows-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        shell: [powershell, pwsh]
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: samples
           path: samples
-      - name: Dry run
-        shell: ${{ matrix.shell }}
+      - name: Write test script
+        shell: pwsh
         run: |
+          @'
           foreach ($action in 'Install', 'Update', 'Uninstall') {
             $out = & .\samples\windows-loadout.ps1 -Action $action -DryRun *>&1 | Out-String
             Write-Host $out
             if ($out -notmatch 'Summary') { throw "no summary for $action" }
           }
-          # also as a script block (like "irm … | iex")
+          # also as a script block, like "irm ... | iex"
           $text = Get-Content -Raw .\samples\windows-loadout.ps1
           $out = & ([scriptblock]::Create($text)) -DryRun *>&1 | Out-String
+          Write-Host $out
           if ($out -notmatch 'Summary') { throw 'scriptblock run failed' }
+          '@ | Set-Content -Encoding utf8 dry-run.ps1
+      - name: Dry run with Windows PowerShell 5.1
+        shell: powershell
+        run: .\dry-run.ps1
+      - name: Dry run with PowerShell 7
+        shell: pwsh
+        run: .\dry-run.ps1
