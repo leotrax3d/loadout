@@ -1,0 +1,11 @@
+id: tortoisegit
+name: TortoiseGit
+description:
+  de: Git-Integration für den Windows-Explorer.
+  en: Git integration for Windows Explorer.
+categories:
+  - development
+homepage: https://tortoisegit.org/
+packages:
+  winget: TortoiseGit.TortoiseGit
+  choco: tortoisegit

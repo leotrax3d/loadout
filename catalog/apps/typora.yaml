@@ -1,0 +1,13 @@
+id: typora
+name: Typora
+description:
+  de: Markdown-Editor mit Live-Vorschau.
+  en: Markdown editor with live preview.
+categories:
+  - office
+homepage: https://typora.io/
+packages:
+  winget: appmakes.Typora
+  choco: typora
+  scoop: extras/typora
+  aur: typora

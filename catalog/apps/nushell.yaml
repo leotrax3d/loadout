@@ -1,0 +1,17 @@
+id: nushell
+name: Nushell
+description:
+  de: Shell mit strukturierten Daten.
+  en: Shell that works with structured data.
+categories:
+  - development
+  - utilities
+homepage: https://www.nushell.sh/
+icon: nushell
+packages:
+  winget: Nushell.Nushell
+  choco: nushell
+  scoop: main/nu
+  dnf: nushell
+  pacman: nushell
+  brew: nushell

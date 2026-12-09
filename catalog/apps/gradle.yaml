@@ -1,0 +1,16 @@
+id: gradle
+name: Gradle
+description:
+  de: Build-Automatisierung für Java, Kotlin und mehr.
+  en: Build automation for Java, Kotlin and more.
+categories:
+  - development
+homepage: https://gradle.org/
+icon: gradle
+packages:
+  choco: gradle
+  scoop: main/gradle
+  apt: gradle
+  pacman: gradle
+  snap: gradle:classic
+  brew: gradle

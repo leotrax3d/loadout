@@ -1,0 +1,13 @@
+id: google-cloud-cli
+name: Google Cloud CLI
+description:
+  de: Kommandozeile für die Google Cloud Platform.
+  en: Command-line interface for Google Cloud.
+categories:
+  - development
+homepage: https://cloud.google.com/sdk
+icon: googlecloud
+packages:
+  winget: Google.CloudSDK
+  choco: gcloudsdk
+  snap: google-cloud-cli:classic

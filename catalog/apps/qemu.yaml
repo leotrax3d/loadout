@@ -1,0 +1,17 @@
+id: qemu
+name: QEMU
+description:
+  de: Emulator und Virtualisierer.
+  en: Machine emulator and virtualizer.
+categories:
+  - system
+homepage: https://www.qemu.org/
+icon: qemu
+packages:
+  winget: SoftwareFreedomConservancy.QEMU
+  choco: qemu
+  scoop: main/qemu
+  apt: qemu-system-x86
+  dnf: qemu-system-x86
+  pacman: qemu-desktop
+  brew: qemu

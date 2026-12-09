@@ -1,0 +1,16 @@
+id: xournal-plus-plus
+name: Xournal++
+description:
+  de: Handschriftliche Notizen und PDF-Annotation.
+  en: Handwritten notes and PDF annotation.
+categories:
+  - office
+homepage: https://xournalpp.github.io/
+packages:
+  winget: Xournal++.Xournal++
+  choco: xournalplusplus
+  scoop: extras/xournalpp
+  apt: xournalpp
+  dnf: xournalpp
+  pacman: xournalpp
+  flatpak: com.github.xournalpp.xournalpp

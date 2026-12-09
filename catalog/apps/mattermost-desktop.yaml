@@ -1,0 +1,14 @@
+id: mattermost-desktop
+name: Mattermost Desktop
+description:
+  de: Client für selbst gehostete Team-Chats.
+  en: Client for self-hosted team chat.
+categories:
+  - communication
+homepage: https://mattermost.com/apps/
+icon: mattermost
+packages:
+  winget: Mattermost.MattermostDesktop
+  choco: mattermost-desktop
+  aur: mattermost-desktop-bin
+  flatpak: com.mattermost.Desktop

@@ -1,0 +1,14 @@
+id: gnome-boxes
+name: GNOME Boxes
+description:
+  de: Einfache Verwaltung virtueller Maschinen.
+  en: Simple management of virtual machines.
+categories:
+  - system
+homepage: https://apps.gnome.org/Boxes/
+icon: gnome
+packages:
+  apt: gnome-boxes
+  dnf: gnome-boxes
+  pacman: gnome-boxes
+  flatpak: org.gnome.Boxes

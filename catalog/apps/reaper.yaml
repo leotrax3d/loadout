@@ -1,0 +1,12 @@
+id: reaper
+name: REAPER
+description:
+  de: Digitale Audio-Workstation für Aufnahme und Bearbeitung.
+  en: Digital audio workstation for recording and editing.
+categories:
+  - media
+homepage: https://www.reaper.fm/
+packages:
+  winget: Cockos.REAPER
+  choco: reaper
+  scoop: extras/reaper

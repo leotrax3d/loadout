@@ -1,0 +1,17 @@
+id: imagemagick
+name: ImageMagick
+description:
+  de: Bilder per Kommandozeile bearbeiten und konvertieren.
+  en: Edit and convert images from the command line.
+categories:
+  - graphics
+  - utilities
+homepage: https://imagemagick.org/
+packages:
+  winget: ImageMagick.ImageMagick
+  choco: imagemagick
+  scoop: main/imagemagick
+  apt: imagemagick
+  dnf: ImageMagick
+  pacman: imagemagick
+  brew: imagemagick

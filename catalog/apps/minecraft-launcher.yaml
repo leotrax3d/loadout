@@ -1,0 +1,13 @@
+id: minecraft-launcher
+name: Minecraft Launcher
+description:
+  de: Offizieller Launcher für Minecraft.
+  en: Official launcher for Minecraft.
+categories:
+  - gaming
+homepage: https://www.minecraft.net/
+packages:
+  winget: Mojang.MinecraftLauncher
+  choco: minecraft-launcher
+  aur: minecraft-launcher
+  flatpak: com.mojang.Minecraft

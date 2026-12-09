@@ -1,0 +1,14 @@
+id: tmux
+name: tmux
+description:
+  de: Terminal-Multiplexer.
+  en: Terminal multiplexer.
+categories:
+  - utilities
+homepage: https://github.com/tmux/tmux
+icon: tmux
+packages:
+  apt: tmux
+  dnf: tmux
+  pacman: tmux
+  brew: tmux

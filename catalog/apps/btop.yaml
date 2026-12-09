@@ -1,0 +1,16 @@
+id: btop
+name: btop
+description:
+  de: Ressourcenmonitor für die Konsole.
+  en: Resource monitor for the terminal.
+categories:
+  - system
+  - utilities
+homepage: https://github.com/aristocratos/btop
+packages:
+  winget: aristocratos.btop4win
+  scoop: main/btop
+  apt: btop
+  dnf: btop
+  pacman: btop
+  brew: btop

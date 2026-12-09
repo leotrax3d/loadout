@@ -1,0 +1,17 @@
+id: alacritty
+name: Alacritty
+description:
+  de: Schneller, GPU-beschleunigter Terminal-Emulator.
+  en: Fast, GPU-accelerated terminal emulator.
+categories:
+  - development
+  - utilities
+homepage: https://alacritty.org/
+icon: alacritty
+packages:
+  winget: Alacritty.Alacritty
+  choco: alacritty
+  scoop: extras/alacritty
+  apt: alacritty
+  dnf: alacritty
+  pacman: alacritty

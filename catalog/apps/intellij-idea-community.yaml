@@ -1,0 +1,15 @@
+id: intellij-idea-community
+name: IntelliJ IDEA Community
+description:
+  de: Java- und Kotlin-IDE von JetBrains.
+  en: Java and Kotlin IDE by JetBrains.
+categories:
+  - development
+homepage: https://www.jetbrains.com/idea/
+icon: intellijidea
+packages:
+  winget: JetBrains.IntelliJIDEA.Community
+  choco: intellijidea-community
+  scoop: extras/idea
+  flatpak: com.jetbrains.IntelliJ-IDEA-Community
+  snap: intellij-idea-community:classic

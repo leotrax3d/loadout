@@ -1,0 +1,16 @@
+id: vagrant
+name: Vagrant
+description:
+  de: Reproduzierbare Entwicklungsumgebungen in VMs.
+  en: Reproducible development environments in VMs.
+categories:
+  - development
+  - system
+homepage: https://www.vagrantup.com/
+icon: vagrant
+packages:
+  winget: Hashicorp.Vagrant
+  choco: vagrant
+  scoop: main/vagrant
+  apt: vagrant
+  dnf: vagrant

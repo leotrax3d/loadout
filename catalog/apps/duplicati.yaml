@@ -1,0 +1,11 @@
+id: duplicati
+name: Duplicati
+description:
+  de: Verschlüsselte Backups in die Cloud.
+  en: Encrypted backups to cloud storage.
+categories:
+  - utilities
+homepage: https://duplicati.com/
+packages:
+  winget: Duplicati.Duplicati
+  choco: duplicati

@@ -1,0 +1,13 @@
+id: moonlight
+name: Moonlight
+description:
+  de: Streamt PC-Spiele von Sunshine- oder GeForce-Rechnern.
+  en: Streams PC games from Sunshine or GeForce hosts.
+categories:
+  - gaming
+homepage: https://moonlight-stream.org/
+packages:
+  winget: MoonlightGameStreamingProject.Moonlight
+  choco: moonlight
+  scoop: extras/moonlight
+  flatpak: com.moonlight_stream.Moonlight

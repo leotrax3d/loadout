@@ -1,0 +1,16 @@
+id: wezterm
+name: WezTerm
+description:
+  de: GPU-beschleunigter Terminal-Emulator.
+  en: GPU-accelerated terminal emulator.
+categories:
+  - development
+  - utilities
+homepage: https://wezterm.org/
+icon: wezterm
+packages:
+  winget: wez.wezterm
+  choco: wezterm
+  scoop: extras/wezterm
+  pacman: wezterm
+  flatpak: org.wezfurlong.wezterm

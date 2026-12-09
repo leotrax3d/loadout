@@ -1,0 +1,13 @@
+id: avidemux
+name: Avidemux
+description:
+  de: Einfacher Videoeditor zum Schneiden und Konvertieren.
+  en: Simple video editor for cutting and converting.
+categories:
+  - media
+homepage: https://avidemux.sourceforge.net/
+packages:
+  winget: Avidemux.Avidemux
+  choco: avidemux
+  pacman: avidemux-qt
+  flatpak: org.avidemux.Avidemux

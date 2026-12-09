@@ -1,0 +1,18 @@
+id: cmake
+name: CMake
+description:
+  de: Build-System-Generator für C und C++.
+  en: Build system generator for C and C++.
+categories:
+  - development
+homepage: https://cmake.org/
+icon: cmake
+packages:
+  winget: Kitware.CMake
+  choco: cmake
+  scoop: main/cmake
+  apt: cmake
+  dnf: cmake
+  pacman: cmake
+  snap: cmake:classic
+  brew: cmake

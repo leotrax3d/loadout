@@ -1,0 +1,14 @@
+id: anki
+name: Anki
+description:
+  de: Karteikarten mit Wiederholungsalgorithmus.
+  en: Flashcards with spaced repetition.
+categories:
+  - office
+homepage: https://apps.ankiweb.net/
+icon: anki
+packages:
+  winget: Anki.Anki
+  choco: anki
+  scoop: extras/anki
+  flatpak: net.ankiweb.Anki

@@ -1,0 +1,14 @@
+id: mullvad-browser
+name: Mullvad Browser
+description:
+  de: Datenschutzbrowser auf Tor-Basis, ohne Tor-Netzwerk.
+  en: Privacy browser built with the Tor Project, without the Tor network.
+categories:
+  - browsers
+  - security
+homepage: https://mullvad.net/en/browser
+icon: mullvad
+packages:
+  winget: MullvadVPN.MullvadBrowser
+  choco: mullvad-browser
+  aur: mullvad-browser-bin

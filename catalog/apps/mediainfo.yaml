@@ -1,0 +1,17 @@
+id: mediainfo
+name: MediaInfo
+description:
+  de: Zeigt technische Daten von Audio- und Videodateien.
+  en: Shows technical details of audio and video files.
+categories:
+  - media
+  - utilities
+homepage: https://mediaarea.net/en/MediaInfo
+packages:
+  winget: MediaArea.MediaInfo.GUI
+  choco: mediainfo
+  scoop: extras/mediainfo-gui
+  apt: mediainfo-gui
+  dnf: mediainfo-gui
+  pacman: mediainfo-gui
+  flatpak: net.mediaarea.MediaInfo

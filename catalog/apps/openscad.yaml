@@ -1,0 +1,17 @@
+id: openscad
+name: OpenSCAD
+description:
+  de: Programmierbares 3D-CAD.
+  en: Programmable 3D CAD.
+categories:
+  - graphics
+homepage: https://openscad.org/
+icon: openscad
+packages:
+  winget: OpenSCAD.OpenSCAD
+  choco: openscad
+  scoop: extras/openscad
+  apt: openscad
+  dnf: openscad
+  pacman: openscad
+  flatpak: org.openscad.OpenSCAD

@@ -1,0 +1,14 @@
+id: podman-desktop
+name: Podman Desktop
+description:
+  de: Grafische Oberfläche für Podman.
+  en: Graphical interface for Podman.
+categories:
+  - development
+homepage: https://podman-desktop.io/
+icon: podman
+packages:
+  winget: RedHat.Podman-Desktop
+  choco: podman-desktop
+  scoop: extras/podman-desktop
+  flatpak: io.podman_desktop.PodmanDesktop

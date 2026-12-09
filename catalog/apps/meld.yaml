@@ -1,0 +1,16 @@
+id: meld
+name: Meld
+description:
+  de: Vergleicht und führt Dateien und Ordner zusammen.
+  en: Compares and merges files and folders.
+categories:
+  - development
+homepage: https://meldmerge.org/
+packages:
+  winget: Meld.Meld
+  choco: meld
+  scoop: extras/meld
+  apt: meld
+  dnf: meld
+  pacman: meld
+  flatpak: org.gnome.meld

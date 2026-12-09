@@ -1,0 +1,16 @@
+id: podman
+name: Podman
+description:
+  de: Daemonlose Container-Engine.
+  en: Daemonless container engine.
+categories:
+  - development
+homepage: https://podman.io/
+icon: podman
+packages:
+  winget: RedHat.Podman
+  choco: podman-cli
+  apt: podman
+  dnf: podman
+  pacman: podman
+  brew: podman

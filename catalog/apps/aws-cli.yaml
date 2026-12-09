@@ -1,0 +1,17 @@
+id: aws-cli
+name: AWS CLI
+description:
+  de: Kommandozeile für Amazon Web Services.
+  en: Command-line interface for Amazon Web Services.
+categories:
+  - development
+homepage: https://aws.amazon.com/cli/
+packages:
+  winget: Amazon.AWSCLI
+  choco: awscli
+  scoop: main/aws
+  apt: awscli
+  dnf: awscli2
+  pacman: aws-cli-v2
+  snap: aws-cli:classic
+  brew: awscli

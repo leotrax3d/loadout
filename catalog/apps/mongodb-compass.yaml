@@ -1,0 +1,12 @@
+id: mongodb-compass
+name: MongoDB Compass
+description:
+  de: Grafischer Client für MongoDB.
+  en: Graphical client for MongoDB.
+categories:
+  - development
+homepage: https://www.mongodb.com/products/tools/compass
+icon: mongodb
+packages:
+  winget: MongoDB.Compass.Full
+  choco: mongodb-compass

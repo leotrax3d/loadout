@@ -1,0 +1,13 @@
+id: marktext
+name: MarkText
+description:
+  de: Schlichter Markdown-Editor mit Live-Vorschau.
+  en: Simple Markdown editor with live preview.
+categories:
+  - office
+homepage: https://github.com/marktext/marktext
+packages:
+  winget: MarkText.MarkText
+  choco: marktext
+  scoop: extras/marktext
+  flatpak: com.github.marktext.marktext

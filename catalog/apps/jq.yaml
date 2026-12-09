@@ -1,0 +1,17 @@
+id: jq
+name: jq
+description:
+  de: JSON-Prozessor für die Kommandozeile.
+  en: Command-line JSON processor.
+categories:
+  - utilities
+  - development
+homepage: https://jqlang.org/
+packages:
+  winget: jqlang.jq
+  choco: jq
+  scoop: main/jq
+  apt: jq
+  dnf: jq
+  pacman: jq
+  brew: jq

@@ -1,0 +1,11 @@
+id: battle-net
+name: Battle.net
+description:
+  de: Launcher für Blizzard-Spiele.
+  en: Launcher for Blizzard games.
+categories:
+  - gaming
+homepage: https://battle.net/
+icon: battledotnet
+packages:
+  winget: Blizzard.BattleNet

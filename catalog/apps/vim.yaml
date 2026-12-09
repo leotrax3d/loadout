@@ -1,0 +1,17 @@
+id: vim
+name: Vim
+description:
+  de: Modaler Texteditor für die Konsole.
+  en: Modal text editor for the terminal.
+categories:
+  - development
+homepage: https://www.vim.org/
+icon: vim
+packages:
+  winget: vim.vim
+  choco: vim
+  scoop: main/vim
+  apt: vim
+  dnf: vim-enhanced
+  pacman: vim
+  brew: vim

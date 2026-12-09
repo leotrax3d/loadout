@@ -1,0 +1,16 @@
+id: helix
+name: Helix
+description:
+  de: Modaler Editor mit eingebauter Sprachunterstützung.
+  en: Modal editor with built-in language support.
+categories:
+  - development
+homepage: https://helix-editor.com/
+icon: helix
+packages:
+  winget: Helix.Helix
+  choco: helix
+  scoop: main/helix
+  dnf: helix
+  pacman: helix
+  brew: helix

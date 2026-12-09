@@ -1,0 +1,18 @@
+id: kicad
+name: KiCad
+description:
+  de: Entwurf von Schaltplänen und Leiterplatten.
+  en: Schematic and PCB design suite.
+categories:
+  - graphics
+  - development
+homepage: https://www.kicad.org/
+icon: kicad
+packages:
+  winget: KiCad.KiCad
+  choco: kicad
+  scoop: extras/kicad
+  apt: kicad
+  dnf: kicad
+  pacman: kicad
+  flatpak: org.kicad.KiCad

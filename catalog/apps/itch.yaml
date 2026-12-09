@@ -1,0 +1,13 @@
+id: itch
+name: itch
+description:
+  de: Spieleplattform und Launcher von itch.io.
+  en: Game launcher and store from itch.io.
+categories:
+  - gaming
+homepage: https://itch.io/app
+icon: itchdotio
+packages:
+  winget: ItchIo.Itch
+  choco: itch
+  flatpak: io.itch.itch

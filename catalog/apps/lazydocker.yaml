@@ -1,0 +1,14 @@
+id: lazydocker
+name: lazydocker
+description:
+  de: Terminal-Oberfläche für Docker.
+  en: Terminal UI for Docker.
+categories:
+  - development
+homepage: https://github.com/jesseduffield/lazydocker
+packages:
+  winget: JesseDuffield.lazydocker
+  choco: lazydocker
+  scoop: main/lazydocker
+  pacman: lazydocker
+  brew: lazydocker

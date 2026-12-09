@@ -1,0 +1,16 @@
+id: kubectl
+name: kubectl
+description:
+  de: Kommandozeilenwerkzeug für Kubernetes-Cluster.
+  en: Command-line tool for Kubernetes clusters.
+categories:
+  - development
+homepage: https://kubernetes.io/docs/reference/kubectl/
+icon: kubernetes
+packages:
+  winget: Kubernetes.kubectl
+  choco: kubernetes-cli
+  scoop: main/kubectl
+  pacman: kubectl
+  snap: kubectl:classic
+  brew: kubernetes-cli

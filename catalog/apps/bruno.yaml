@@ -1,0 +1,16 @@
+id: bruno
+name: Bruno
+description:
+  de: API-Client mit dateibasierten Sammlungen.
+  en: API client with file-based collections.
+categories:
+  - development
+homepage: https://www.usebruno.com/
+icon: bruno
+packages:
+  winget: Bruno.Bruno
+  choco: bruno
+  scoop: extras/bruno
+  aur: bruno-bin
+  flatpak: com.usebruno.Bruno
+  snap: bruno

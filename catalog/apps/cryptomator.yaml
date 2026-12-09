@@ -1,0 +1,15 @@
+id: cryptomator
+name: Cryptomator
+description:
+  de: Verschlüsselt Dateien in der Cloud.
+  en: Encrypts files stored in the cloud.
+categories:
+  - security
+homepage: https://cryptomator.org/
+icon: cryptomator
+packages:
+  winget: Cryptomator.Cryptomator
+  choco: cryptomator
+  scoop: extras/cryptomator
+  aur: cryptomator
+  flatpak: org.cryptomator.Cryptomator

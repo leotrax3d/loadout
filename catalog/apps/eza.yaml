@@ -1,0 +1,16 @@
+id: eza
+name: eza
+description:
+  de: Moderne Alternative zu ls.
+  en: Modern replacement for ls.
+categories:
+  - utilities
+homepage: https://eza.rocks/
+packages:
+  winget: eza-community.eza
+  choco: eza
+  scoop: main/eza
+  apt: eza
+  dnf: eza
+  pacman: eza
+  brew: eza

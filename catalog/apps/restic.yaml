@@ -1,0 +1,17 @@
+id: restic
+name: restic
+description:
+  de: Verschlüsselte, deduplizierte Backups.
+  en: Encrypted, deduplicated backups.
+categories:
+  - utilities
+  - security
+homepage: https://restic.net/
+packages:
+  winget: restic.restic
+  choco: restic
+  scoop: main/restic
+  apt: restic
+  dnf: restic
+  pacman: restic
+  brew: restic

@@ -1,0 +1,16 @@
+id: musicbrainz-picard
+name: MusicBrainz Picard
+description:
+  de: Taggt Musikdateien anhand der MusicBrainz-Datenbank.
+  en: Tags music files using the MusicBrainz database.
+categories:
+  - media
+homepage: https://picard.musicbrainz.org/
+icon: musicbrainz
+packages:
+  winget: MusicBrainz.Picard
+  choco: picard
+  apt: picard
+  dnf: picard
+  pacman: picard
+  flatpak: org.musicbrainz.Picard

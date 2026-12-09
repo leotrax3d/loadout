@@ -1,0 +1,12 @@
+id: eartrumpet
+name: EarTrumpet
+description:
+  de: Lautstärke pro App unter Windows steuern.
+  en: Per-app volume control for Windows.
+categories:
+  - utilities
+homepage: https://eartrumpet.app/
+packages:
+  winget: File-New-Project.EarTrumpet
+  choco: eartrumpet
+  scoop: extras/eartrumpet

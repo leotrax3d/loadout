@@ -1,0 +1,16 @@
+id: fzf
+name: fzf
+description:
+  de: Unscharfe Suche für die Kommandozeile.
+  en: Command-line fuzzy finder.
+categories:
+  - utilities
+homepage: https://github.com/junegunn/fzf
+packages:
+  winget: junegunn.fzf
+  choco: fzf
+  scoop: main/fzf
+  apt: fzf
+  dnf: fzf
+  pacman: fzf
+  brew: fzf

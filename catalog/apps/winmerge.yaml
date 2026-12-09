@@ -1,0 +1,12 @@
+id: winmerge
+name: WinMerge
+description:
+  de: Vergleicht Dateien und Ordner unter Windows.
+  en: Compares files and folders on Windows.
+categories:
+  - development
+homepage: https://winmerge.org/
+packages:
+  winget: WinMerge.WinMerge
+  choco: winmerge
+  scoop: extras/winmerge

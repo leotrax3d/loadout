@@ -1,0 +1,13 @@
+id: treesize-free
+name: TreeSize Free
+description:
+  de: Zeigt die Belegung von Laufwerken.
+  en: Shows disk space usage.
+categories:
+  - utilities
+  - system
+homepage: https://www.jam-software.com/treesize_free
+packages:
+  winget: JAMSoftware.TreeSize.Free
+  choco: treesizefree
+  scoop: extras/treesize-free

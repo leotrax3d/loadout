@@ -1,0 +1,13 @@
+id: pcsx2
+name: PCSX2
+description:
+  de: Emulator für die PlayStation 2.
+  en: PlayStation 2 emulator.
+categories:
+  - gaming
+homepage: https://pcsx2.net/
+packages:
+  winget: PCSX2Team.PCSX2
+  choco: pcsx2
+  scoop: games/pcsx2
+  flatpak: net.pcsx2.PCSX2

@@ -1,0 +1,13 @@
+id: wiztree
+name: WizTree
+description:
+  de: Sehr schneller Festplattenbelegungs-Analysator.
+  en: Very fast disk space analyzer.
+categories:
+  - utilities
+  - system
+homepage: https://diskanalyzer.com/
+packages:
+  winget: AntibodySoftware.WizTree
+  choco: wiztree
+  scoop: extras/wiztree

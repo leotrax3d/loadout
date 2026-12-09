@@ -1,0 +1,12 @@
+id: twinkle-tray
+name: Twinkle Tray
+description:
+  de: Helligkeit externer Monitore aus der Taskleiste regeln.
+  en: Control external monitor brightness from the tray.
+categories:
+  - utilities
+homepage: https://twinkletray.com/
+packages:
+  winget: xanderfrangos.twinkletray
+  choco: twinkle-tray
+  scoop: extras/twinkle-tray

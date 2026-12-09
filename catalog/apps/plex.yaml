@@ -1,0 +1,13 @@
+id: plex
+name: Plex
+description:
+  de: Desktop-Client für Plex-Medienserver.
+  en: Desktop client for Plex media servers.
+categories:
+  - media
+homepage: https://www.plex.tv/
+icon: plex
+packages:
+  winget: Plex.Plex
+  flatpak: tv.plex.PlexDesktop
+  snap: plex-desktop

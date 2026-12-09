@@ -1,0 +1,12 @@
+id: sysinternals
+name: Sysinternals Suite
+description:
+  de: Diagnose- und Systemwerkzeuge von Microsoft.
+  en: Microsoft diagnostic and system utilities.
+categories:
+  - system
+  - utilities
+homepage: https://learn.microsoft.com/sysinternals/
+packages:
+  winget: Microsoft.Sysinternals.Suite
+  choco: sysinternals

@@ -1,0 +1,15 @@
+id: digikam
+name: digiKam
+description:
+  de: Fotoverwaltung und Bildbearbeitung.
+  en: Photo management and editing.
+categories:
+  - graphics
+homepage: https://www.digikam.org/
+packages:
+  winget: KDE.digiKam
+  choco: digikam
+  apt: digikam
+  dnf: digikam
+  pacman: digikam
+  flatpak: org.kde.digikam

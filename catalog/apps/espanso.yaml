@@ -1,0 +1,11 @@
+id: espanso
+name: Espanso
+description:
+  de: Textbausteine und Textersetzung systemweit.
+  en: Cross-platform text expander.
+categories:
+  - utilities
+homepage: https://espanso.org/
+packages:
+  winget: Espanso.Espanso
+  choco: espanso

@@ -1,0 +1,17 @@
+id: transmission
+name: Transmission
+description:
+  de: Schlanker BitTorrent-Client.
+  en: Lightweight BitTorrent client.
+categories:
+  - utilities
+homepage: https://transmissionbt.com/
+icon: transmission
+packages:
+  winget: Transmission.Transmission
+  choco: transmission
+  scoop: extras/transmission
+  apt: transmission-gtk
+  dnf: transmission
+  pacman: transmission-gtk
+  flatpak: com.transmissionbt.Transmission

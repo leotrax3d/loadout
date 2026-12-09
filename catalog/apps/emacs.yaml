@@ -1,0 +1,19 @@
+id: emacs
+name: Emacs
+description:
+  de: Erweiterbarer Texteditor.
+  en: Extensible text editor.
+categories:
+  - development
+homepage: https://www.gnu.org/software/emacs/
+icon: gnuemacs
+packages:
+  winget: GNU.Emacs
+  choco: emacs
+  scoop: extras/emacs
+  apt: emacs
+  dnf: emacs
+  pacman: emacs
+  flatpak: org.gnu.emacs
+  snap: emacs:classic
+  brew: emacs

@@ -1,0 +1,13 @@
+id: floorp
+name: Floorp
+description:
+  de: Anpassbarer Firefox-basierter Browser aus Japan.
+  en: Customizable Firefox-based browser from Japan.
+categories:
+  - browsers
+homepage: https://floorp.app/
+icon: floorp
+packages:
+  winget: Ablaze.Floorp
+  aur: floorp-bin
+  flatpak: one.ablaze.floorp

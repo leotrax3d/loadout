@@ -1,0 +1,16 @@
+id: zoxide
+name: zoxide
+description:
+  de: Intelligenter cd-Ersatz, der Verzeichnisse lernt.
+  en: Smarter cd that learns your directories.
+categories:
+  - utilities
+homepage: https://github.com/ajeetdsouza/zoxide
+packages:
+  winget: ajeetdsouza.zoxide
+  choco: zoxide
+  scoop: main/zoxide
+  apt: zoxide
+  dnf: zoxide
+  pacman: zoxide
+  brew: zoxide

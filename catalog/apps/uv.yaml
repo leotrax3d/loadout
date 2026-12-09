@@ -1,0 +1,16 @@
+id: uv
+name: uv
+description:
+  de: Schneller Python-Paket- und Projektmanager.
+  en: Fast Python package and project manager.
+categories:
+  - development
+homepage: https://docs.astral.sh/uv/
+icon: uv
+packages:
+  winget: astral-sh.uv
+  choco: uv
+  scoop: main/uv
+  dnf: uv
+  pacman: uv
+  brew: uv

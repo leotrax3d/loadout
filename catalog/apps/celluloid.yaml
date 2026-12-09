@@ -1,0 +1,13 @@
+id: celluloid
+name: Celluloid
+description:
+  de: GTK-Oberfläche für den mpv-Player.
+  en: GTK frontend for the mpv player.
+categories:
+  - media
+homepage: https://github.com/celluloid-player/celluloid
+packages:
+  apt: celluloid
+  dnf: celluloid
+  pacman: celluloid
+  flatpak: io.github.celluloid_player.Celluloid

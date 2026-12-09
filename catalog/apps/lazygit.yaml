@@ -1,0 +1,15 @@
+id: lazygit
+name: lazygit
+description:
+  de: Terminal-Oberfläche für Git.
+  en: Terminal UI for Git.
+categories:
+  - development
+homepage: https://github.com/jesseduffield/lazygit
+packages:
+  winget: JesseDuffield.lazygit
+  choco: lazygit
+  scoop: extras/lazygit
+  dnf: lazygit
+  pacman: lazygit
+  brew: lazygit

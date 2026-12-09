@@ -1,0 +1,13 @@
+id: stremio
+name: Stremio
+description:
+  de: Medien-Center für Filme und Serien.
+  en: Media center for movies and TV shows.
+categories:
+  - media
+homepage: https://www.stremio.com/
+icon: stremio
+packages:
+  winget: Stremio.Stremio
+  aur: stremio
+  flatpak: com.stremio.Stremio

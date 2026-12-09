@@ -1,0 +1,13 @@
+id: jellyfin-media-player
+name: Jellyfin Media Player
+description:
+  de: Desktop-Client für Jellyfin-Medienserver.
+  en: Desktop client for Jellyfin media servers.
+categories:
+  - media
+homepage: https://jellyfin.org/
+icon: jellyfin
+packages:
+  winget: Jellyfin.JellyfinMediaPlayer
+  aur: jellyfin-media-player
+  flatpak: com.github.iwalton3.jellyfin-media-player
