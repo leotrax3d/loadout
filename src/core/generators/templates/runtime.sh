@@ -126,7 +126,7 @@ progress_bar() {
   [ "$cur" -le "$filled" ] && cur=$((filled + 1))
   for ((i = 0; i < width; i++)); do
     if [ -n "${3:-}" ] && [ "$i" -lt "$cur" ]; then
-      k=$(((i - ($3 % (width + 10)) + 5)))
+      k=$((i - $3 % (width + 10) + 5))
       k=$((k < 0 ? -k : k))
       if [ "$k" -le 3 ]; then k=$((25 - k * 2)); elif [ "$i" -lt "$filled" ]; then k=19; else k=10; fi
       bar+="${GREY[k]}━"
