@@ -1,0 +1,23 @@
+{
+  "meta": {
+    "title": "Loadout – Programme für dein neues System",
+    "description": "Programme für Windows und Linux zusammenklicken und einen fertigen Installationsbefehl erhalten."
+  },
+  "header": {
+    "language": "Sprache",
+    "theme": "Farbschema",
+    "themeLight": "Hell",
+    "themeDark": "Dunkel",
+    "themeSystem": "System",
+    "source": "Quellcode auf GitHub"
+  },
+  "home": {
+    "headline": "Dein neues System, in einem Befehl.",
+    "lead": "Wähle dein Betriebssystem und deine Programme – Loadout erzeugt ein Installationsskript für winget, Chocolatey, Scoop, apt, dnf, pacman, AUR, Flatpak, Snap und Homebrew.",
+    "comingSoon": "Der Editor entsteht gerade."
+  },
+  "footer": {
+    "license": "Open Source unter MIT-Lizenz",
+    "privacy": "Kein Tracking, keine Konten."
+  }
+}

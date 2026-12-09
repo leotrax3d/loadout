@@ -1,6 +1,6 @@
 # Loadout – Umsetzungsplan
 
-Stand: 2026-12-09 · Status: **wartet auf Freigabe**
+Stand: 2026-12-09 · Status: **freigegeben**, Phase 1 erledigt
 
 ## 1. Architektur im Überblick
 
@@ -99,3 +99,10 @@ tests/                  unit + snapshots + malicious-input
 - **Paket-IDs im Katalog:** Ich prüfe sie gegen die Live-Quellen, wo das Netzwerk es erlaubt; nicht verifizierbare IDs landen in einer Liste `catalog/UNVERIFIED.md` und im README.
 - **Vercel Hobby:** 10 s Funktionslimit, begrenzte Invocations → aggressives Edge-Caching; keine Cron-Jobs auf Vercel nötig (Indizes via GitHub Actions).
 - **Upstash Free Tier** (~500k Befehle/Monat) – bei viel Traffic reicht es evtl. nicht; Suche fällt dann auf reinen Edge-Cache zurück statt zu brechen.
+
+## 7. Entscheidungen nach Freigabe
+
+- Offene Punkte 2–5 wie vorgeschlagen umgesetzt (Indizes im Repo, `paru` bevorzugt, Homebrew nur zuletzt, Empfehlung pro System im Katalog).
+- **Next.js 16:** `middleware.ts` heißt jetzt `proxy.ts`. Die User-Agent-Erkennung für `/{id}` kommt dorthin bzw. in einen Route Handler.
+- **i18n ohne Sprach-Präfix in der URL:** Die Sprache kommt aus dem Cookie `NEXT_LOCALE` oder aus `Accept-Language`. So kollidieren Kurz-URLs `/{id}` nicht mit `/de`/`/en`, und Links sind sprachneutral.
+- **Schriften:** System-Schriftarten statt Google Fonts (kein externer Abruf, kein Tracking).

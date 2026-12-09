@@ -1,0 +1,23 @@
+{
+  "meta": {
+    "title": "Loadout – apps for your fresh system",
+    "description": "Pick apps for Windows and Linux and get a ready-to-run install command."
+  },
+  "header": {
+    "language": "Language",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "source": "Source code on GitHub"
+  },
+  "home": {
+    "headline": "Your new system, in one command.",
+    "lead": "Pick your operating system and your apps – Loadout generates an install script for winget, Chocolatey, Scoop, apt, dnf, pacman, AUR, Flatpak, Snap and Homebrew.",
+    "comingSoon": "The editor is under construction."
+  },
+  "footer": {
+    "license": "Open source under the MIT license",
+    "privacy": "No tracking, no accounts."
+  }
+}
